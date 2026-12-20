@@ -70,7 +70,8 @@
         'padding:14px 16px;background:linear-gradient(135deg,#5b21b6,#7c4dff);color:#fff">' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:17px;font-weight:700;line-height:1.2">Sukhi</div>' +
-          '<div style="font-size:11.5px;opacity:.85;line-height:1.2">Gita &amp; Upanishads</div>' +
+          '<div style="font-size:11.5px;opacity:.85;line-height:1.2">Gita &amp; Upanishads ' +
+          '\u00b7 v3</div>' +
         '</div>' +
         '<button id="sukiExport" type="button" aria-label="Export unanswered questions" ' +
           'title="Export questions Sukhi could not answer" ' +

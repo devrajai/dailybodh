@@ -134,7 +134,16 @@
       reloaded = true;
       location.reload();
     });
-    navigator.serviceWorker.register('sw.js').then(function (reg) {
+    // Purana worker (sw.js) hata do. Uska fetch handler cached JS cache-first deta tha,
+    // aur cache ka fix khud cached loader.js ke andar tha - yaani wo kabhi pahunchta hi
+    // nahi. Naya file path = naya registration = pakka fresh install.
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      rs.forEach(function (r) {
+        var u = (r.active && r.active.scriptURL) || '';
+        if (u.indexOf('sw.js') >= 0 && u.indexOf('sw-v3.js') < 0) r.unregister();
+      });
+    }).catch(function () {});
+    navigator.serviceWorker.register('sw-v3.js').then(function (reg) {
       if (reg && reg.update) reg.update();
     }).catch(function () {});
   }
