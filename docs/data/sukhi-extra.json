@@ -1,5 +1,5 @@
 {
- "generated": 15,
+ "generated": 16,
  "themes": [
   {
    "id": "career",
@@ -540,6 +540,42 @@
    ],
    "say": "Watching those who raised us grow fragile is a profound human experience that brings us face to face with the changing nature of time. While the fear of loss is heavy, these teachings remind us that the essence of our loved ones transcends the physical limitations of the aging body. By shifting our focus from the inevitable decline to the eternal spirit within them, we can find a quiet strength to cherish each moment we share.",
    "sayHi": "जिन्होंने हमें पाल-पोसकर बड़ा किया, उन्हें वृद्ध होते देखना एक गहरा मानवीय अनुभव है जो हमें समय के बदलते स्वरूप से रूबरू कराता है। यद्यपि हानि का भय भारी होता है, लेकिन ये शिक्षाएं हमें याद दिलाती हैं कि हमारे प्रियजनों का सार उनके वृद्ध होते शरीर की भौतिक सीमाओं से परे है। उनके अपरिहार्य पतन के बजाय उनके भीतर की शाश्वत आत्मा पर अपना ध्यान केंद्रित करके, हम उनके साथ बिताए हर पल को संजोने के लिए एक शांत शक्ति पा सकते हैं।"
+  },
+  {
+   "id": "firstjob",
+   "kw": [
+    "imposter syndrome",
+    "career anxiety",
+    "professional growth",
+    "self-doubt",
+    "competence"
+   ],
+   "title": "Finding Ground in New Beginnings",
+   "titleHi": "नई शुरुआत में स्वयं को खोजना",
+   "verses": [
+    {
+     "ref": "Gita 3.8",
+     "sa": "नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः । शरीरयात्रापि च ते न प्रसिद्धेदकर्मणः ॥",
+     "en": "Perform your prescribed duty, for doing so is better than not working, as even the maintenance of your body would not be possible without work.",
+     "hi": "अपने निर्धारित कर्तव्यों का पालन करो, क्योंकि कर्म न करने की अपेक्षा कर्म करना श्रेष्ठ है, कर्म के बिना तो तुम्हारे शरीर का निर्वाह भी संभव नहीं है।",
+     "ta": "உன் விதிக்கப்பட்ட கடமையைச் செய், ஏனென்றால் செயல்படாமல் இருப்பதை விட செயல்படுவது சிறந்தது, செயல் இல்லாமல் உன் உடல் பராமரிப்பு கூட சாத்தியமில்லை.",
+     "bn": "তোমার বিহিত কর্ম কর, কারণ অকর্মণ্যতার চেয়ে কর্ম করা শ্রেয়, কর্ম ছাড়া তোমার শরীরযাত্রাও নির্বাহ হবে না।",
+     "mr": "तुझे विहित कर्तव्य कर, कारण काहीही न करण्यापेक्षा कर्म करणे श्रेष्ठ आहे, कर्माशिवाय तुझे शरीरही तगणार नाही.",
+     "te": "నీకు విహితమైన కర్మను చేయుము, ఎందుకంటే కర్మ చేయకపోవడం కంటే కర్మ చేయడమే శ్రేష్ఠమైనది, కర్మ లేకుండా నీ శరీర యాత్ర కూడా సాగదు."
+    },
+    {
+     "ref": "Kena Upanishad 1.4",
+     "sa": "यद्वाचाऽनभ्युदितं येन वागभ्युद्यते । तदेव ब्रह्म त्वं विद्धि नेदं यदिदमुपासते ॥",
+     "en": "Know that which speech cannot express, but by which speech is expressed, to be the true reality and not what people worship here as an object.",
+     "hi": "जो वाणी द्वारा व्यक्त नहीं किया जा सकता, परंतु जिसके द्वारा वाणी व्यक्त होती है, उसी को तुम ब्रह्म जानो, न कि इसे जिसकी लोग यहाँ पूजा करते हैं।",
+     "ta": "பேச்சால் எதை வெளிப்படுத்த முடியாதோ, ஆனால் எதனால் பேச்சு வெளிப்படுகிறதோ, அதுவே பிரம்மம் என்று அறிந்துகொள், மக்கள் இங்கு எதை வணங்குகிறார்களோ அதுவல்ல.",
+     "bn": "যা বাক্যের দ্বারা প্রকাশিত হয় না, কিন্তু যার দ্বারা বাক্য প্রকাশিত হয়, তাকেই তুমি ব্রহ্ম বলে জানো, একে নয় যার উপাসনা মানুষ এখানে করে।",
+     "mr": "जे वाणीद्वारे व्यक्त करता येत नाही, पण ज्याद्वारे वाणी व्यक्त होते, त्यालाच तू ब्रह्म समज, हे नव्हे ज्याची लोक इथे उपासना करतात.",
+     "te": "మాటతో దేనిని వ్యక్తపరచలేమో, కానీ దేని ద్వారా మాట వ్యక్తమవుతుందో, దానినే నీవు బ్రహ్మమని తెలుసుకో, జనులు ఇక్కడ దేనిని ఉపాసిస్తున్నారో అది కాదు."
+    }
+   ],
+   "say": "Feeling like a fraud in your first job is a common experience that stems from looking outward for validation instead of trusting your inner capacity to learn. Remember that your growth is a journey of contribution rather than a demand for immediate perfection. By focusing on your daily duties with sincerity, you align yourself with a process that naturally builds confidence over time.",
+   "sayHi": "अपने पहले काम में स्वयं को एक ढोंगी महसूस करना एक सामान्य अनुभव है, जो आत्म-विश्वास के बजाय बाहरी प्रशंसा की तलाश से उत्पन्न होता है। याद रखें कि आपका विकास पूर्णता की मांग के बजाय योगदान की एक यात्रा है। अपने दैनिक कर्तव्यों पर ईमानदारी से ध्यान केंद्रित करके, आप उस प्रक्रिया से जुड़ते हैं जो समय के साथ स्वाभाविक रूप से आत्मविश्वास का निर्माण करती है।"
   }
  ]
 }
