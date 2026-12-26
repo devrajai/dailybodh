@@ -622,29 +622,11 @@
         return;
       }
 
-      // Try the model, fall back to the built-in themes. The fallback is not a degraded
-      // mode - it is the same answer the site gave before, and it works with no network.
-      out.innerHTML = '<div class="card"><p class="muted">Thinking\u2026</p></div>';
-      fetch('/api/sukhi', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: v, lang: LANG })
-      }).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        if (!d || !d.reply) throw new Error('no reply');
-        out.innerHTML =
-          '<div class="card"><div style="font-size:13.5px;white-space:pre-wrap;line-height:1.65">' +
-          esc(d.reply) + '</div>' +
-          '<div class="warn" style="margin-top:10px">Sukhi is a reflection tool built on classical ' +
-          'texts. It is not a person, not a doctor and not a therapist, and it cannot notice if you ' +
-          'are in danger. Verses are cited so you can check them.</div></div>';
-        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }).catch(function () {
-        out.innerHTML = answer(theme);
-        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
+      // Vercel disconnected, so /api/sukhi no longer exists. Going straight to the
+      // built-in answer avoids a "Thinking..." pause that always ended in a failed
+      // request. Everything below this point works with no network at all.
+      out.innerHTML = answer(theme);
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
   }
 
