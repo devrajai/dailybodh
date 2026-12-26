@@ -1,0 +1,80 @@
+export interface City {
+  name: string;
+  hi: string;
+  state: string;
+  country: string;
+  lat: number;
+  lon: number;
+  tzOffsetMin: number; // UTC offset in minutes (reference; DST zones vary)
+  tz?: string; // IANA time zone for accurate historical/DST offset via Intl
+}
+
+export const CITIES: City[] = [
+  // India — Metro & Major Cities
+  { name: 'New Delhi', hi: 'नई दिल्ली', state: 'Delhi', country: 'India', lat: 28.6139, lon: 77.2090, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Mumbai', hi: 'मुंबई', state: 'Maharashtra', country: 'India', lat: 19.0760, lon: 72.8777, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Bengaluru', hi: 'बेंगलुरु', state: 'Karnataka', country: 'India', lat: 12.9716, lon: 77.5946, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Kolkata', hi: 'कोलकाता', state: 'West Bengal', country: 'India', lat: 22.5726, lon: 88.3639, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Chennai', hi: 'चेन्नई', state: 'Tamil Nadu', country: 'India', lat: 13.0827, lon: 80.2707, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Hyderabad', hi: 'हैदराबाद', state: 'Telangana', country: 'India', lat: 17.3850, lon: 78.4867, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Pune', hi: 'पुणे', state: 'Maharashtra', country: 'India', lat: 18.5204, lon: 73.8567, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Ahmedabad', hi: 'अहमदाबाद', state: 'Gujarat', country: 'India', lat: 23.0225, lon: 72.5714, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Jaipur', hi: 'जयपुर', state: 'Rajasthan', country: 'India', lat: 26.9124, lon: 75.7873, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Lucknow', hi: 'लखनऊ', state: 'Uttar Pradesh', country: 'India', lat: 26.8467, lon: 80.9462, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Varanasi', hi: 'वाराणसी', state: 'Uttar Pradesh', country: 'India', lat: 25.3176, lon: 82.9739, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Prayagraj', hi: 'प्रयागराज', state: 'Uttar Pradesh', country: 'India', lat: 25.4358, lon: 81.8463, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Agra', hi: 'आगरा', state: 'Uttar Pradesh', country: 'India', lat: 27.1767, lon: 78.0081, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Kanpur', hi: 'कानपुर', state: 'Uttar Pradesh', country: 'India', lat: 26.4499, lon: 80.3319, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Ayodhya', hi: 'अयोध्या', state: 'Uttar Pradesh', country: 'India', lat: 26.7922, lon: 82.1998, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Mathura', hi: 'मथुरा', state: 'Uttar Pradesh', country: 'India', lat: 27.4924, lon: 77.6737, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Noida', hi: 'नोएडा', state: 'Uttar Pradesh', country: 'India', lat: 28.5355, lon: 77.3910, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Gurugram', hi: 'गुरुग्राम', state: 'Haryana', country: 'India', lat: 28.4595, lon: 77.0266, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Chandigarh', hi: 'चंडीगढ़', state: 'Chandigarh', country: 'India', lat: 30.7333, lon: 76.7794, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Amritsar', hi: 'अमृतसर', state: 'Punjab', country: 'India', lat: 31.6340, lon: 74.8723, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Ludhiana', hi: 'लुधियाना', state: 'Punjab', country: 'India', lat: 30.9010, lon: 75.8573, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Haridwar', hi: 'हरिद्वार', state: 'Uttarakhand', country: 'India', lat: 29.9457, lon: 78.1642, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Dehradun', hi: 'देहरादून', state: 'Uttarakhand', country: 'India', lat: 30.3165, lon: 78.0322, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Shimla', hi: 'शिमला', state: 'Himachal Pradesh', country: 'India', lat: 31.1048, lon: 77.1734, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Srinagar', hi: 'श्रीनगर', state: 'J&K', country: 'India', lat: 34.0837, lon: 74.7973, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Jammu', hi: 'जम्मू', state: 'J&K', country: 'India', lat: 32.7266, lon: 74.8570, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Ujjain', hi: 'उज्जैन', state: 'Madhya Pradesh', country: 'India', lat: 23.1765, lon: 75.7885, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Indore', hi: 'इंदौर', state: 'Madhya Pradesh', country: 'India', lat: 22.7196, lon: 75.8577, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Bhopal', hi: 'भोपाल', state: 'Madhya Pradesh', country: 'India', lat: 23.2599, lon: 77.4126, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Gwalior', hi: 'ग्वालियर', state: 'Madhya Pradesh', country: 'India', lat: 26.2183, lon: 78.1828, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Jabalpur', hi: 'जबलपुर', state: 'Madhya Pradesh', country: 'India', lat: 23.1815, lon: 79.9864, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Raipur', hi: 'रायपुर', state: 'Chhattisgarh', country: 'India', lat: 21.2514, lon: 81.6296, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Patna', hi: 'पटना', state: 'Bihar', country: 'India', lat: 25.5941, lon: 85.1376, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Gaya', hi: 'गया', state: 'Bihar', country: 'India', lat: 24.7914, lon: 85.0002, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Ranchi', hi: 'रांची', state: 'Jharkhand', country: 'India', lat: 23.3441, lon: 85.3096, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Bhubaneswar', hi: 'भुवनेश्वर', state: 'Odisha', country: 'India', lat: 20.2961, lon: 85.8245, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Puri', hi: 'पुरी', state: 'Odisha', country: 'India', lat: 19.8135, lon: 85.8312, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Guwahati', hi: 'गुवाहाटी', state: 'Assam', country: 'India', lat: 26.1445, lon: 91.7362, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Surat', hi: 'सूरत', state: 'Gujarat', country: 'India', lat: 21.1702, lon: 72.8311, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Vadodara', hi: 'वडोदरा', state: 'Gujarat', country: 'India', lat: 22.3072, lon: 73.1812, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Rajkot', hi: 'राजकोट', state: 'Gujarat', country: 'India', lat: 22.3039, lon: 70.8022, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Udaipur', hi: 'उदयपुर', state: 'Rajasthan', country: 'India', lat: 24.5854, lon: 73.7125, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Jodhpur', hi: 'जोधपुर', state: 'Rajasthan', country: 'India', lat: 26.2389, lon: 73.0243, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Kota', hi: 'कोटा', state: 'Rajasthan', country: 'India', lat: 25.2138, lon: 75.8648, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Nagpur', hi: 'नागपुर', state: 'Maharashtra', country: 'India', lat: 21.1458, lon: 79.0882, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Nashik', hi: 'नाशिक', state: 'Maharashtra', country: 'India', lat: 19.9975, lon: 73.7898, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Kochi', hi: 'कोच्चि', state: 'Kerala', country: 'India', lat: 9.9312, lon: 76.2673, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Thiruvananthapuram', hi: 'तिरुवनंतपुरम', state: 'Kerala', country: 'India', lat: 8.5241, lon: 76.9366, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Coimbatore', hi: 'कोयंबटूर', state: 'Tamil Nadu', country: 'India', lat: 11.0168, lon: 76.9558, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Madurai', hi: 'मदुरै', state: 'Tamil Nadu', country: 'India', lat: 9.9252, lon: 78.1198, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Visakhapatnam', hi: 'विशाखापत्तनम', state: 'Andhra Pradesh', country: 'India', lat: 17.6868, lon: 83.2185, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Tirupati', hi: 'तिरुपति', state: 'Andhra Pradesh', country: 'India', lat: 13.6288, lon: 79.4192, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Mysuru', hi: 'मैसूरु', state: 'Karnataka', country: 'India', lat: 12.2958, lon: 76.6394, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  { name: 'Goa (Panaji)', hi: 'गोवा (पणजी)', state: 'Goa', country: 'India', lat: 15.4909, lon: 73.8278, tzOffsetMin: 330, tz: 'Asia/Kolkata' },
+  // Global Hubs
+  { name: 'Kathmandu', hi: 'काठमांडू', state: 'Bagmati', country: 'Nepal', lat: 27.7172, lon: 85.3240, tzOffsetMin: 345, tz: 'Asia/Kathmandu' },
+  { name: 'Colombo', hi: 'कोलंबो', state: 'Western', country: 'Sri Lanka', lat: 6.9271, lon: 79.8612, tzOffsetMin: 330, tz: 'Asia/Colombo' },
+  { name: 'Dhaka', hi: 'ढाका', state: 'Dhaka', country: 'Bangladesh', lat: 23.8103, lon: 90.4125, tzOffsetMin: 360, tz: 'Asia/Dhaka' },
+  { name: 'Dubai', hi: 'दुबई', state: 'Dubai', country: 'UAE', lat: 25.2048, lon: 55.2708, tzOffsetMin: 240, tz: 'Asia/Dubai' },
+  { name: 'Singapore', hi: 'सिंगापुर', state: 'Singapore', country: 'Singapore', lat: 1.3521, lon: 103.8198, tzOffsetMin: 480, tz: 'Asia/Singapore' },
+  { name: 'London', hi: 'लंदन', state: 'England', country: 'UK', lat: 51.5074, lon: -0.1278, tzOffsetMin: 0, tz: 'Europe/London' },
+  { name: 'New York', hi: 'न्यूयॉर्क', state: 'NY', country: 'USA', lat: 40.7128, lon: -74.0060, tzOffsetMin: -300, tz: 'America/New_York' },
+  { name: 'San Francisco', hi: 'सैन फ्रांसिस्को', state: 'CA', country: 'USA', lat: 37.7749, lon: -122.4194, tzOffsetMin: -480, tz: 'America/Los_Angeles' },
+  { name: 'Toronto', hi: 'टोरंटो', state: 'ON', country: 'Canada', lat: 43.6532, lon: -79.3832, tzOffsetMin: -300, tz: 'America/Toronto' },
+  { name: 'Sydney', hi: 'सिडनी', state: 'NSW', country: 'Australia', lat: -33.8688, lon: 151.2093, tzOffsetMin: 600, tz: 'Australia/Sydney' },
+  { name: 'Tokyo', hi: 'टोक्यो', state: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, tzOffsetMin: 540, tz: 'Asia/Tokyo' },
+];

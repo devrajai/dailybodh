@@ -1,0 +1,18 @@
+{
+  "name": "DailyBodh Astro",
+  "short_name": "DailyBodh",
+  "description": "Free offline-first Kundali, Panchang, Lal Kitab, Numerology, Palmistry, Vastu Shastra & Sukhi AI life, love and healing companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#C2640E",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

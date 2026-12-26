@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --color-parchment: #FAF7F2;
+  --color-parchment-2: #F3EDE2;
+  --color-sand: #E6DCCB;
+  --color-saffron: #C2640E;
+  --color-saffron-soft: #FEF3E2;
+  --color-indigo-deep: #252354;
+  --color-gold: #B8860B;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: "Cinzel", "Noto Sans Devanagari", Georgia, serif;
+}
+
+:root {
+  --bg: #FAF7F2;
+  --bg-elevated: #FFFFFF;
+  --bg-muted: #F3EDE2;
+  --border: #E6DCCB;
+  --text: #1C1917;
+  --text-muted: #5F5850;
+  --accent: #C2640E;
+  --accent-hover: #A55209;
+  --accent-soft: #FEF3E2;
+  --indigo: #2B2A6B;
+  --indigo-soft: #EEF0FA;
+  --good: #15803D;
+  --good-soft: #DCFCE7;
+  --warn: #B45309;
+  --warn-soft: #FEF3C7;
+  --bad: #B91C1C;
+  --bad-soft: #FEE2E2;
+  --rose: #BE185D;
+  --rose-soft: #FDF2F8;
+  --teal: #0E7490;
+  --shadow: 0 10px 30px -12px rgba(28, 25, 23, 0.12);
+}
+
+.dark {
+  --bg: #0F1222;
+  --bg-elevated: #171B30;
+  --bg-muted: #1E2440;
+  --border: #2D3558;
+  --text: #F4EFE6;
+  --text-muted: #B6B1A6;
+  --accent: #F59E0B;
+  --accent-hover: #D97706;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --indigo: #93A0F8;
+  --indigo-soft: rgba(147, 160, 248, 0.14);
+  --good: #4ADE80;
+  --good-soft: rgba(74, 222, 128, 0.15);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.15);
+  --bad: #F87171;
+  --bad-soft: rgba(248, 113, 113, 0.15);
+  --rose: #F472B6;
+  --rose-soft: rgba(244, 114, 182, 0.14);
+  --teal: #22D3EE;
+  --shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+}
+
+html, body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.surface-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 1.125rem;
+}
+
+.surface-muted {
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+}
+
+.input-field {
+  width: 100%;
+  background-color: var(--bg-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.85rem;
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #C2640E 0%, #9A3412 100%);
+  color: #FFFFFF;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1.2rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.btn-primary:hover { opacity: 0.94; }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-secondary {
+  background-color: var(--bg-muted);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+/* Subtle mandala ambient backdrop */
+.mandala-bg {
+  background-image:
+    radial-gradient(circle at 12% 8%, var(--accent-soft) 0%, transparent 40%),
+    radial-gradient(circle at 88% 12%, var(--indigo-soft) 0%, transparent 38%);
+}
+
+/* Hide scrollbars on horizontal mobile nav */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media print {
+  header, nav, .no-print, .toast-container, footer { display: none !important; }
+  body, html { background: #ffffff !important; color: #000000 !important; }
+  .surface-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+}
