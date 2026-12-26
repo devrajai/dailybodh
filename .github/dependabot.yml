@@ -5,6 +5,14 @@ version: 2
 # and the Actions used by the workflows.
 
 updates:
+  - package-ecosystem: "npm"
+    directory: "/astro"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "web"
+
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:

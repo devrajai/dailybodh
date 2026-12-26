@@ -5,7 +5,7 @@ package com.dailybodh.app.update
  * by the project's GitHub Pages site, so no API keys or tokens are involved.
  */
 object UpdateConfig {
-    const val BASE_URL = "https://devrajai.github.io/daily-bodh/download/"
+    const val BASE_URL = "https://devrajai.github.io/dailybodh/download/"
     const val MANIFEST_URL = BASE_URL + "latest.json"
     const val APK_FILE = "DailyBodh-updater.apk"
 }

@@ -121,7 +121,7 @@ jobs:
           mkdir -p docs/download
           VCODE=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+' | head -1)
           VNAME=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | sed 's/.*"\(.*\)"/\1/' | head -1)
-          APK_URL="https://github.com/devrajai/daily-bodh/releases/download/latest-build/DailyBodh-updater.apk"
+          APK_URL="https://github.com/devrajai/dailybodh/releases/download/latest-build/DailyBodh-updater.apk"
           printf '{"versionCode": %s, "versionName": "%s", "apk": "%s", "notes": "Daily Bodh %s"}\n' \
             "$VCODE" "$VNAME" "$APK_URL" "$VNAME" > docs/download/latest.json
           ls -la docs/download
@@ -153,7 +153,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "nothing to publish"
           else
-            git commit -m "Publish website content and generated assets [skip ci]"
+            git commit -m "Publish website content and generated assets"
             # another run may have pushed while this one was building, so rebase first
             git pull --rebase --autostash origin main || true
             git push

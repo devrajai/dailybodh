@@ -18,7 +18,7 @@ DESC = ("Panchang, kundli, matching, numerology and Vastu \u2014 free, no accoun
         "nothing collected. Verified planetary data, works offline.")
 
 BLOCK = """
-<link rel="canonical" href="https://devrajai.github.io/daily-bodh/">
+<link rel="canonical" href="https://devrajai.github.io/dailybodh/bodh/">
 <meta name="theme-color" content="#4c1d95">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -27,19 +27,19 @@ BLOCK = """
 <meta property="og:site_name" content="Daily Bodh">
 <meta property="og:title" content="Daily Bodh \u2014 Panchang, Kundli, Numerology">
 <meta property="og:description" content="DESC_HERE">
-<meta property="og:url" content="https://devrajai.github.io/daily-bodh/">
-<meta property="og:image" content="https://devrajai.github.io/daily-bodh/icon.svg">
+<meta property="og:url" content="https://devrajai.github.io/dailybodh/bodh/">
+<meta property="og:image" content="https://devrajai.github.io/dailybodh/bodh/icon.svg">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Daily Bodh \u2014 Panchang, Kundli, Numerology">
 <meta name="twitter:description" content="DESC_HERE">
-<meta name="twitter:image" content="https://devrajai.github.io/daily-bodh/icon.svg">
+<meta name="twitter:image" content="https://devrajai.github.io/dailybodh/bodh/icon.svg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Daily Bodh",
-  "url": "https://devrajai.github.io/daily-bodh/",
+  "url": "https://devrajai.github.io/dailybodh/bodh/",
   "description": "DESC_HERE",
   "inLanguage": "en-IN",
   "isAccessibleForFree": true

@@ -1,5 +1,22 @@
 # Daily Bodh
 
+**One repo, three things:**
+
+| What | Where | Live |
+|---|---|---|
+| **Astro + Sukhi AI web app** (Vite + React + TypeScript): 5-year life/love/healing reports, Sukhi Sathi companion, Kundali, Panchang, Lal Kitab, Numerology, Palmistry, Vastu | `astro/` | **https://devrajai.github.io/dailybodh/** |
+| **Legacy Daily Bodh website** (static PWA: Panchang, Kundli, Numerology, Vastu) | `docs/` | https://devrajai.github.io/dailybodh/bodh/ |
+| **Android app** (Kotlin + Jetpack Compose + Glance, fully offline) + Python data tools (`tools/`, `tests/`) | repo root (`app/`, Gradle files) | APKs on the `latest-build` release · updater manifest: https://devrajai.github.io/dailybodh/download/latest.json |
+
+- `astro/` is built and published to GitHub Pages by `.github/workflows/deploy-web.yml` (with `VITE_BASE=/dailybodh/`), together with `docs/` at `/bodh/` and `docs/download/` at `/download/`.
+- `apk.yml` regenerates content, publishes `docs/data/`, builds both APKs and updates the `latest-build` release on every push to `main`.
+- Scheduled bots keep the data fresh: Daily post (`00:15 IST`), Build calendars (`05:45 IST`), gen-qa-daily, gen-themes, CodeQL.
+- Secrets in use: `GEMINI_API_KEY`, `HF_TOKEN` (only for the manual `gemini-check` / `hf-check` workflows).
+
+---
+
+## Android app
+
 A fully offline, personal-use Android app that shows one shloka or one thought per
 day on your home screen. Built with **Kotlin + Jetpack Compose** (the app) and
 **Jetpack Glance** (the home-screen widget).

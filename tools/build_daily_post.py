@@ -99,7 +99,7 @@ def main():
         t.append(f"  {r['signHi']}: {r['line']}")
     t.append("")
     t.append("Computed from the JPL ephemeris. Traditional reading, not a forecast.")
-    t.append("devrajai.github.io/daily-bodh")
+    t.append("devrajai.github.io/dailybodh/bodh")
 
     out = {
         "for": day,

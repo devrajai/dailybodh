@@ -13,7 +13,9 @@
  * network-first HTML rule already handles those.
  */
 var CACHE = 'dailybodh-v3';
-var PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+// Derive the deploy folder from this script's URL (e.g. /dailybodh/bodh/sw.js -> /dailybodh/bodh/).
+var BASE = new URL('./', self.location.href).pathname;
+var PRECACHE = [BASE, BASE + 'index.html', BASE + 'manifest.webmanifest', BASE + 'icon.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -64,7 +66,7 @@ self.addEventListener('fetch', function (e) {
         return r;
       }).catch(function () {
         return caches.match(req).then(function (m) {
-          return m || caches.match('/index.html');
+          return m || caches.match(BASE + 'index.html');
         });
       })
     );
