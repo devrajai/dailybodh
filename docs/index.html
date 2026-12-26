@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Bodh — Panchang, Horoscope, Muhurat, Kundli</title>
+<link rel="canonical" href="https://dailybodh.vercel.app/">
+<meta name="theme-color" content="#4c1d95">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daily Bodh">
+<meta property="og:title" content="Daily Bodh — Panchang, Kundli, Numerology">
+<meta property="og:description" content="Panchang, kundli, matching, numerology and Vastu — free, no account, nothing collected. Verified planetary data, works offline.">
+<meta property="og:url" content="https://dailybodh.vercel.app/">
+<meta property="og:image" content="https://dailybodh.vercel.app/icon.svg">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Daily Bodh — Panchang, Kundli, Numerology">
+<meta name="twitter:description" content="Panchang, kundli, matching, numerology and Vastu — free, no account, nothing collected. Verified planetary data, works offline.">
+<meta name="twitter:image" content="https://dailybodh.vercel.app/icon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Daily Bodh",
+  "url": "https://dailybodh.vercel.app/",
+  "description": "Panchang, kundli, matching, numerology and Vastu — free, no account, nothing collected. Verified planetary data, works offline.",
+  "inLanguage": "en-IN",
+  "isAccessibleForFree": true
+}
+</script>
+
+<meta name="description" content="Panchang, kundli, matching, numerology and Vastu — free, no account, nothing collected. Verified planetary data, works offline.">
+<style>
+  :root{
+    --navy:#0f1729; --navy2:#1b2740; --cream:#f7f4ec; --card:#ffffff;
+    --line:#e6e0f0; --ink:#221b33; --muted:#6b6780; --accent:#6d28d9; --good:#1f7a4d; --bad:#a33;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+  header{background:#4c1d95;color:#fff;padding:14px 16px;display:flex;align-items:center;
+    justify-content:center;position:relative}
+  #menu-btn{position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    background:rgba(255,255,255,.16);border:0;color:#fff;font-size:19px;line-height:1;
+    padding:9px 12px;border-radius:10px;cursor:pointer}
+  #drawer{position:fixed;top:0;left:0;height:100%;width:282px;max-width:84vw;background:var(--card);
+    transform:translateX(-102%);transition:transform .22s ease;z-index:60;overflow-y:auto;
+    box-shadow:2px 0 18px rgba(40,20,70,.22)}
+  #drawer.open{transform:translateX(0)}
+  #drawer .dh{padding:17px 18px 13px;font-weight:700;color:var(--accent);font-size:17px;
+    border-bottom:1px solid var(--line)}
+  #drawer #tabs{display:block;padding:0;background:transparent}
+  #drawer #tabs button{display:block;width:100%;text-align:left;background:transparent;border:0;
+    border-bottom:1px solid var(--line);padding:14px 18px;font-size:16px;color:var(--ink);cursor:pointer}
+  #drawer #tabs button[aria-selected="true"]{color:var(--accent);font-weight:700;background:var(--cream)}
+  #drawer .dfoot{padding:15px 18px;color:var(--muted);font-size:12px;line-height:1.5}
+  #scrim{position:fixed;inset:0;background:rgba(30,16,56,.45);opacity:0;pointer-events:none;
+    transition:opacity .22s;z-index:55}
+  #scrim.on{opacity:1;pointer-events:auto}
+  /* The chart wheel is inline SVG with dark fills baked in. Presentation
+     attributes lose to CSS, so the whole chart is retinted here rather than
+     rebuilt: cream ground, purple lines, ink for the sign numbers, purple for
+     the planets and the ASC badge. */
+  #kout svg{background-color:#fffdf7!important;border-radius:10px}
+  #kout svg rect,#kout svg line,#kout svg polygon{stroke:#6d28d9!important}
+  #kout svg text{fill:#3a3350!important}
+  #kout svg text[font-weight="bold"]{fill:#6d28d9!important}
+  /* ---------------- mobile ---------------- */
+  @media (max-width:640px){
+    main{padding:12px 10px 48px}
+    .card{padding:13px;border-radius:12px}
+    h1{font-size:17px}
+    h2{font-size:18px}
+    h3{font-size:14.5px}
+    .big{font-size:24px}
+    .lead{font-size:13.5px}
+    /* iOS zooms the whole page when a focused field is under 16px */
+    input,select{font-size:16px;padding:11px 10px}
+    .row>*{flex:1 1 100%}
+    table{font-size:12.5px}
+    td{padding:4px 2px}
+    td.k{width:38%}
+    /* the nine-graha table cannot fit 360px; let it scroll sideways */
+    #kout table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    #kout svg{max-width:100%;height:auto}
+    #drawer{width:84vw}
+    #drawer #tabs button{padding:15px 18px;font-size:16.5px}
+    button.go{padding:14px 16px;font-size:16px}
+    .chip{padding:8px 13px;font-size:13.5px}
+  }
+  @media (max-width:380px){
+    table{font-size:11.5px}
+    td{padding:3px 1px}
+    .card{padding:11px}
+  }
+  .brand{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 auto}
+  .om{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;font-size:19px}
+  h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+  .sub{font-size:12px;opacity:.72;margin-top:1px}
+  nav{max-width:1000px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{background:none;border:0;color:#c9d2e4;font:inherit;font-size:14px;padding:9px 12px;border-radius:9px 9px 0 0;white-space:nowrap;cursor:pointer}
+  nav button[aria-selected="true"]{background:var(--cream);color:var(--navy);font-weight:600}
+  nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:16px 16px 64px}
+  section{display:none}
+  section.on{display:block}
+  /* A focused <section tabindex="0"> drew the browser's black focus ring around
+     the whole panel. Remove it for mouse and touch, keep it for keyboard. */
+  section:focus{outline:none}
+  section:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+  h2{font-size:20px;margin:4px 0 10px}
+  h3{font-size:15px;margin:0 0 8px;font-weight:650}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1 1 140px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  button.go{background:var(--accent);color:#fff;border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;width:100%;margin-top:14px}
+  button.go:disabled{opacity:.55}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  td{padding:5px 0;vertical-align:top}
+  td.k{color:var(--muted);width:44%}
+  .pill{display:inline-block;background:#f1ebfd;border-radius:999px;padding:2px 9px;font-size:12.5px;color:#5b21b6;margin:2px 4px 2px 0}
+  .ok{color:var(--good)} .no{color:var(--bad)}
+  .muted{color:var(--muted);font-size:13px}
+  .big{font-size:28px;font-weight:700;letter-spacing:-.5px}
+  .item{border-bottom:1px solid var(--line);padding:12px 0;cursor:pointer}
+  .item:last-child{border-bottom:0}
+  .item .t{font-weight:640}
+  .item .b{display:none;margin-top:6px;color:#333;font-size:14.5px}
+  .item.open .b{display:block}
+  .warn{background:#fff8ec;border:1px solid #f0dcc0;border-radius:12px;padding:12px;font-size:13px;color:#5c4a2e;margin:14px 0 0}
+  .disclaimer{background:#f3eefc;border:1px solid #ddd0f5;border-radius:12px;
+    padding:11px 13px;font-size:12.5px;line-height:1.5;color:#4a3d63;margin:0 0 14px}
+  .disclaimer strong{color:#5b21b6}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu-btn" aria-label="Open sections" aria-expanded="false">&#9776;</button>
+  <div class="brand">
+    <div class="om">ॐ</div>
+    <div>
+      <h1>Daily Bodh</h1>
+    </div>
+  </div>
+</header>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Sections">
+  <div class="dh">Sections</div>
+  <nav id="tabs" role="tablist"></nav>
+  <div class="dfoot">
+    <strong style="color:var(--accent)">On the scope of this site.</strong>
+    Everything here is offered for study, cultural interest and personal reflection. Jyotisha,
+    numerology, palmistry and Lal Kitab are classical systems with their own internal logic,
+    literature and lineage; they are not modern science and do not need to be. What this site
+    computes is exact and reproducible. What it interprets is the tradition's reading of those
+    computations, and a competent astrologer may read the same chart differently. No reading here
+    determines your future, and nothing on this site will change your life on its own. Remedies are
+    religious practice, not treatment; none requires money, unsafe fasting, or stopping medical
+    care. For anything consequential, consult a doctor, a lawyer, a financial adviser, or an
+    astrologer trained in your own tradition.
+  </div>
+</aside>
+<main>
+<section id="eclipse" hidden><div id="eclipsehost"></div></section>
+<section id="transit" hidden><div id="transithost"></div></section>
+<section id="muhurat" hidden><div id="muhurathost"></div></section>
+  <div class="disclaimer">
+    <strong>A note before you read.</strong> Jyotisha is a classical Indian shastra &mdash; a body
+    of knowledge with its own methods, texts and rules of interpretation, refined over many
+    centuries and still taught in living lineages. It is a different order of knowledge from modern
+    empirical science, and this site does not offer it as a replacement for one. The astronomy here
+    is exact and checkable: JPL ephemeris, Lahiri ayanamsa, positions verified against NASA data.
+    The meanings drawn from those positions are the tradition's, and schools genuinely differ. Read
+    it as a disciplined lens for reflection, not as a forecast of events. Nothing here is medical,
+    legal or financial advice.
+  </div>
+  <section id="panchang" role="tabpanel" tabindex="0">
+<!-- prerender:start -->
+<div class="card" id="prerender">
+  <h3>Today’s panchang</h3>
+  <p><strong>Thursday 24 December 2026</strong></p>
+  <table>
+    <tr><td class="k" style="width:40%">Tithi</td><td>Krishna Pratipada</td></tr>
+    <tr><td class="k">Nakshatra</td><td>Ardra</td></tr>
+    <tr><td class="k">Yoga</td><td>Shukla</td></tr>
+    <tr><td class="k">Karana</td><td>Balava</td></tr>
+    <tr><td class="k">Sunrise</td><td>07:10</td></tr>
+    <tr><td class="k">Sunset</td><td>17:30</td></tr>
+    <tr><td class="k">Rahu Kaal</td><td>13:38-14:55</td></tr>
+  </table>
+  <p class="muted">Computed for Delhi from the JPL DE421 ephemeris. Panchang, kundli, matching, numerology and Vastu — free, no account, nothing collected.</p>
+</div>
+<!-- prerender:end -->
+</section>
+  <section id="horoscope" role="tabpanel" tabindex="0"></section>
+  <section id="muhurat" role="tabpanel" tabindex="0"></section>
+  <section id="kundli" role="tabpanel" tabindex="0"></section>
+  <section id="match" role="tabpanel" tabindex="0"></section>
+  <section id="numerology" role="tabpanel" tabindex="0"></section>
+  <section id="palmistry" role="tabpanel" tabindex="0"></section>
+  <section id="lalkitab" role="tabpanel" tabindex="0"></section>
+  <section id="shastra" role="tabpanel" tabindex="0"></section>
+  <section id="jyotish" role="tabpanel" tabindex="0"></section>
+  <section id="reading" role="tabpanel" tabindex="0"></section>
+</main>
+
+<script src="chart.js"></script>
+<script src="kundli.js"></script>
+<script src="ask.js"></script>
+<script>
+/* ---------------------------------------------------------------- helpers */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(console.error);
+}
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
+/* Fetch a bundled JSON file. A failure is never cached, so a retry really
+   retries, and a non-200 answer is reported instead of being parsed as data. */
+const cache = {};
+function data(name){
+  if(!cache[name]){
+    cache[name] = (async () => {
+      const r = await fetch('data/' + name, {cache: 'no-cache'});
+      if(!r.ok) throw new Error('could not load ' + name + ' (HTTP ' + r.status + ')');
+      try { return await r.json(); }
+      catch(e){ throw new Error(name + ' is not valid JSON'); }
+    })();
+    cache[name].catch(() => { delete cache[name]; });
+  }
+  return cache[name];
+}
+const NAK = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya",
+"Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha",
+"Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha",
+"Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const RASHI = ["Aries (Mesh)","Taurus (Vrishabh)","Gemini (Mithun)","Cancer (Kark)","Leo (Simha)",
+"Virgo (Kanya)","Libra (Tula)","Scorpio (Vrishchik)","Sagittarius (Dhanu)","Capricorn (Makar)",
+"Aquarius (Kumbh)","Pisces (Meen)"];
+const iso = d => d.toISOString().slice(0,10);
+const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4); };
+
+/* ------------------------------------------------------------- birth star */
+let MOON = null;
+async function moon(){
+  if(MOON) return MOON;
+  const m = await data('moonstars.json');
+  const b64 = s => { const bin=atob(s); const u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; };
+  MOON = { from:new Date(m.from+'T00:00:00Z'), stars:b64(m.stars), lon:b64(m.moonLon) };
+  return MOON;
+}
+async function birthStar(dateStr){
+  const m = await moon();
+  const d = new Date(dateStr+'T00:00:00Z');
+  const i = Math.round((d-m.from)/864e5);
+  if(i<0 || i>=m.stars.length) return null;
+  const lon = (m.lon[2*i] | (m.lon[2*i+1]<<8))/100;
+  const span = 360/27;
+  return { nak:m.stars[i], lon, rashi:Math.floor(lon/30)%12,
+           pada:Math.floor((lon%span)/(span/4))+1 };
+}
+
+/* ------------------------------------------------------------- numerology */
+const CHAL = {a:1,i:1,j:1,q:1,y:1,b:2,k:2,r:2,c:3,g:3,l:3,s:3,d:4,m:4,t:4,e:5,h:5,n:5,
+  x:5,u:6,v:6,w:6,o:7,z:7,f:8,p:8};
+const reduce = v => { let x=Math.abs(v); while(x>9){ let s=0; while(x>0){s+=x%10;x=Math.floor(x/10);} x=s; } return x; };
+const nameNumber = n => reduce([...n.toLowerCase()].reduce((a,c)=>a+(CHAL[c]||0),0));
+
+/* ------------------------------------------------------------ guna milan */
+/* Ashtakoota, the classical 36-point system. Every table and every partial
+   score below is taken from the reference implementation (kalagana, MIT) so
+   the numbers can be checked against it - see tests/gunamilan.test.js, which
+   pins 20 pairs and fails if any koota drifts. The full 729-pair sweep was
+   verified identical before this was shipped. */
+const varnaByRashi=[2,1,0,3,2,1,0,3,2,1,0,3];
+const ganaByNak=[0,1,2,1,0,1,0,0,2,2,1,1,0,2,0,2,0,2,2,1,1,0,2,2,1,1,0];
+const nadiByNak=[0,1,2,2,1,0,0,1,2,2,1,0,0,1,2,2,1,0,0,1,2,2,1,0,0,1,2];
+const yoniByNak=[0,1,2,3,3,4,5,2,5,6,6,7,8,9,8,9,10,10,4,11,12,11,13,0,13,7,1];
+const yoniNames=["Horse","Elephant","Goat","Serpent","Dog","Cat","Rat","Cow","Buffalo","Tiger","Deer","Monkey","Mongoose","Lion"];
+const yoniEnemies=[[0,8],[1,13],[2,11],[3,12],[4,10],[5,6],[7,9]];
+const lordByRashi=[2,5,3,1,0,3,5,2,4,6,6,4];
+const FRIENDS=[[1,2,4],[0,3],[0,1,4],[0,5],[0,1,2],[3,6],[3,5]];
+const ENEMIES=[[5,6],[],[3],[1],[3,5],[0,1],[0,1,2]];
+/* Vashya groups: 0 Chatushpada, 1 Manava, 2 Jalachara, 3 Keeta */
+const VASHYA_BY_RASHI=[0,0,1,2,0,1,1,3,0,0,1,2];
+const VASHYA_NAMES=['Chatushpada','Manava','Jalachara','Keeta'];
+const GANA_NAMES=['Deva','Manushya','Rakshasa'];
+const varnaName=v=>["Shudra","Vaishya","Kshatriya","Brahmin"][v];
+const ganaName=g=>GANA_NAMES[g];
+const lordName=l=>["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"][l];
+const inSet=(a,b)=>a.includes(b);
+const pairIn=(set,a,b)=>set.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
+function taraScore(from,to){ const count=((to-from)%27+27)%27; const r=count%9; return (r===0||r===2||r===4||r===6) ? 0 : 1.5; }
+function vashyaPoints(aR,bR){
+  const ga=VASHYA_BY_RASHI[aR], gb=VASHYA_BY_RASHI[bR];
+  if(ga===gb) return [2.0, VASHYA_NAMES[ga]];
+  if(ga===3||gb===3) return [0.0, "one is Keeta (insect)"];
+  return [1.0, "different groups"];
+}
+function ganaPoints(bN,gN){
+  const ga=GANA_NAMES[ganaByNak[bN]], gb=GANA_NAMES[ganaByNak[gN]];
+  if(ga===gb) return [6.0, ga];
+  const p=[ga,gb].slice().sort().join('/');
+  if(p==='Deva/Manushya') return [5.0, ga+'/'+gb];
+  if(p==='Deva/Rakshasa') return [1.0, ga+'/'+gb];
+  return [0.0, ga+'/'+gb];
+}
+function grahaMaitriPoints(aR,bR){
+  const la=lordByRashi[aR], lb=lordByRashi[bR];
+  if(la===lb) return [5.0, "same lord ("+lordName(la)+")"];
+  const rel=(a,b)=> inSet(FRIENDS[a],b) ? 'friend' : (inSet(ENEMIES[a],b) ? 'enemy' : 'neutral');
+  const ra=rel(la,lb), rb=rel(lb,la);
+  const pair=[ra,rb].slice().sort().join('/');
+  const d=lordName(la)+'/'+lordName(lb);
+  if(pair==='friend/friend')   return [5.0, d+" mutual friends"];
+  if(pair==='neutral/neutral') return [3.0, d+" neutral"];
+  if(pair==='friend/neutral')  return [4.0, d+" friend/neutral"];
+  if(pair==='enemy/friend')    return [1.0, d+" friend/enemy"];
+  if(pair==='enemy/neutral')   return [0.5, d+" neutral/enemy"];
+  return [0.0, d+" mutual enemies"];
+}
+function bhakootPoints(aR,bR){
+  const diff=((aR-bR)%12+12)%12+1;
+  if([2,12,5,9,6,8].includes(diff)) return [0.0, "inauspicious distance ("+diff+")"];
+  return [7.0, "distance "+diff];
+}
+function gunaMilan(bN,bR,gN,gR){
+  const k=[];
+  const vb=varnaByRashi[bR], vg=varnaByRashi[gR];
+  k.push(["Varna",1,vb>=vg?1:0,`boy ${varnaName(vb)} / girl ${varnaName(vg)}`]);
+  const vs=vashyaPoints(bR,gR);
+  k.push(["Vashya",2,vs[0],vs[1]+" (simplified tiers)"]);
+  k.push(["Tara",3,taraScore(gN,bN)+taraScore(bN,gN),"both directions"]);
+  const yb=yoniByNak[bN], yg=yoniByNak[gN];
+  const yen=pairIn(yoniEnemies,yb,yg);
+  k.push(["Yoni",4,yb===yg?4:(yen?0:2),
+    (yb===yg?`same yoni (${yoniNames[yb]})`:(yen?`sworn enemies (${yoniNames[yb]}/${yoniNames[yg]})`:`${yoniNames[yb]}/${yoniNames[yg]}`))+" (simplified tiers)"]);
+  const gm=grahaMaitriPoints(bR,gR);
+  k.push(["Graha Maitri",5,gm[0],gm[1]]);
+  const gn=ganaPoints(bN,gN);
+  k.push(["Gana",6,gn[0],gn[1]]);
+  const bk=bhakootPoints(bR,gR);
+  k.push(["Bhakoot",7,bk[0],bk[1]]);
+  const same=nadiByNak[bN]===nadiByNak[gN];
+  k.push(["Nadi",8,same?0:8,same?"same nadi - Nadi dosha":"different nadi"]);
+  const total=k.reduce((a,x)=>a+x[2],0);
+  const verdict = total>=32?"Traditionally considered excellent"
+    : total>=25?"Traditionally considered good"
+    : total>=18?"Traditionally considered acceptable"
+    : "Traditionally considered weak; read the per-koota breakdown closely";
+  return {kootas:k,total,verdict};
+}
+
+/* --------------------------------------------------------------- muhurat */
+const taraBala=(j,n)=>(((n-j+27)%27)%9)+1;
+const chandraBala=(jr,mr)=>((mr-jr+12)%12)+1;
+function muhuratDay(M,fn,day,lon,persons){
+  const reasons=[], blockers=[];
+  if(fn.varas.includes(day.vara)) reasons.push(`Weekday ${day.vara} is favourable`);
+  else blockers.push(`Weekday ${day.vara} is not one of the favourable days`);
+  const within = day.tithiNum>0 ? ((day.tithiNum-1)%15)+1 : 0;
+  if(!within) blockers.push("Tithi could not be read");
+  else if(fn.tithis.includes(within)) reasons.push(`Tithi ${day.tithi} is favourable`);
+  else blockers.push(`Tithi ${day.tithi} is not favourable for this`);
+  if(fn.nakshatras.includes(day.nakNum)) reasons.push(`Nakshatra ${day.nakshatra} is favourable`);
+  else if(day.nakNum>=0) blockers.push(`Nakshatra ${day.nakshatra} is not favourable for this`);
+  if(fn.avoidKaranas.some(x=>x.toLowerCase()===day.karana.toLowerCase()))
+    blockers.push(`Karana ${day.karana} (Bhadra/Vishti) is avoided`);
+  if(fn.avoidYogas.some(x=>x.toLowerCase()===day.yoga.toLowerCase()))
+    blockers.push(`Yoga ${day.yoga} is an inauspicious yoga`);
+  const mr = lon!=null ? Math.floor(lon/30)%12 : null;
+  persons.forEach(p=>{
+    if(day.nakNum>=0){
+      const t=taraBala(p.nak,day.nakNum), nm=M.taras[t-1]||("Tara "+t);
+      if(M.goodTaras.includes(t)) reasons.push(`${p.label}: ${nm} tara is favourable`);
+      else blockers.push(`${p.label}: ${nm} tara is not favourable`);
+    }
+    if(mr!=null){
+      const h=chandraBala(p.rashi,mr);
+      if(M.goodMoonHouses.includes(h)) reasons.push(`${p.label}: Moon in house ${h} is favourable`);
+      else blockers.push(`${p.label}: Moon in house ${h} is not favourable`);
+    }
+  });
+  return {day:day.d,vara:day.vara,tithi:day.tithi,nakshatra:day.nakshatra,
+          auspicious:blockers.length===0,reasons,blockers};
+}
+
+/* -------------------------------------------------------------- panchang */
+function pRow(k,v){ return v ? `<tr><td class="k">${k}</td><td>${v}</td></tr>` : ''; }
+async function renderPanchang(){
+  const P = await data('panchang.json');
+  const F = await data('festivals.json');
+  let RG = null;
+  try { RG = await data('retrograde.json'); } catch(e) { /* optional */ }
+  const s = $('#panchang');
+  const day = s.dataset.date || iso(today());
+  const d = P.days.find(x=>x.d===day);
+  const upcoming = F.festivals.filter(x=>x.d>=iso(today())).slice(0,14);
+  s.innerHTML = `
+    <h2>Panchang</h2>
+    <p class="lead">${P.location} · times in ${P.timezone||'local time'} · computed from positional astronomy</p>
+    <div class="card">
+      <label>Date</label>
+      <input type="date" id="pd" value="${day}">
+      ${ d ? `
+        <h3 style="margin-top:14px">${d.vara} · ${d.paksha} ${d.tithi}</h3>
+        <table>
+          ${pRow('Tithi', `${d.tithi} <span class="muted">till ${d.tithiEnd}</span>`)}
+          ${pRow('Nakshatra', `${d.nakshatra} <span class="muted">till ${d.nakEnd}</span>`)}
+          ${pRow('Yoga', d.yoga)}
+          ${pRow('Karana', d.karana + (/vishti|bhadra/i.test(d.karana) ? ' <span class="no">(avoid for new starts)</span>' : ''))}
+          ${pRow('Masa', d.masa)}
+          ${pRow('Sunrise', d.sunrise)}
+          ${pRow('Sunset', d.sunset)}
+        </table>
+      ` : `<p class="muted" style="margin-top:12px">No panchang bundled for that date. The range is ${P.from} to ${P.to}.</p>` }
+    </div>
+    ${ d ? `<div class="card">
+      <h3>Timings</h3>
+      <table>
+        ${pRow('Brahma muhurta', d.brahma)}
+        ${pRow('Abhijit', d.abhijit)}
+        ${pRow('Rahu kalam', d.rahu)}
+        ${pRow('Yamaganda', d.yamaganda)}
+        ${pRow('Gulika', d.gulika)}
+      </table>
+      <p class="muted" style="margin-top:10px">Rahu kalam, Yamaganda and Gulika are the windows traditionally avoided for new starts.</p>
+    </div>` : '' }
+    ${ RG ? (() => {
+      const todayIso = iso(today());
+      const rows = [];
+      Object.keys(RG.retrograde).forEach(b => {
+        const w = RG.retrograde[b];
+        const now = w.find(x => x[0] <= todayIso && todayIso <= x[1]);
+        const next = w.find(x => x[0] > todayIso);
+        if(now) rows.push([b, 'Retrograde now', now[0] + ' to ' + now[1], now[2], true]);
+        else if(next) rows.push([b, 'Next retrograde', next[0] + ' to ' + next[1], next[2], false]);
+      });
+      return `<div class="card">
+        <h3>Retrograde</h3>
+        <table>${rows.map(r => `<tr>
+          <td class="k" style="width:30%">${r[0]}</td>
+          <td style="width:32%">${r[4] ? '<span class="no">' + r[1] + '</span>' : '<span class="muted">' + r[1] + '</span>'}</td>
+          <td class="muted">${r[2]} <span class="muted">(${r[3]} days)</span></td></tr>`).join('')}</table>
+        <p class="muted" style="margin-top:10px">Computed from the same ephemeris that draws the charts: a planet is retrograde on any day its longitude decreases. Mercury retrogrades about three times a year for roughly three weeks; the outer planets for months.</p>
+      </div>`;
+    })() : '' }
+    <div class="card">
+      <h3>Festivals ahead</h3>
+      ${upcoming.map(f=>`<div style="padding:5px 0"><span class="pill">${f.d}</span> ${f.n}${f.k?` <span class="muted">· ${f.k}</span>`:''}</div>`).join('')}
+    </div>
+    <div class="warn">Regional panchangs differ by a day on some observances. Check your local authority for anything that matters.</div>
+  `;
+  $('#pd').addEventListener('change',e=>{ s.dataset.date=e.target.value; renderPanchang(); });
+}
+
+/* ------------------------------------------------------------- horoscope */
+async function renderHoroscope(){
+  const infoData = await data('rashifal-info.json');
+  const s = $('#horoscope');
+  if(s.dataset.rashi==null) s.dataset.rashi='0';
+  if(!s.dataset.period) s.dataset.period='daily';
+  const r = +s.dataset.rashi, per = s.dataset.period, t = today();
+  const key = per==='daily' ? iso(t) : (per==='monthly' ? iso(t).slice(0,7) : String(t.getFullYear()));
+
+  let R = null;
+  try {
+    if(per === 'daily') {
+      const year = key.slice(0,4);
+      R = await data('rashifal-daily-' + year + '.json');
+    } else if (per === 'monthly') {
+      R = await data('rashifal-monthly.json');
+    } else {
+      R = await data('rashifal-yearly.json');
+    }
+  } catch(e) {
+    // A missing year file just means that year is not bundled, so fall through
+    // to the "no reading bundled" note below. Anything else is a real failure,
+    // and is re-thrown so the tab shows an error with a retry rather than
+    // pretending there is simply no data for that period.
+    if(!/HTTP 404/.test((e && e.message) || '')) throw e;
+    R = {};
+  }
+
+  const bag = per==='daily' ? (R.daily||{}) : (per==='monthly' ? (R.monthly||{}) : (R.yearly||{}));
+  const entry = (bag[key]||[])[r];
+  const info = infoData.rashis[r]||{};
+  s.innerHTML = `
+    <h2>Horoscope</h2>
+    <p class="lead">The real planetary transits and the classical gochar reading for each Moon sign — computed, not written by hand.</p>
+    <div class="chips">${infoData.rashis.map((x,i)=>`<button class="chip" data-r="${i}" aria-pressed="${i===r}">${x.key}</button>`).join('')}</div>
+    <div class="chips">
+      ${['daily','monthly','yearly'].map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===per}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}
+    </div>
+    <div class="card">
+      <h3>${info.key||''} · ${info.en||''}</h3>
+      ${ entry ? `
+        ${entry.h?`<p style="font-size:17px">${entry.h}</p>`:''}
+        <p class="muted">Score ${entry.s} of 5${entry.b?` · ${entry.b}`:''}</p>
+        ${entry.f.length?`<p><strong>Favourable</strong><br>${entry.f.join(', ')}</p>`:''}
+        ${entry.c.length?`<p><strong>Needs care</strong><br>${entry.c.join(', ')}</p>`:''}
+      ` : `<p class="muted">No reading bundled for ${key}. Daily covers ${infoData.dailyFrom} to ${infoData.dailyTo}; monthly and yearly cover ${infoData.monthlyFrom} to ${infoData.monthlyTo}.</p>` }
+    </div>
+    <div class="warn">${infoData.disclaimer||''}</div>
+  `;
+  s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ s.dataset.rashi=b.dataset.r; renderHoroscope(); });
+  s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ s.dataset.period=b.dataset.p; renderHoroscope(); });
+}
+
+/* --------------------------------------------------------------- muhurat */
+async function renderMuhurat(){
+  const M = await data('muhurat.json');
+  const s = $('#muhurat');
+  if(s.dataset.fn==null) s.dataset.fn='0';
+  const i = +s.dataset.fn;
+  s.innerHTML = `
+    <h2>Muhurat</h2>
+    <p class="lead">Auspicious days for a function, from the classical rules — weekday, tithi, nakshatra, and the avoided karana and yoga.</p>
+    <div class="chips">${M.functions.map((f,j)=>`<button class="chip" data-f="${j}" aria-pressed="${j===i}">${f.name}</button>`).join('')}</div>
+    <div class="card">
+      <p class="muted">${M.functions[i].note||''}</p>
+      <label>Optional: the two people's birth dates — adds Tara Bala and Chandra Bala</label>
+      <div class="row">
+        <input type="date" id="ma"><input type="date" id="mb">
+      </div>
+      <button class="go" id="mgo">Find auspicious days</button>
+      <div id="mout"></div>
+    </div>
+    <div class="warn">The day is only part of a muhurat. The lagna and the actual hour are chosen with a birth time and place, which this page does not have. Treat it as a shortlist, not a final date — and ask someone who knows your tradition.</div>
+  `;
+  s.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ s.dataset.fn=b.dataset.f; renderMuhurat(); });
+  $('#mgo').onclick = async () => {
+    const btn=$('#mgo'); btn.disabled=true; btn.textContent='Checking…';
+    const P = await data('panchang.json');
+    const persons=[];
+    for(const [id,label] of [['ma','First'],['mb','Second']]){
+      const v=$('#'+id).value;
+      if(v){ const b=await birthStar(v); if(b) persons.push({label,nak:b.nak,rashi:b.rashi}); }
+    }
+    const fn=M.functions[i], start=today();
+    const out=[];
+    for(const d of P.days){
+      const dd=new Date(d.d+'T00:00:00');
+      if(dd<start) continue;
+      if((dd-start)/864e5>120) break;
+      const b=await birthStar(d.d);
+      const v=muhuratDay(M,fn,d,b?b.lon:null,persons);
+      if(v.auspicious) out.push(v);
+      if(out.length>=20) break;
+    }
+    $('#mout').innerHTML = out.length ? out.map(v=>`
+      <div class="card" style="margin:12px 0 0">
+        <h3>${v.day} · ${v.vara}</h3>
+        <div class="muted">${v.tithi} · ${v.nakshatra}</div>
+        <div style="margin-top:6px">${v.reasons.map(x=>`<div class="muted ok">✓ ${x}</div>`).join('')}</div>
+      </div>`).join('')
+      : `<p class="muted" style="margin-top:12px">No day in the next 120 days passes every rule for this function${persons.length?' with those birth stars':''}.</p>`;
+    btn.disabled=false; btn.textContent='Find auspicious days';
+  };
+}
+
+/* ----------------------------------------------------------------- match */
+async function renderMatch(){
+  const s = $('#match');
+  if(!s.dataset.built){
+    s.innerHTML = `
+      <h2>Kundali matching</h2>
+      <p class="lead">Ashtakoota, the classical 36-point system, from both birth stars. Runs entirely in your browser.</p>
+      <div class="card" id="pA"></div>
+      <div class="card" id="pB"></div>
+      <button class="go" id="mgo2">Calculate</button>
+      <div id="mout2"></div>
+      <div class="warn">The tables differ between lineages and printed sources, and the classical texts treat the per-koota breakdown, not the total, as the useful output. A score is one traditional input among many — never a verdict on two people. Nadi and Bhakoot doshas have classical cancelling remedies (parihara); ask someone who knows your tradition.</div>
+    `;
+    s.dataset.built='1';
+    s.person = {A:{rashi:0,nak:0},B:{rashi:0,nak:0}};
+    for(const k of ['A','B']){
+      const box=$('#p'+k);
+      box.innerHTML = `
+        <h3>Person ${k}</h3>
+        <label>Rashi (Moon sign)</label>
+        <select data-k="${k}" data-t="rashi">${RASHI.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select>
+        <label>Nakshatra (birth star)</label>
+        <select data-k="${k}" data-t="nak">${NAK.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select>
+        <label>…or a birth date, to approximate the star</label>
+        <input type="date" data-k="${k}" data-t="date">
+        <div class="muted" data-out="${k}"></div>`;
+    }
+    s.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{
+      s.person[sel.dataset.k][sel.dataset.t]=+sel.value;
+    });
+    s.querySelectorAll('input[data-t="date"]').forEach(inp=>inp.onchange=async()=>{
+      const b = await birthStar(inp.value);
+      if(!b) return;
+      s.person[inp.dataset.k].nak=b.nak; s.person[inp.dataset.k].rashi=b.rashi;
+      s.querySelectorAll(`select[data-k="${inp.dataset.k}"]`).forEach(x=>x.value=s.person[inp.dataset.k][x.dataset.t]);
+      $(`[data-out="${inp.dataset.k}"]`).innerHTML =
+        `${NAK[b.nak]}, pada ${b.pada} · approximated from the Moon at noon; use the exact star if you know it.`;
+    });
+    $('#mgo2').onclick=()=>{
+      const {A,B}=s.person, r=gunaMilan(A.nak,A.rashi,B.nak,B.rashi);
+      $('#mout2').innerHTML = `
+        <div class="card" style="margin-top:12px">
+          <div class="big">${r.total} <span class="muted" style="font-size:15px;font-weight:400">of 36</span></div>
+          <p>${r.verdict}</p>
+          <table>${r.kootas.map(k=>`<tr>
+            <td class="k" style="width:34%">${k[0]}</td>
+            <td style="width:16%"><strong>${k[2]}</strong> <span class="muted">/${k[1]}</span></td>
+            <td class="muted">${k[3]}</td></tr>`).join('')}</table>
+        </div>`;
+    };
+  }
+}
+
+/* ------------------------------------------------------------- numerology */
+async function renderNumerology(){
+  const N = await data('numerology.json');
+  const s = $('#numerology');
+  if(!s.dataset.built){
+    s.innerHTML = `
+      <h2>Numerology</h2>
+      <p class="lead">Cheiro's system — arithmetic on your name and birth date, with his number meanings.</p>
+      <div class="card">
+        <label>Full name</label><input id="nn" placeholder="Your name">
+        <label>Birth date</label><input type="date" id="nd">
+        <div id="nout" style="margin-top:14px"></div>
+      </div>
+      <div class="warn">The arithmetic is exact; the meanings on top of it are Cheiro's system, published in the 1920s, and are presented as that — not as a fact about you. Source: Cheiro, Book of Numbers.</div>
+    `;
+    s.dataset.built='1';
+    const byId={}; N.items.forEach(x=>{ const m=x.id.match(/^num-(\d)$/); if(m) byId[m[1]]=x; });
+    const line=(label,num)=>{
+      const e = num ? byId[String(num)] : null;
+      return `<div style="padding:7px 0"><div class="muted">${label}</div>
+        <div style="font-size:22px;font-weight:700">${num||'—'}</div>
+        ${e?`<div style="color:var(--accent);font-size:13.5px">${e.summary_1line||''}</div>
+        <div class="muted">${e.summary_2to3line||''}</div>`:''}</div>`;
+    };
+    const upd=()=>{
+      const v=$('#nd').value, nm=$('#nn').value.trim();
+      const d = v?new Date(v+'T00:00:00'):null;
+      const psychic = d?reduce(d.getDate()):null;
+      const destiny = d?reduce(reduce(d.getFullYear())+reduce(d.getMonth()+1)+reduce(d.getDate())):null;
+      const nameN = nm?nameNumber(nm):null;
+      $('#nout').innerHTML = line('Psychic number (mulank)',psychic)
+        + line('Destiny number (bhagyank)',destiny) + line('Name number (Chaldean)',nameN);
+    };
+    $('#nn').oninput=upd; $('#nd').onchange=upd;
+  }
+}
+
+/* --------------------------------------------------------------- reading */
+function packList(items, into){
+  into.innerHTML = items.map((it,i)=>`
+    <div class="item" data-i="${i}">
+      <div class="t">${it.text||it.id}</div>
+      <div class="muted">${it.summary_1line||''}</div>
+      <div class="b">
+        ${it.summary_2to3line?`<p>${it.summary_2to3line}</p>`:''}
+        ${it.bodh_3to4line?`<p class="muted">${it.bodh_3to4line}</p>`:''}
+        ${(it.samagri&&it.samagri.length)?`<p><strong>You need</strong><br>${it.samagri.join(', ')}</p>`:''}
+        ${(it.steps&&it.steps.length)?`<ol>${it.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+      </div>
+    </div>`).join('');
+  into.querySelectorAll('.item').forEach(n=>n.onclick=()=>n.classList.toggle('open'));
+}
+async function renderPalmistry(){
+  const s = $('#palmistry');
+  if(!s.dataset.built){
+    const P = await data('palmistry.json');
+    s.innerHTML = `<h2>Palmistry <span class="muted" style="font-size:14px;font-weight:400">(reference)</span></h2>
+      <p class="lead">${P.description||''}</p><div class="card" id="pl"></div>`;
+    packList(P.items, $('#pl')); s.dataset.built='1';
+  }
+}
+async function renderLalkitab(){
+  const s = $('#lalkitab');
+  if(!s.dataset.built){
+    const L = await data('lalkitab.json');
+    s.innerHTML = `<h2>Lal Kitab <span class="muted" style="font-size:14px;font-weight:400">(overview)</span></h2>
+      <p class="lead">${L.description||''}</p><div class="card" id="lk"></div>`;
+    packList(L.items, $('#lk')); s.dataset.built='1';
+  }
+}
+async function renderShastra(){
+  const s = $('#shastra');
+  if(!s.dataset.built){
+    const S = await data('shastra.json');
+    s.innerHTML = `<h2>Shastra library</h2>
+      <p class="lead">${S.description||''}</p><div class="card" id="sh"></div>`;
+    packList(S.items, $('#sh')); s.dataset.built='1';
+  }
+}
+const PACKS=[['remedies','Remedies'],['aarti','Aarti & Prayers'],['mantras','Mantras'],['puja','Puja & Rituals']];
+async function renderReading(){
+  const s = $('#reading');
+  if(!s.dataset.built){
+    s.innerHTML = `<h2>Reading</h2><p class="lead">Traditional practice, with its own warnings attached.</p>
+      <div class="chips">${PACKS.map((p,i)=>`<button class="chip" data-pk="${i}" aria-pressed="${i===0}">${p[1]}</button>`).join('')}</div>
+      <div class="card" id="rd"></div>`;
+    s.dataset.built='1';
+    const show=async i=>{ const P=await data(PACKS[i][0]+'.json'); packList(P.items, $('#rd')); };
+    s.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{
+      s.querySelectorAll('[data-pk]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+      show(+b.dataset.pk);
+    });
+    show(0);
+  }
+}
+
+/* ------------------------------------------- dasha + kaal sarp (used by chart.js) */
+const VIM_LORDS=["Ketu","Venus","Sun","Moon","Mars","Rahu","Jupiter","Saturn","Mercury"];
+const VIM_YEARS=[7,20,6,10,7,18,16,19,17];
+function vimshottari(moonLon, ageYears){
+  const span=360/27;
+  const nak=Math.floor(moonLon/span)%27;
+  const frac=(moonLon%span)/span;
+  const start=nak%9;
+  const first=VIM_YEARS[start]*(1-frac);
+  let cursor=0, idx=start, len=first, guard=0;
+  while(guard++<12){
+    if(ageYears < cursor+len) break;
+    cursor+=len; idx++; len=VIM_YEARS[idx%9];
+  }
+  const lord=VIM_LORDS[idx%9], total=VIM_YEARS[idx%9];
+  const inMd=ageYears-cursor;
+  let c=0, ant=lord;
+  for(let k=0;k<9;k++){
+    const j=(idx+k)%9, l=total*VIM_YEARS[j]/120;
+    if(inMd < c+l){ ant=VIM_LORDS[j]; break; }
+    c+=l;
+  }
+  return {lord, ant, start:VIM_LORDS[start], balance:first};
+}
+
+const KS_NAMES=["Anant","Kulik","Vasuki","Shankhpal","Padma","Mahapadma","Takshak",
+                "Karkotak","Shankhachud","Ghatak","Vishdhar","Sheshnag"];
+function kaalSarp(P){
+  const rahu=P.Rahu, ketu=P.Ketu;
+  const seven=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+  const inArc=(lon,a,b)=>((lon-a+360)%360) < ((b-a+360)%360);
+  const a=seven.every(g=>inArc(P[g],rahu,ketu));
+  const b=seven.every(g=>inArc(P[g],ketu,rahu));
+  if(!a && !b) return {present:false};
+  return {present:true, side:a?"Rahu to Ketu":"Ketu to Rahu",
+          rahuRashi:Math.floor(rahu/30)%12};
+}
+
+/* ------------------------------------------------------------------ tabs */
+function renderEclipse(){
+  var h=document.getElementById('eclipsehost');
+  if(h && window.EclipseUI) window.EclipseUI.render(h);
+}
+function renderMuhurat(){
+  var h=document.getElementById('muhurathost');
+  if(!h||!window.MuhuratSearch) return;
+  var tasks=window.MuhuratSearch.TASKS;
+  var opts=Object.keys(tasks).map(function(k){return '<option value="'+k+'">'+tasks[k].label+'</option>';}).join('');
+  h.innerHTML='<div class="card"><h3 style="margin-top:0">Find a muhurat</h3>'+
+    '<p class="muted" style="margin:0 0 10px;font-size:12.5px">Pick a task and a range. '+
+    'It returns the days that pass the tithi, nakshatra and weekday checks.</p>'+
+    '<select id="mhTask" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;'+
+    'font-size:14px;font-family:inherit;margin-bottom:8px">'+opts+'</select>'+
+    '<select id="mhDays" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;'+
+    'font-size:14px;font-family:inherit;margin-bottom:10px">'+
+    '<option value="30">Next 30 days</option><option value="60">Next 60 days</option>'+
+    '<option value="90">Next 90 days</option></select>'+
+    '<button type="button" id="mhGo" style="width:100%;padding:11px;border:0;border-radius:8px;'+
+    'background:#5b21b6;color:#fff;font-size:14px;cursor:pointer;font-family:inherit">Search</button>'+
+    '<div id="mhOut" style="margin-top:12px"></div></div>';
+  document.getElementById('mhGo').onclick=function(){
+    window.MuhuratSearch.search(document.getElementById('mhTask').value,
+      +document.getElementById('mhDays').value, document.getElementById('mhOut'));
+  };
+}
+function renderTransit(){var h=document.getElementById('transithost');if(h&&window.TransitUI)window.TransitUI.render(h);}
+const TABS=[['eclipse','Eclipse',renderEclipse],['transit','Transit',renderTransit],['muhurat','Muhurat',renderMuhurat],['panchang','Panchang',renderPanchang],['horoscope','Horoscope',renderHoroscope],
+  ['muhurat','Muhurat',renderMuhurat],['kundli','Kundli',renderKundli],
+  ['match','Kundali match',renderMatch],
+  ['numerology','Numerology',renderNumerology],['palmistry','Palmistry',renderPalmistry],
+  ['lalkitab','Lal Kitab',renderLalkitab],['shastra','Shastra',renderShastra],
+  ['jyotish','Jyotish',renderJyotish],['reading','Reading',renderReading]];
+const done={};
+function show(id){
+  // Never let a stray hash blank the page. A URL like #top, or any anchor from
+  // a shared link, would otherwise match no tab and hide every section.
+  if(!TABS.some(t=>t[0]===id)) id = 'panchang';
+  const _d = document.getElementById('drawer'), _s = document.getElementById('scrim');
+  if(_d) _d.classList.remove('open');
+  if(_s) _s.classList.remove('on');
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s.id===id));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===id));
+  location.hash = id;
+  if(done[id]) return;
+  const tab = TABS.find(t=>t[0]===id);
+  const box = $('#'+id);
+  const label = tab ? tab[1] : id;
+  if(!tab || !box) return;
+  // Fill an empty panel while the data loads, so the screen never looks blank
+  // (and the footer is never mistaken for content).
+  if(!box.innerHTML.trim()) box.innerHTML = '<p class="muted">Loading…</p>';
+  // Mark the tab done only once it has actually rendered. A blank tab with no
+  // explanation is worse than an error message, so say what failed and offer
+  // a retry instead of leaving the screen empty forever.
+  Promise.resolve()
+    .then(()=>tab[2]())
+    .then(()=>{ done[id]=1; })
+    .catch(err=>{
+      const msg = (err && err.message) ? err.message : String(err);
+      box.innerHTML = '<div class="card">'
+        + '<h2>' + label + '</h2>'
+        + '<p>This screen could not load.</p>'
+        + '<p class="muted">' + msg + '</p>'
+        + '<p class="muted">Everything is served from this site itself, so check your connection and try again.</p>'
+        + '</div>'
+        + '<button class="go" id="retrybtn">Try again</button>';
+      const rb = $('#retrybtn');
+      if(rb) rb.onclick = ()=>show(id);
+    });
+}
+const _mb = document.getElementById('menu-btn');
+const _drawer = document.getElementById('drawer');
+const _scrim = document.getElementById('scrim');
+function menu(open){
+  if(!_drawer) return;
+  _drawer.classList.toggle('open', open);
+  _scrim.classList.toggle('on', open);
+  if(_mb) _mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+if(_mb) _mb.onclick = () => menu(!_drawer.classList.contains('open'));
+if(_scrim) _scrim.onclick = () => menu(false);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') menu(false); });
+
+$('#tabs').innerHTML = TABS.map(([id,label])=>
+  `<button data-t="${id}" role="tab" aria-controls="${id}">${label}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach((b,i,arr)=>{
+  b.onclick=()=>show(b.dataset.t);
+});
+$('#tabs').addEventListener('keydown', e => {
+  const tabs = Array.from(document.querySelectorAll('#tabs button'));
+  const i = tabs.indexOf(document.activeElement);
+  if(i > -1) {
+    if(e.key === 'ArrowRight') {
+      e.preventDefault();
+      tabs[(i + 1) % tabs.length].focus();
+    } else if(e.key === 'ArrowLeft') {
+      e.preventDefault();
+      tabs[(i - 1 + tabs.length) % tabs.length].focus();
+    }
+  }
+});
+show((location.hash||'#panchang').slice(1));
+window.addEventListener('hashchange',()=>{
+  const id=(location.hash||'#panchang').slice(1);
+  if(TABS.some(t=>t[0]===id)) show(id);
+});
+</script>
+<script src="loader.js"></script>
+</body>
+</html>

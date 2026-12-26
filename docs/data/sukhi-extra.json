@@ -1,0 +1,581 @@
+{
+ "generated": 16,
+ "themes": [
+  {
+   "id": "career",
+   "kw": [
+    "career confusion",
+    "stuck in job",
+    "work frustration",
+    "purpose",
+    "dharma"
+   ],
+   "title": "Finding Purpose in Action",
+   "titleHi": "कर्म में उद्देश्य की खोज",
+   "verses": [
+    {
+     "ref": "Gita 2.47",
+     "sa": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन । मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+     "en": "You have a right to perform your prescribed duty, but you are not entitled to the fruits of action.",
+     "hi": "कर्म करने का अधिकार केवल तुम्हारा है, फलों पर कभी नहीं, इसलिए तुम कर्मफल के हेतु मत बनो और तुम्हारी आसक्ति अकर्मण्यता में भी न हो।",
+     "ta": "உனக்குக் கடமையைச் செய்வதில் மட்டுமே உரிமை உண்டு, அதன் பலன்களில் எப்போதும் இல்லை; எனவே பலனை நோக்கமாகக் கொண்டு செயல்படாதே, அதே சமயம் செயலில் ஈடுபடாமல் இருப்பதிலும் பற்று கொள்ளாதே.",
+     "bn": "তোমার অধিকার কেবল কর্মেই আছে, ফলে কদাপি নয়; তাই কর্মফল যেন তোমার উদ্দেশ্য না হয় এবং কর্মত্যাগেও যেন তোমার আসক্তি না থাকে।",
+     "mr": "तुला फक्त कर्म करण्याचा अधिकार आहे, फळाची अपेक्षा करण्याचा नाही; म्हणून तू कर्मफळाचा हेतू बनू नकोस आणि तुझी आसक्ती अकर्मण्यातही नसावी.",
+     "te": "నీకు కర్మ చేయడానికే అధికారం ఉంది కానీ ఫలితాల మీద లేదు, కాబట్టి ఫలితాల కోసం కర్మ చేయకు మరియు పని చేయకుండా ఉండటంలో ఆసక్తి చూపకు."
+    },
+    {
+     "ref": "Katha Upanishad 1.3.14",
+     "sa": "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत ।",
+     "en": "Arise, awake, and stop not until the goal is reached by learning from the wise.",
+     "hi": "उठो, जागो और श्रेष्ठ गुरुओं के पास जाकर सत्य को जानो।",
+     "ta": "எழுந்திருங்கள், விழித்திருங்கள், அறிவுடையோரை அடைந்து உண்மையை உணருங்கள்.",
+     "bn": "উত্তিষ্ঠত, জাগ্রত হও এবং জ্ঞানী ব্যক্তিদের কাছ থেকে সত্যকে জানো।",
+     "mr": "उठा, जागे व्हा आणि श्रेष्ठ मार्गदर्शकांकडून सत्य जाणून घ्या.",
+     "te": "లేవండి, మేల్కొనండి మరియు జ్ఞానుల వద్దకు వెళ్లి సత్యాన్ని తెలుసుకోండి."
+    }
+   ],
+   "say": "Feeling trapped in a career path that no longer resonates can be deeply exhausting, but it is often a sign that you are ready for a deeper alignment with your values. By focusing on the quality of your effort rather than the immediate external result, you can reclaim your peace of mind while you navigate your next steps. Remember that clarity comes through mindful action, not by standing still in fear.",
+   "sayHi": "अपने करियर में फंसा हुआ महसूस करना थका देने वाला हो सकता है, लेकिन यह अक्सर इस बात का संकेत है कि आप अपने मूल्यों के साथ गहरे जुड़ाव के लिए तैयार हैं। तात्कालिक परिणामों के बजाय अपने प्रयासों की गुणवत्ता पर ध्यान केंद्रित करके, आप अपने अगले कदम उठाते समय मानसिक शांति पा सकते हैं। याद रखें कि स्पष्टता डर में रुकने से नहीं, बल्कि सचेत प्रयास से आती है।"
+  },
+  {
+   "id": "moneyworry",
+   "kw": [
+    "financial stress",
+    "debt burden",
+    "social comparison",
+    "inner abundance",
+    "detachment"
+   ],
+   "title": "Finding Stillness Amidst Scarcity",
+   "titleHi": "अभाव में भी शांति",
+   "verses": [
+    {
+     "ref": "Gita 6.19",
+     "sa": "यथा दीपो निवातस्थो नेङ्गते सोपमा स्मृता । योगिनो यतचित्तस्य युञ्जतो योगमात्मनः ॥",
+     "en": "As a lamp in a windless place does not flicker, so the disciplined mind of a yogi remains steady amidst external circumstances.",
+     "hi": "जैसे हवा रहित स्थान में दीपक नहीं डगमगाता, वैसे ही आत्म-साधना में लगा हुआ योगी स्थिर रहता है।",
+     "ta": "காற்று வீசாத இடத்தில் இருக்கும் விளக்கு அசையாமல் இருப்பது போல, யோகத்தில் நிலைபெற்ற யோகியின் மனம் அசைவற்றிருக்கும்.",
+     "bn": "বাতাসহীন স্থানে রাখা প্রদীপের শিখা যেমন কাঁপে না, তেমনি যোগযুক্ত চিত্ত স্থির থাকে।",
+     "mr": "वाऱ्याविना असलेल्या ठिकाणच्या दिव्याप्रमाणे, योगाभ्यासात स्थिर असलेल्या योग्याचे मन विचलित होत नाही.",
+     "te": "గాలి లేని చోట దీపం కదలకుండా ఉన్నట్లు, యోగసాధన చేసే యోగి చిత్తం నిశ్చలంగా ఉంటుంది."
+    },
+    {
+     "ref": "Isha Upanishad 1",
+     "sa": "ईशा वास्यमिदं सर्वं यत्किञ्च जगत्यां जगत् । तेन त्यक्तेन भुञ्जीथा मा गृधः कस्यस्विद्धनम् ॥",
+     "en": "Everything in this changing world is pervaded by the Divine; enjoy what is given through detachment and do not covet the wealth of others.",
+     "hi": "इस परिवर्तनशील संसार में जो कुछ भी है वह ईश्वर द्वारा व्याप्त है, अतः त्यागपूर्वक जीवन का आनंद लो और दूसरों के धन की लालसा मत करो।",
+     "ta": "மாற்றமடையும் இந்த உலகில் உள்ள அனைத்தும் இறைவனால் சூழப்பட்டுள்ளன; பற்றின்றி வாழ்ந்து இன்புறு, மற்றவர் செல்வத்தை விரும்பாதே.",
+     "bn": "এই পরিবর্তনশীল জগতে যা কিছু আছে তা ঈশ্বরের দ্বারা পরিব্যাপ্ত, তাই ত্যাগের মাধ্যমে ভোগ করো এবং অন্যের ধনের প্রতি লোভ করো না।",
+     "mr": "या परिवर्तनशील जगात जे काही आहे ते ईश्वराने व्यापलेले आहे, म्हणून त्यागाच्या भावनेने जगा आणि दुसऱ्याच्या संपत्तीचा लोभ धरू नका.",
+     "te": "ఈ మారుతున్న ప్రపంచంలో ఉన్నదంతా ఈశ్వరునిచే నిండి ఉంది; త్యాగంతో జీవించు మరియు ఇతరుల సంపదపై ఆశపడకు."
+    }
+   ],
+   "say": "It is natural to feel heavy when comparing your path to the perceived success of others or when debt feels like a tightening knot. True security comes from realizing that your worth is not tied to your bank balance, but to the steady flame of your own inner peace. By practicing detachment, you can release the grip of anxiety and find enough space to breathe even in difficult times.",
+   "sayHi": "दूसरों की सफलता से अपनी तुलना करना या कर्ज के बोझ तले दबे होने पर भारीपन महसूस करना स्वाभाविक है। सच्ची सुरक्षा इस बात में है कि आपका मूल्य आपके बैंक बैलेंस से नहीं, बल्कि आपकी आंतरिक शांति से तय होता है। अनासक्ति का अभ्यास करके आप चिंता की पकड़ को ढीला कर सकते हैं और कठिन समय में भी चैन की सांस ले सकते हैं।"
+  },
+  {
+   "id": "marriage",
+   "kw": [
+    "marriage pressure",
+    "fear of marriage",
+    "arranged marriage doubt",
+    "wedding anxiety",
+    "choosing a partner"
+   ],
+   "title": "Marriage & Expectations",
+   "titleHi": "विवाह और पारिवारिक दबाव",
+   "verses": [
+    {
+     "ref": "Brihadaranyaka Upanishad 2.4.5",
+     "sa": "न वा अरे पत्युः कामाय पतिः प्रियो भवत्यात्मनस्तु कामाय पतिः प्रियो भवति।",
+     "en": "A partner is not truly cherished merely for social duty, but when cherished in resonance with one's true Self.",
+     "hi": "कोई जीवनसाथी केवल बाह्य दायित्व से प्रिय नहीं होता, बल्कि अपनी आत्मा की गहरी सहमति से प्रिय होता है।",
+     "ta": "ஒரு துணைவர் சமூகக் கடமைக்காக நேசிக்கப்படுவதில்லை, மாறாக ஆன்மாவின் உண்மையான இசைவோடு இணைந்தே நேசிக்கப்படுகிறார்.",
+     "bn": "সামাজিক কর্তব্যের খাতিরে কেউ প্রিয় হয় না, বরং অন্তরাত্মার গভীর সংযোগেই সঙ্গীর প্রতি সত্যিকারের ভালোবাসা জন্মায়।",
+     "mr": "केवळ सामाजिक दबावातून किंवा नियमाखातर कोणी प्रिय होत नाही, तर आत्म्याच्या आंतरिक संमतीतूनच खरी जवळीक निर्माण होते.",
+     "te": "ఒక తోడు కేవలం బాహ్య బాధ్యత కోసం ప్రియమైనది కాదు, ఆత్మ యొక్క నిజమైన అంగీకారంతోనే ప్రేమాస్పదమవుతుంది."
+    },
+    {
+     "ref": "Gita 18.63",
+     "sa": "इति ते ज्ञानमाख्यातं गुह्याद्गुह्यतरं मया । विमृश्यैतदशेषेण यथेच्छसि तथा कुरु ॥",
+     "en": "Reflect upon everything deeply and completely, and then act as you choose.",
+     "hi": "इस ज्ञान पर गहराई और पूर्णता से विचार करो, और फिर जैसा उचित समझो वैसा निर्णय लो।",
+     "ta": "இவற்றை முழுமையாகவும் ஆழமாகவும் சிந்தித்து உணர்ந்து, பின்னர் உன் விருப்பப்படி முடிவெடு.",
+     "bn": "সবকিছু গভীরভাবে ও সম্পূর্ণ বিচার-বিবেচনা করো, তারপর তোমার যেমন ইচ্ছা সেই অনুযায়ী সিদ্ধান্ত নাও।",
+     "mr": "या सर्व गोष्टींचा सखोल आणि शांतपणे विचार कर, आणि मग तुझ्या इच्छेनुसार योग्य तो निर्णय घे.",
+     "te": "ఈ విషయాలన్నింటినీ లోతుగా ఆలోచించి, ఆపై నీకు సరియైనదనిపించిన రీతిలో నిర్ణయం తీసుకో."
+    }
+   ],
+   "say": "Entering a lifelong commitment should never be born out of fear, guilt, or the burden of others' timelines. Take the time you need to listen honestly to your own instincts, because true partnership requires quiet clarity, not rushed compliance.",
+   "sayHi": "जीवनभर का बंधन भय, संकोच या दूसरों की जल्दबाजी के दबाव में नहीं बंधना चाहिए। अपने भीतर की आवाज को ईमानदारी से सुनने के लिए पूरा समय लें, क्योंकि सच्चा रिश्ता किसी दबाव से नहीं, बल्कि आत्मिक स्पष्टता से पलता है।"
+  },
+  {
+   "id": "inlaws",
+   "kw": [
+    "family conflict",
+    "belonging",
+    "emotional isolation",
+    "dharma in relationships",
+    "inner peace"
+   ],
+   "title": "Finding Harmony in Family",
+   "titleHi": "परिवार में सामंजस्य",
+   "verses": [
+    {
+     "ref": "Gita 2.14",
+     "sa": "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः । आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत ॥",
+     "en": "The contact of the senses with objects brings cold and heat, pleasure and pain, but these are transient and come and go; you must endure them.",
+     "hi": "इंद्रियों का विषयों के साथ संयोग सर्दी-गर्मी और सुख-दुःख देने वाला है, ये आने-जाने वाले और अनित्य हैं, अतः उन्हें सहन करो।",
+     "ta": "புலன்களின் தொடர்பினால் ஏற்படும் இன்ப துன்பங்கள் நிலையற்றவை, அவை தோன்றி மறைபவை, எனவே அவற்றைச் சகித்துக்கொள்.",
+     "bn": "ইন্দ্রিয়ের সাথে বিষয়ের সংযোগ শীত-উষ্ণ, সুখ-দুঃখের কারণ হয়, এগুলি অনিত্য ও ক্ষণস্থায়ী, তাই হে ভারত, এগুলি সহ্য করো।",
+     "mr": "इंद्रियांचा विषयांशी असलेला संयोग सुख-दुःख देणारा आहे, हे अनित्य आहेत, म्हणून तू त्यांचा सहन कर.",
+     "te": "ఇంద్రియాలు విషయాలతో కలిసినప్పుడు కలిగే సుఖదుఃఖాలు తాత్కాలికమైనవి, కాబట్టి వాటిని సహించు."
+    },
+    {
+     "ref": "Kena Upanishad 2.5",
+     "sa": "इह चेदवेदीदथ सत्यमस्ति न चेदिहावेदीन्महती विनष्टिः ।",
+     "en": "If one realizes the Truth here in this life, there is true success; if one does not realize it, there is a great loss.",
+     "hi": "यदि मनुष्य इसी जीवन में सत्य को जान लेता है, तो वह वास्तव में सफल है; यदि वह यहाँ नहीं जान पाता, तो उसकी बहुत बड़ी हानि होती है।",
+     "ta": "இவ்வுலகிலேயே உண்மையை உணர்ந்தால் அதுவே வெற்றி, அவ்வாறு உணராவிடில் அதுவே மிகப்பெரிய இழப்பாகும்.",
+     "bn": "যদি এই জীবনে সত্যকে জানা যায় তবেই প্রকৃত সাফল্য, আর তা না জানলে বিশাল ক্ষতি হয়।",
+     "mr": "जर मनुष्याने या जीवनात सत्याचा अनुभव घेतला तर तो यशस्वी होतो, अन्यथा त्याचे मोठे नुकसान होते.",
+     "te": "ఈ జీవితంలోనే సత్యాన్ని తెలుసుకుంటేనే నిజమైన విజయం, అలా తెలుసుకోలేకపోతే అది గొప్ప నష్టం."
+    }
+   ],
+   "say": "Feeling like an outsider in your own home can be deeply painful, but remember that your true identity is not defined by the opinions or acceptance of others. By practicing patience with transient conflicts and focusing on your internal spiritual growth, you create a sanctuary of peace within yourself that no external situation can diminish.",
+   "sayHi": "अपने ही घर में पराया महसूस करना बहुत कष्टदायक हो सकता है, लेकिन याद रखें कि आपकी वास्तविक पहचान दूसरों की राय या स्वीकृति से तय नहीं होती है। क्षणिक संघर्षों के प्रति धैर्य रखकर और अपने आंतरिक आध्यात्मिक विकास पर ध्यान केंद्रित करके, आप अपने भीतर शांति का एक ऐसा आश्रय बना सकते हैं जिसे कोई भी बाहरी स्थिति कम नहीं कर सकती।"
+  },
+  {
+   "id": "parenting",
+   "kw": [
+    "exhaustion",
+    "parental anxiety",
+    "surrender",
+    "nurture",
+    "divine duty"
+   ],
+   "title": "Grace in the Exhaustion",
+   "titleHi": "थकान में कृपा",
+   "verses": [
+    {
+     "ref": "Gita 9.22",
+     "sa": "अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते । तेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ॥",
+     "en": "For those who worship Me with devotion, meditating on My transcendental form, I carry what they lack and preserve what they have.",
+     "hi": "जो लोग अनन्य भाव से मेरा स्मरण करते हैं, मैं उनके योग और क्षेम का वहन करता हूँ।",
+     "ta": "என்னை முழுமையாக நினைத்து வழிபடுபவர்களின் தேவைகளையும் பாதுகாப்பையும் நானே சுமக்கிறேன்.",
+     "bn": "যারা অনন্যচিত্তে আমার চিন্তা ও উপাসনা করে, আমি তাদের অভাব পূরণ করি এবং যা আছে তা রক্ষা করি।",
+     "mr": "जे अनन्यभावाने माझे स्मरण करतात, मी त्यांच्या गरजा पूर्ण करतो आणि त्यांच्याकडे जे आहे त्याचे रक्षण करतो.",
+     "te": "ఎవరైతే నన్నే ధ్యానిస్తూ ఆరాధిస్తారో, వారి యోగక్షేమాలను నేనే వహిస్తాను."
+    },
+    {
+     "ref": "Taittiriya Upanishad 1.11.2",
+     "sa": "मातृदेवो भव । पितृदेवो भव ।",
+     "en": "May your mother be as a deity to you; may your father be as a deity to you.",
+     "hi": "माता को देवता के समान समझो, पिता को देवता के समान समझो।",
+     "ta": "தாயைத் தெய்வமாகக் கருதுங்கள்; தந்தையைத் தெய்வமாகக் கருதுங்கள்.",
+     "bn": "মাতাকে দেবতার মতো সম্মান করো; পিতাকে দেবতার মতো সম্মান করো।",
+     "mr": "मातेला देवाप्रमाणे माना; पित्याला देवाप्रमाणे माना.",
+     "te": "మాతృదేవో భవ, పితృదేవో భవ."
+    }
+   ],
+   "say": "The weight of parenthood often leaves you feeling drained, but remember that your sincere effort is seen by the Divine. When you feel you are falling short, know that your presence is the greatest gift to your child and that you are supported in every moment of your care. Trust that the love you provide is enough, even when your own strength feels limited.",
+   "sayHi": "अभिभावकत्व का भार अक्सर आपको थका देता है, लेकिन याद रखें कि आपका निस्वार्थ प्रयास ईश्वर द्वारा देखा जाता है। जब आपको लगे कि आप पीछे छूट रहे हैं, तो जान लें कि आपकी उपस्थिति आपके बच्चे के लिए सबसे बड़ा उपहार है और उनकी देखभाल के हर पल में आपको दिव्य समर्थन प्राप्त है। विश्वास रखें कि आपका प्रेम पर्याप्त है, भले ही आपकी अपनी शक्ति सीमित महसूस हो।"
+  },
+  {
+   "id": "healthfear",
+   "kw": [
+    "anxiety",
+    "uncertainty",
+    "inner peace",
+    "waiting",
+    "surrender"
+   ],
+   "title": "Finding Calm in Uncertainty",
+   "titleHi": "अनिश्चितता में शांति",
+   "verses": [
+    {
+     "ref": "Gita 2.56",
+     "sa": "दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः। वीतरागभयक्रोधः स्थितधीर्मुनिरुच्यते॥",
+     "en": "One whose mind remains undisturbed amidst sorrows and who is free from attachment, fear, and anger is called a sage of steady wisdom.",
+     "hi": "जो दुखों में विचलित नहीं होता, सुखों में जिसकी कोई इच्छा नहीं है, और जो राग, भय और क्रोध से मुक्त है, उसे स्थिर बुद्धि वाला मुनि कहा जाता है।",
+     "ta": "துன்பங்களில் மனம் கலங்காதவனும், இன்பங்களில் பற்றற்றவனும், பயம், கோபம் நீங்கியவனுமே நிலையான புத்தியுடைய முனிவன் எனப்படுகிறான்.",
+     "bn": "যিনি দুঃখের মধ্যে বিচলিত হন না, সুখে যার কোনো আসক্তি নেই এবং যিনি আসক্তি, ভয় ও ক্রোধ থেকে মুক্ত, তাকেই স্থিরবুদ্ধি মুনি বলা হয়।",
+     "mr": "जो दुःखात विचलित होत नाही, सुखाची ज्याला इच्छा नाही आणि जो आसक्ती, भय व क्रोधापासून मुक्त आहे, त्यालाच स्थिरबुद्धी मुनी म्हणतात.",
+     "te": "దుఃఖములలో కలత చెందని వాడు, సుఖములలో ఆశ లేని వాడు, భయము మరియు క్రోధము లేని వాడు స్థితప్రజ్ఞుడైన ముని అని పిలవబడుతాడు."
+    },
+    {
+     "ref": "Shvetashvatara Upanishad 6.13",
+     "sa": "नित्यो नित्यानां चेतनश्चेतनानामेको बहूनां यो विदधाति कामान्।",
+     "en": "He is the eternal among the eternals, the consciousness among all conscious beings, who, though one, fulfills the desires of many.",
+     "hi": "वह नित्य वस्तुओं में नित्य है, चेतन प्राणियों में चैतन्य है, जो एक होकर भी बहुतों की कामनाओं को पूर्ण करता है।",
+     "ta": "நித்தியமானவற்றுள் நித்தியமானவராகவும், அறிவுள்ளவற்றுள் அறிவுள்ளவராகவும், ஒருவராக இருந்து பலரின் விருப்பங்களை நிறைவேற்றுபவராகவும் இருப்பவர் அவரே.",
+     "bn": "তিনি নিত্য বস্তুর মধ্যে নিত্য এবং চৈতন্যশীলদের মধ্যে চৈতন্যস্বরূপ, যিনি এক হয়েও বহুর কামনা পূর্ণ করেন।",
+     "mr": "जे नित्य आहे त्यांत तो नित्य आहे, जे चेतन आहे त्यांत तो चैतन्य आहे, जो एक असूनही अनेकांच्या इच्छा पूर्ण करतो.",
+     "te": "నిత్యమైన వాటిలో ఆయన నిత్యుడు, చైతన్యవంతులలో ఆయనే చైతన్యం, ఒక్కడై ఉండి అందరి కోరికలను తీర్చేవాడు ఆయనే."
+    }
+   ],
+   "say": "Waiting for medical results can feel like a heavy burden that clouds your clarity. Remember that your existence is anchored in a deeper stability that remains untouched by the fluctuations of the body and the uncertainty of the future. By breathing deeply and releasing the need to control the outcome, you allow yourself to find a quiet space of trust within.",
+   "sayHi": "मेडिकल रिपोर्ट का इंतज़ार करना एक भारी बोझ जैसा महसूस हो सकता है जो आपकी स्पष्टता को धुंधला कर देता है। याद रखें कि आपका अस्तित्व एक ऐसी गहरी स्थिरता पर टिका है जो शरीर के उतार-चढ़ाव और भविष्य की अनिश्चितता से अप्रभावित रहती है। गहरी सांस लेने और परिणाम को नियंत्रित करने की इच्छा को छोड़ने से, आप स्वयं को भीतर विश्वास की एक शांत जगह खोजने की अनुमति देते हैं।"
+  },
+  {
+   "id": "loneliness_old",
+   "kw": [
+    "fading friendships",
+    "letting go",
+    "changing seasons of life",
+    "solitude",
+    "inner peace"
+   ],
+   "title": "The Season of Solitude",
+   "titleHi": "अकेलेपन का मौसम",
+   "verses": [
+    {
+     "ref": "Gita 13.10",
+     "sa": "विविक्तदेशसेवित्वमरतिर्जनसंसदि ।",
+     "en": "Seeking solitary places and finding no pleasure in the company of crowds is a mark of true knowledge.",
+     "hi": "एकांत स्थानों में रहने की इच्छा और लोगों की भीड़ में अरुचि होना ज्ञान का लक्षण है।",
+     "ta": "தனிமையான இடங்களை விரும்புவதும், மக்கள் கூட்டத்தில் பற்று இல்லாமல் இருப்பதும் ஞானத்தின் அடையாளமாகும்.",
+     "bn": "নির্জনে বাস করার ইচ্ছা এবং মানুষের ভিড়ে অনাগ্রহ জ্ঞানীর লক্ষণ।",
+     "mr": "एकांत ठिकाणी राहण्याची इच्छा आणि लोकांच्या गर्दीत रुची नसणे हे ज्ञानाचे लक्षण आहे.",
+     "te": "ఏకాంత ప్రదేశాలలో నివసించే ఆసక్తి మరియు జనసమూహంలో ఆసక్తి లేకపోవడం జ్ఞానానికి చిహ్నం."
+    },
+    {
+     "ref": "Mundaka Upanishad 3.1.1",
+     "sa": "द्वा सुपर्णा सयुजा सखाया समानं वृक्षं परिषस्वजाते ।",
+     "en": "Two birds, inseparable friends, dwell upon the same tree, yet one enjoys the fruits while the other simply watches.",
+     "hi": "दो पक्षी, जो अभिन्न मित्र हैं, एक ही वृक्ष पर रहते हैं, जिनमें से एक फलों का भोग करता है और दूसरा केवल देखता है।",
+     "ta": "இரண்டு பறவைகள், பிரிக்க முடியாத நண்பர்களாக, ஒரே மரத்தில் வசிக்கின்றன, அதில் ஒன்று பழங்களை உண்கிறது, மற்றொன்று சாட்சியாகப் பார்க்கிறது.",
+     "bn": "দুটি পাখি, যারা অবিচ্ছেদ্য বন্ধু, একই গাছে বাস করে, যার মধ্যে একটি ফল ভোগ করে আর অন্যটি কেবল দেখে।",
+     "mr": "दोन पक्षी, जे अविभाज्य मित्र आहेत, एकाच झाडावर राहतात, ज्यापैकी एक फळे खातो आणि दुसरा फक्त पाहतो.",
+     "te": "రెండు పక్షులు, విడదీయలేని స్నేహితులు, ఒకే చెట్టుపై నివసిస్తాయి, అందులో ఒకటి పండ్లను తింటుంది మరియు మరొకటి కేవలం చూస్తుంది."
+    }
+   ],
+   "say": "As we walk through life, we often find that the paths we shared with old friends begin to diverge, leaving us feeling the quiet weight of distance. This shift is a natural part of our growth, inviting us to look within and find a deeper friendship with the self that remains constant even when human connections change. Embracing this solitude allows us to witness the journey of life with clarity rather than clinging to what has naturally reached its end.",
+   "sayHi": "जैसे-जैसे हम जीवन में आगे बढ़ते हैं, हम पाते हैं कि पुराने मित्रों के साथ साझा किए गए रास्ते अलग होने लगते हैं, जिससे हमें दूरी का एक शांत अहसास होता है। यह बदलाव हमारे विकास का एक स्वाभाविक हिस्सा है, जो हमें भीतर देखने और स्वयं के साथ उस गहरी मित्रता को खोजने के लिए आमंत्रित करता है जो हर स्थिति में स्थिर रहती है। इस अकेलेपन को स्वीकार करने से हम जीवन की यात्रा को स्पष्टता से देख पाते हैं, बजाय इसके कि हम उन चीजों से चिपके रहें जो स्वाभाविक रूप से समाप्त हो चुकी हैं।"
+  },
+  {
+   "id": "purpose",
+   "kw": [
+    "life direction",
+    "existential crisis",
+    "inner calling",
+    "self discovery",
+    "meaning of life"
+   ],
+   "title": "Finding Your Inner Compass",
+   "titleHi": "अपने आंतरिक दिशा-सूचक की खोज",
+   "verses": [
+    {
+     "ref": "Bhagavad Gita 3.35",
+     "sa": "श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् । स्वधर्मे निधनं श्रेयः परधर्मो भयावहः ॥",
+     "en": "It is better to perform one's own duty imperfectly than to perform another's duty perfectly.",
+     "hi": "दूसरे के धर्म का भलीभांति पालन करने की अपेक्षा अपने धर्म का पालन करना श्रेष्ठ है।",
+     "ta": "பிறர் தர்மத்தை நன்கு கடைப்பிடிப்பதை விட, தனது தர்மத்தை நிறைவின்றிச் செய்வதே சிறந்தது.",
+     "bn": "অন্যের ধর্মের উত্তম অনুশীলনের চেয়ে নিজের ধর্মের ত্রুটিপূর্ণ অনুশীলনও শ্রেয়।",
+     "mr": "दुसऱ्याच्या धर्माचे उत्तम पालन करण्यापेक्षा स्वतःच्या धर्माचे अपूर्ण पालन करणे श्रेयस्कर आहे.",
+     "te": "పరధర్మమును బాగుగా ఆచరించుటకన్నా స్వధర్మమును అసంపూర్ణముగానైనను ఆచరించుట మేలు."
+    },
+    {
+     "ref": "Chandogya Upanishad 7.23.1",
+     "sa": "यो वै भूमा तत्सुखं नाल्पे सुखमस्ति भूमैव सुखं भूमा त्वेव विजिज्ञासितव्य इति ॥",
+     "en": "The Infinite is the source of true happiness; there is no joy in the small and finite, so one should seek to know the Infinite.",
+     "hi": "जो अनंत है वही सुख है, अल्प में कोई सुख नहीं है, इसलिए उस अनंत को ही जानने की जिज्ञासा करनी चाहिए।",
+     "ta": "எது எல்லையற்றதோ அதுவே இன்பம்; சிறியவற்றில் இன்பமில்லை, எனவே அந்த எல்லையற்ற உண்மையையே அறிய விரும்ப வேண்டும்.",
+     "bn": "যা অনন্ত তাই সুখ, ক্ষুদ্র বস্তুতে সুখ নেই, তাই সেই অনন্তকে জানার জন্যই আকাঙ্ক্ষা করা উচিত।",
+     "mr": "जे अनंत आहे तेच सुख आहे, अल्प वस्तूत सुख नाही, म्हणून त्या अनंत तत्त्वाचीच जिज्ञासा केली पाहिजे.",
+     "te": "ఏది అనంతమో అదే సుఖము, అల్పమైన దానిలో సుఖము లేదు, కాబట్టి ఆ అనంతమైన దానిని తెలుసుకోవడానికి ప్రయత్నించాలి."
+    }
+   ],
+   "say": "When you feel lost or that your life lacks a central point, it is often because you are looking for external validation rather than your own unique nature. By aligning your actions with your inner truth and looking toward the infinite source within, the weight of aimlessness begins to lift. You are not a mistake of nature, but a unique expression of a much larger existence waiting to be realized.",
+   "sayHi": "जब आप खोया हुआ महसूस करते हैं या आपको लगता है कि आपके जीवन का कोई उद्देश्य नहीं है, तो अक्सर ऐसा इसलिए होता है क्योंकि आप बाहरी स्वीकृति की तलाश कर रहे होते हैं। अपने कार्यों को अपने आंतरिक सत्य के साथ जोड़कर और भीतर के अनंत स्रोत की ओर देखकर, निरर्थकता का बोझ कम होने लगता है। आप प्रकृति की कोई गलती नहीं हैं, बल्कि एक बहुत बड़े अस्तित्व की अनूठी अभिव्यक्ति हैं जिसे पहचाने जाने की प्रतीक्षा है।"
+  },
+  {
+   "id": "forgiveness",
+   "kw": [
+    "letting go",
+    "emotional healing",
+    "releasing resentment",
+    "inner peace",
+    "equanimity"
+   ],
+   "title": "The Path of Release",
+   "titleHi": "मुक्ति का मार्ग",
+   "verses": [
+    {
+     "ref": "Gita 12.13",
+     "sa": "अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च। निर्ममो निरहङ्कारः समदुःखसुखः क्षमी॥",
+     "en": "One who is not envious but is a kind friend to all living entities, who does not think himself a proprietor and is free from false ego, who is equal in both happiness and distress, and who is forgiving, is very dear to Me.",
+     "hi": "जो समस्त जीवों से द्वेष नहीं करता, जो सबका मित्र और दयालु है, जो ममता से रहित है, जो सुख-दुःख में सम रहता है और जो क्षमाशील है, वह मुझे प्रिय है।",
+     "ta": "எந்த உயிரினத்தின் மீதும் வெறுப்பில்லாமல், எல்லா உயிரினங்களுக்கும் நண்பனாகவும், கருணையுள்ளவனாகவும், அகங்காரமற்றவனாகவும், சுகதுக்கங்களில் சமமானவனாகவும், பொறுமையுள்ளவனாகவும் இருப்பவன் எனக்குப் பிரியமானவன்.",
+     "bn": "যিনি সমস্ত জীবের প্রতি বিদ্বেষহীন, সকলের বন্ধু ও দয়ালু, যিনি অহংকারশূন্য, সুখ-দুঃখে সমভাবাপন্ন এবং ক্ষমাশীল, তিনি আমার অত্যন্ত প্রিয়।",
+     "mr": "जो सर्व भूतांचा द्वेष करत नाही, जो सर्वांचा मित्र आणि दयाळू आहे, जो ममताहीन, अहंकाररहित, सुख-दुःखात समान राहणारा आणि क्षमाशील आहे, तो मला प्रिय आहे.",
+     "te": "ఎటువంటి ప్రాణిపై ద్వేషం లేనివాడు, అందరికీ మిత్రుడు, దయగలవాడు, అహంకారం లేనివాడు, సుఖదుఃఖాల్లో సమానంగా ఉండేవారు మరియు క్షమాగుణం కలవారు నాకు చాలా ఇష్టమైనవారు."
+    },
+    {
+     "ref": "Katha Upanishad 1.2.20",
+     "sa": "अणोरणीयान्महतो महीयानात्मास्य जन्तोर्निहितो गुहायाम्। तमक्रतुः पश्यति वीतशोको धातुः प्रसादान्महिमानमात्मनः॥",
+     "en": "The Self, smaller than the smallest and greater than the greatest, resides in the heart of all beings; one who is free from desire and grief sees the majesty of the Self through the grace of the Creator.",
+     "hi": "यह आत्मा अणु से भी सूक्ष्म और महान से भी महान है, जो सभी प्राणियों के हृदय में स्थित है; निष्काम और शोकमुक्त व्यक्ति ही ईश्वर की कृपा से आत्मा की महिमा को देख पाता है।",
+     "ta": "அணுவினும் சிறியதும், மிகப்பெரியதை விடப் பெரியதுமான ஆத்மா எல்லா உயிர்களின் இதயத்திலும் உள்ளது; ஆசையும் துயரமும் இல்லாதவன் இறைவனின் அருளால் ஆத்மாவின் பெருமையைக் காண்கிறான்.",
+     "bn": "এই আত্মা অণুর চেয়েও সূক্ষ্ম এবং মহানের চেয়েও মহান, যা সকল জীবের হৃদয়ে অবস্থিত; নিষ্কাম ও শোকমুক্ত ব্যক্তিই ঈশ্বরের কৃপায় আত্মার মহিমা দর্শন করেন।",
+     "mr": "हा आत्मा अणूपेक्षाही सूक्ष्म आणि महानपेक्षाही महान आहे, जो सर्व प्राण्यांच्या हृदयात स्थित आहे; निष्काम आणि शोकमुक्त व्यक्तीच ईश्वराच्या कृपेने आत्म्याचे वैभव पाहू शकते.",
+     "te": "ఈ ఆత్మ అణువు కంటే సూక్ష్మమైనది మరియు గొప్పదాని కంటే గొప్పది, ఇది అన్ని ప్రాణుల హృదయాల్లో ఉంటుంది; కోరికలు, శోకం లేని వారు దైవ కృపతో ఆత్మ వైభవాన్ని దర్శిస్తారు."
+    }
+   ],
+   "say": "Holding onto pain is like carrying a heavy burden that only weighs down your own spirit. By practicing forgiveness, you release the tight grip of the past and make space for the inherent peace that dwells within your own heart.",
+   "sayHi": "दर्द को पकड़े रखना एक भारी बोझ ढोने जैसा है जो केवल आपकी अपनी आत्मा को भारी बनाता है। क्षमा का अभ्यास करके, आप अतीत की पकड़ को ढीला करते हैं और अपने हृदय में निवास करने वाली आंतरिक शांति के लिए जगह बनाते हैं।"
+  },
+  {
+   "id": "bodyimage",
+   "kw": [
+    "self-acceptance",
+    "transient form",
+    "inner beauty",
+    "detachment",
+    "divine inhabitant"
+   ],
+   "title": "Transcending the Mirror",
+   "titleHi": "दर्पण से परे",
+   "verses": [
+    {
+     "ref": "Gita 13.5",
+     "sa": "महाभूतान्यहंकारो बुद्धिरव्यक्तमेव च । इन्द्रियाणि दशैकं च पञ्च चेन्द्रियगोचराः ॥",
+     "en": "The physical body is merely a collection of elements, intellect, and senses, not your true identity.",
+     "hi": "यह भौतिक शरीर केवल तत्वों, बुद्धि और इंद्रियों का एक समूह है, न कि आपकी वास्तविक पहचान।",
+     "ta": "பௌதிக உடல் என்பது வெறும் கூறுகள், அறிவு மற்றும் புலன்களின் தொகுப்பே தவிர, அது உங்கள் உண்மையான அடையாளம் அல்ல.",
+     "bn": "এই ভৌত শরীরটি কেবল উপাদান, বুদ্ধি এবং ইন্দ্রিয়ের সমষ্টি, আপনার প্রকৃত পরিচয় নয়।",
+     "mr": "हा भौतिक देह केवळ घटक, बुद्धी आणि इंद्रियांचा समूह आहे, तुमची खरी ओळख नाही.",
+     "te": "ఈ భౌతిక శరీరం కేవలం మూలకాలు, మేధస్సు మరియు ఇంద్రియాల సముదాయమే, మీ నిజమైన గుర్తింపు కాదు."
+    },
+    {
+     "ref": "Katha Upanishad 1.3.3",
+     "sa": "आत्मानं रथिनं विद्धि शरीरं रथमेव तु । बुद्धिं तु सारथिं विद्धि मनः प्रग्रहमेव च ॥",
+     "en": "Know the soul as the rider and the body as the chariot; do not confuse the vehicle with the one who drives it.",
+     "hi": "आत्मा को रथ का स्वामी और शरीर को रथ समझो; वाहन को उसे चलाने वाले से भ्रमित न करें।",
+     "ta": "ஆத்மாவை தேரோட்டியாகவும், உடலை தேராகவும் அறிந்துகொள்; வாகனத்தை அதை ஓட்டுபவருடன் குழப்பிக் கொள்ளாதே.",
+     "bn": "আত্মাকে রথী এবং শরীরকে রথ বলে জানো; বাহনটিকে সেটিকে যে চালায় তার সাথে গুলিয়ে ফেলো না।",
+     "mr": "आत्म्याला रथी आणि शरीराला रथ समजा; वाहनाला ते चालवणाऱ्याशी गल्लत करू नका.",
+     "te": "ఆత్మను రథికని మరియు శరీరాన్ని రథమని తెలుసుకో; వాహనాన్ని నడిపే దానితో తప్పుగా భావించవద్దు."
+    }
+   ],
+   "say": "It is natural to feel distressed when your reflection does not meet your expectations, but remember that your body is a vessel for your consciousness rather than your definition. By shifting your focus from the outer container to the inner driver, you can find peace beyond the cycle of constant comparison. You are far more significant than the changing form you currently inhabit.",
+   "sayHi": "जब आपका प्रतिबिंब आपकी अपेक्षाओं पर खरा नहीं उतरता तो परेशान होना स्वाभाविक है, लेकिन याद रखें कि आपका शरीर आपकी परिभाषा के बजाय आपकी चेतना का एक पात्र है। बाहरी आवरण से अपना ध्यान आंतरिक चालक पर स्थानांतरित करके, आप निरंतर तुलना के चक्र से परे शांति पा सकते हैं। आप उस बदलते स्वरूप से कहीं अधिक महत्वपूर्ण हैं जिसमें आप वर्तमान में निवास करते हैं।"
+  },
+  {
+   "id": "addiction",
+   "kw": [
+    "breaking bad habits",
+    "overcoming addiction",
+    "digital detox",
+    "mastering the senses",
+    "reclaiming self control"
+   ],
+   "title": "Overcoming Compulsions and Shame",
+   "titleHi": "व्यसन और लज्जा से मुक्ति",
+   "verses": [
+    {
+     "ref": "Gita 2.67",
+     "sa": "इन्द्रियाणां हि चरतां यन्मनोऽनुविधीयते। तदस्य हरति प्रज्ञां वायुर्नावमिवाम्भसि॥",
+     "en": "Just as a strong wind sweeps away a boat on the water, even a single sense upon which the mind focuses can carry away a person's wisdom.",
+     "hi": "जिस प्रकार जल में बहती नाव को तेज़ हवा हर लेती है, उसी प्रकार विषयों में विचरती इन्द्रियों में से मन जिस इन्द्रिय के साथ रहता है, वह मनुष्य की बुद्धि को हर लेती है।",
+     "ta": "நீரில் மிதக்கும் படகை பலத்த காற்று இழுத்துச் செல்வது போல, புலன்களின் வழியில் செல்லும் மனம் மனிதனின் விவேகத்தைக் கவர்ந்து சென்றுவிடும்.",
+     "bn": "জলে ভাসমান নৌকাকে যেমন প্রবল বাতাস ভাসিয়ে নিয়ে যায়, তেমনি চঞ্চল ইন্দ্রিয়সমূহের অনুগামী মন মানুষের প্রজ্ঞাকে হরণ করে।",
+     "mr": "ज्याप्रमाणे पाण्यातील नौकेला वादळी वारा ओढून नेतो, त्याचप्रमाणे विषयांमध्ये भटकणाऱ्या इंद्रियांपैकी मन ज्याच्या मागे जाते, ते माणसाची बुद्धी हरवून नेते.",
+     "te": "నీటిలో కొట్టుకుపోయే పడవను తీవ్రమైన గాలి హరించినట్లు, ఇంద్రియాల వెంట నడిచే మనస్సు మనిషి వివేకాన్ని హరించివేస్తుంది."
+    },
+    {
+     "ref": "Katha Upanishad 1.3.5",
+     "sa": "यस्त्वविज्ञानवान्भवत्ययुक्तेन मनसा सदा। तस्येन्द्रियाण्यवष्यानि दुष्टाश्वा इव सारथेः॥",
+     "en": "One who lacks discrimination and whose mind is constantly uncontrolled finds the senses unmanageable, like wild horses for a charioteer.",
+     "hi": "जो विवेकहीन है और जिसका मन सदा अनियंत्रित रहता है, उसकी इन्द्रियाँ सारथि के लिए दुष्ट घोड़ों की भाँति वश में नहीं रहतीं।",
+     "ta": "பகுத்தறிவில்லாதவனும் எப்போதும் கட்டுப்படுத்தப்படாத மனதைக் கொண்டவனுமான நபரின் புலன்கள், தேரோட்டிக்கு அடங்காத கொடிய குதிரைகளைப் போலக் கட்டுப்பாடற்றுப் போகின்றன.",
+     "bn": "যে ব্যক্তি বিবেকহীন এবং যার মন সর্বদা অনিয়ন্ত্রিত, তার ইন্দ্রিয়গুলি সারথির কাছে অনিয়ন্ত্রিত দুষ্ট ঘোড়ার মতো অবশ হয়ে পড়ে।",
+     "mr": "जो विवेकहीन आहे आणि ज्याचे मन सदैव अनियंत्रित असते, त्याची इंद्रिये सारथ्यासाठी दुष्ट घोड्यांप्रमाणे आवरण्यापलीकडे जातात.",
+     "te": "వివేకం లేనివాడు, మనస్సు సదా అదుపులో లేనివాడి ఇంద్రియాలు, రథసారథికి అదుపు తప్పిన దుష్ట గుర్రాలవలె లోబడవు."
+    }
+   ],
+   "say": "Recognizing that your habits have taken the steering wheel is the first courageous step toward healing. Feeling shame only weighs down the mind further, but understanding how the senses pull us allows you to gently regain control. Be patient with yourself as you steady your focus and rebuild your inner strength one day at a time.",
+   "sayHi": "यह स्वीकार करना कि आदतें आपके जीवन को नियंत्रित कर रही हैं, सुधार की ओर पहला साहसी कदम है। ग्लानि या शर्म महसूस करने से मन और भारी होता है, जबकि यह समझना कि इन्द्रियाँ हमें कैसे खींचती हैं, आपको धीरे-धीरे पुनः आत्म-नियंत्रण पाने में मदद करता है। स्वयं के प्रति दयालु रहें और एक-एक दिन करके अपनी आंतरिक शक्ति को पुनः जागृत करें।"
+  },
+  {
+   "id": "betrayal_self",
+   "kw": [
+    "forgiveness",
+    "regret",
+    "consequences",
+    "karma",
+    "self-reflection"
+   ],
+   "title": "The Weight of Broken Trust",
+   "titleHi": "टूटे हुए विश्वास का भार",
+   "verses": [
+    {
+     "ref": "Gita 16.16",
+     "sa": "अनेकचित्तविभ्रान्ता मोहजालसमावृताः । प्रसक्ताः कामभोगेषु पतन्ति नरकेऽशुचौ ॥",
+     "en": "Those who are bewildered by many thoughts and entangled in the net of delusion, being addicted to the enjoyment of sense pleasures, fall into a foul hell.",
+     "hi": "अनेक प्रकार की चिंताओं से भ्रमित और मोह के जाल में फँसे हुए, भोग-विलास में आसक्त लोग अपवित्र नरक में गिरते हैं।",
+     "ta": "பலவிதமான எண்ணங்களால் குழப்பமடைந்து, மோகவலையில் சிக்கி, சிற்றின்பங்களில் மூழ்கியிருப்பவர்கள் நரகத்தில் வீழ்கிறார்கள்.",
+     "bn": "অनेक চিন্তায় বিভ্রান্ত এবং মোহের জালে আবদ্ধ হয়ে, কামভোগে আসক্ত ব্যক্তিরা অশুচি নরকে পতিত হয়।",
+     "mr": "अनेक विचारांनी गोंधळलेले आणि मोहाच्या जाळ्यात अडकलेले, भोगासक्त लोक अशुद्ध नरकात पडतात.",
+     "te": "అనేక చింతలతో భ్రమపడి, మోహజాలంలో చిక్కుకొని, భోగవిలాసాలకు బానిసలైన వారు అపవిత్రమైన నరకంలో పడతారు."
+    },
+    {
+     "ref": "Katha Upanishad 1.2.5",
+     "sa": "अविद्यायामन्तरे वर्तमानाः स्वयं धीराः पण्डितंमन्यमानाः । दन्द्रम्यमाणाः परियन्ति मूढा अन्धेनैव नीयमाना यथाऽन्धाः ॥",
+     "en": "Living in the midst of ignorance, yet considering themselves wise, the deluded ones go round and round, like the blind led by the blind.",
+     "hi": "अविद्या के बीच रहते हुए भी, स्वयं को ज्ञानी मानने वाले वे मूर्ख लोग, अंधे के द्वारा चलाए जा रहे अंधे व्यक्ति की तरह चारों ओर भटकते रहते हैं।",
+     "ta": "அறியாமையில் வாழ்ந்துகொண்டே தங்களை அறிவாளிகள் என்று கருதும் அந்த மூடர்கள், குருடன் குருடனை வழிநடத்துவது போலத் திசைமாறி அலைகிறார்கள்.",
+     "bn": "অজ্ঞতার মধ্যে বাস করেও নিজেকে জ্ঞানী মনে করা সেই মূঢ় ব্যক্তিরা, অন্ধের দ্বারা পরিচালিত অন্ধের মতো ইতস্তত বিচরণ করে।",
+     "mr": "अविद्येत राहूनही स्वतःला ज्ञानी मानणारे ते मूर्ख लोक, आंधळ्याने मार्ग दाखवलेल्या आंधळ्याप्रमाणे इकडे तिकडे भटकत राहतात.",
+     "te": "అజ్ఞానంలో ఉంటూనే తమను తాము జ్ఞానులుగా భావించుకునే ఆ మూఢులు, గ్రుడ్డివాడు నడిపించే గ్రుడ్డివాడిలా అటు ఇటు తిరుగుతూ ఉంటారు."
+    }
+   ],
+   "say": "When you have caused deep hurt, the path to healing is often blocked by the pain you inflicted. It is vital to accept the consequences of your actions without demanding immediate relief or absolution, using this stillness to understand the gravity of the change you caused. True growth begins when you stop seeking external validation for your apology and instead commit to a transformation that ensures such betrayal never repeats.",
+   "sayHi": "जब आपने किसी को गहरी चोट पहुँचाई है, तो उपचार का मार्ग अक्सर आपके द्वारा दिए गए दर्द से अवरुद्ध हो जाता है। अपने कार्यों के परिणामों को बिना किसी त्वरित राहत या क्षमा की मांग के स्वीकार करना महत्वपूर्ण है, और इस मौन का उपयोग अपने द्वारा किए गए बदलाव की गंभीरता को समझने के लिए करना चाहिए। सच्चा विकास तब शुरू होता है जब आप अपनी माफी के लिए बाहरी पुष्टि की तलाश बंद कर देते हैं और इसके बजाय ऐसे परिवर्तन के लिए प्रतिबद्ध होते हैं जो यह सुनिश्चित करता है कि ऐसा विश्वासघात कभी न दोहराया जाए।"
+  },
+  {
+   "id": "sleep",
+   "kw": [
+    "restless mind",
+    "nighttime anxiety",
+    "mental peace",
+    "stilling thoughts",
+    "quieting the self"
+   ],
+   "title": "Stillness in the Night",
+   "titleHi": "रात्रि में स्थिरता",
+   "verses": [
+    {
+     "ref": "Gita 6.26",
+     "sa": "यतो यतो निश्चरति मनश्चञ्चलमस्थिरम्। ततस्ततो नियम्यैतदात्मन्येव वशं नयेत्।।",
+     "en": "Whenever the restless and unsteady mind wanders away, one should withdraw it and bring it back under the control of the Self alone.",
+     "hi": "मन जहाँ-जहाँ भी चंचल और अस्थिर होकर भटकता है, वहाँ-वहाँ से इसे हटाकर आत्मा के वश में करना चाहिए।",
+     "ta": "எங்கு எங்கு மனம் சஞ்சலப்பட்டு அலைகிறதோ அங்கெல்லாம் அதைத் தடுத்து ஆன்மாவின் வசப்படுத்துக.",
+     "bn": "চঞ্চল ও অস্থির মন যেখানে যেখানে বিচরণ করে, সেখান থেকে তাকে নিবৃত্ত করে আত্মাতে স্থির করতে হবে।",
+     "mr": "जेथे जेथे मन चंचल आणि अस्थिर होऊन भटकते, तेथून ते काढून आत्म्याच्या वश करावे.",
+     "te": "చంచలమైన మరియు అస్థిరమైన మనస్సు ఎక్కడెక్కడ తిరుగుతుందో, అక్కడి నుండి దానిని మరల్చి ఆత్మవశం చేసుకోవాలి."
+    },
+    {
+     "ref": "Katha Upanishad 1.3.13",
+     "sa": "यच्छेद्वाङ्मनसी प्राज्ञस्तद्यच्छेज्ज्ञान आत्मनि। ज्ञानमात्मनि महति नियच्छेत्तद्यद्यच्छेच्छान्त आत्मनि।।",
+     "en": "The wise person should merge the speech in the mind, the mind in the intellect, the intellect in the cosmic self, and the cosmic self in the tranquil Supreme Self.",
+     "hi": "बुद्धिमान व्यक्ति को वाणी को मन में, मन को बुद्धि में, बुद्धि को महत्-तत्व में और उस महत्-तत्व को शांत आत्मा में विलीन कर देना चाहिए।",
+     "ta": "அறிஞன் வாக்கினை மனதிலும், மனதை அறிவிலும், அறிவை ஆன்மாவிலும், ஆன்மாவை அமைதியான பரம்பொருளிலும் ஒடுக்க வேண்டும்.",
+     "bn": "বুদ্ধিমান ব্যক্তি বাক্যকে মনে, মনকে বুদ্ধিতে, বুদ্ধিকে মহৎ আত্মায় এবং সেই মহৎ আত্মাকে শান্ত পরমাত্মায় লয় করবেন।",
+     "mr": "ज्ञानी पुरुषाने वाणी मनात, मन बुद्धीत, बुद्धी महत्तत्त्वात आणि त्या महत्तत्त्वाला शांत आत्म्यात विलीन करावे.",
+     "te": "జ్ఞాని వాక్కును మనస్సులో, మనస్సును బుద్ధిలో, బుద్ధిని మహత్తత్వంలో, ఆ మహత్తత్త్వాన్ని శాంతమైన ఆత్మలో లయం చేయాలి."
+    }
+   ],
+   "say": "When the night feels heavy and your thoughts refuse to settle, remember that the mind is like a restless traveler that needs gentle guidance home. By slowly withdrawing your focus from the external world and returning it to your inner silence, you can create a space of deep rest. Trust that this peace is already within you, waiting to be rediscovered as you let go of the day.",
+   "sayHi": "जब रात भारी महसूस हो और आपके विचार शांत होने से इनकार करें, तो याद रखें कि मन एक बेचैन यात्री की तरह है जिसे घर ले जाने के लिए कोमल मार्गदर्शन की आवश्यकता है। बाहरी दुनिया से अपना ध्यान हटाकर और इसे अपनी आंतरिक शांति की ओर वापस लाकर, आप गहरे विश्राम का स्थान बना सकते हैं। विश्वास रखें कि यह शांति आपके भीतर पहले से ही मौजूद है, जो दिनभर की थकान को छोड़ने पर पुनः प्राप्त होने की प्रतीक्षा कर रही है।"
+  },
+  {
+   "id": "moving_away",
+   "kw": [
+    "transition",
+    "purpose",
+    "courage",
+    "inner home",
+    "detachment"
+   ],
+   "title": "Finding Home Within",
+   "titleHi": "भीतर घर खोजना",
+   "verses": [
+    {
+     "ref": "Gita 5.20",
+     "sa": "न प्रहृष्येत्प्रियं प्राप्य नोद्विजेत्प्राप्य चाप्रियम् । स्थिरबुद्धिरसंमूढो ब्रह्मविद्ब्रह्मणि स्थितः ॥",
+     "en": "A person who is neither elated upon finding something pleasant nor distressed upon encountering the unpleasant, possessing a steady intellect and free from delusion, remains established in the Divine.",
+     "hi": "जो प्रिय को पाकर न तो हर्षित होता है और न अप्रिय को पाकर उद्विग्न होता है, जिसकी बुद्धि स्थिर है और जो मोह से मुक्त है, वह ब्रह्मवेत्ता पुरुष ब्रह्म में ही स्थित रहता है।",
+     "ta": "இனியவற்றைப் பெற்று மகிழாமலும், இனியவற்றைப் பெற்று வருந்தாமலும், நிலையான புத்தியுடனும் மயக்கமின்றியும் இருப்பவர் பிரம்மத்தில் நிலைபெற்றவர் ஆவார்.",
+     "bn": "যিনি প্রিয় বস্তু লাভ করে হর্ষিত হন না এবং অপ্রিয় বস্তু লাভ করে উদ্বিগ্ন হন না, স্থিরবুদ্ধি সেই আত্মজ্ঞানী পুরুষ ব্রহ্মে স্থিত থাকেন।",
+     "mr": "जो प्रिय गोष्टी मिळून आनंदी होत नाही आणि अप्रिय गोष्टी मिळून दुःखी होत नाही, ज्याची बुद्धी स्थिर आहे आणि जो मोहापासून मुक्त आहे, असा ब्रह्मवेत्ता पुरुष ब्रह्मातच स्थित असतो.",
+     "te": "ప్రియమైన దానిని పొంది సంతోషించనివాడు, అప్రియమైన దానిని పొంది దుఃఖించనివాడు, స్థిరమైన బుద్ధి గలవాడు, మోహము లేనివాడు బ్రహ్మవేత్తయై బ్రహ్మమునందే నిలిచి ఉంటాడు."
+    },
+    {
+     "ref": "Taittiriya Upanishad 1.4.1",
+     "sa": "स छन्दसामृषभो विश्वरूपः छन्दोभ्योऽध्यमृतात् संबभूव । स मेन्द्रो मेधया स्पणोतु अमृतस्य देव धारणो भूयासम् ॥",
+     "en": "May that Lord, who is the support of the universe and the source of all knowledge, grant me wisdom to remain steady and become a vessel for the eternal truth.",
+     "hi": "वह जो समस्त विश्व का आधार है और ज्ञान का स्रोत है, मुझे स्थिर रहने के लिए बुद्धि प्रदान करें ताकि मैं शाश्वत सत्य को धारण कर सकूँ।",
+     "ta": "உலகிற்கு ஆதாரமாகவும், அனைத்து ஞானத்திற்கும் ஊற்றாகவும் இருப்பவர், நான் நிலையாக இருக்கவும், அழியாத உண்மையை தாங்கிக்கொள்ளவும் எனக்கு ஞானத்தை அருளட்டும்.",
+     "bn": "যিনি বিশ্বের আধার এবং সমস্ত জ্ঞানের উৎস, তিনি আমাকে স্থির থাকার জন্য জ্ঞান দান করুন যাতে আমি শাশ্বত সত্যকে ধারণ করতে পারি।",
+     "mr": "जो विश्वाचा आधार आणि सर्व ज्ञानाचा स्रोत आहे, तो मला स्थिर राहण्यासाठी बुद्धी देवो, जेणेकरून मी शाश्वत सत्य धारण करू शकेन.",
+     "te": "ప్రపంచానికి ఆధారభూతుడు మరియు సమస్త జ్ఞానానికి మూలమైన ఆ పరమాత్ముడు, నేను స్థిరంగా ఉండేలా మరియు శాశ్వత సత్యాన్ని ధరించేలా నాకు జ్ఞానాన్ని ప్రసాదించుగాక."
+    }
+   ],
+   "say": "Leaving the familiar can feel unsettling, yet it is a natural part of your journey toward growth and self-discovery. By centering your focus on the inner peace that resides within you, you carry your home wherever you go. Trust that this transition is a sacred opportunity to strengthen your character and deepen your connection to your true self.",
+   "sayHi": "परिचित वातावरण से दूर जाना कभी-कभी कठिन लग सकता है, लेकिन यह विकास और आत्म-साक्षात्कार की यात्रा का एक स्वाभाविक हिस्सा है। अपने भीतर स्थित शांति पर ध्यान केंद्रित करके, आप जहाँ भी जाते हैं, अपने घर को साथ ले जाते हैं। विश्वास रखें कि यह बदलाव आपके व्यक्तित्व को मजबूत करने और स्वयं के साथ अपने संबंध को गहरा करने का एक पवित्र अवसर है।"
+  },
+  {
+   "id": "oldage",
+   "kw": [
+    "parents",
+    "aging",
+    "impermanence",
+    "grief",
+    "acceptance"
+   ],
+   "title": "Honoring the Cycle of Life",
+   "titleHi": "जीवन चक्र का सम्मान",
+   "verses": [
+    {
+     "ref": "Gita 2.27",
+     "sa": "जातस्य हि ध्रुवो मृत्युर्ध्रुवं जन्म मृतस्य च। तस्मादपरिहार्येऽर्थे न त्वं शोचितुमर्हसि।।",
+     "en": "Death is certain for one who has been born, and rebirth is inevitable for one who has died; therefore, you should not lament over the unavoidable.",
+     "hi": "जो जन्मा है उसकी मृत्यु निश्चित है और जो मृत है उसका जन्म निश्चित है, अतः इस अपरिहार्य विषय पर तुम्हें शोक नहीं करना चाहिए।",
+     "ta": "பிறந்தவனுக்கு இறப்பு நிச்சயமாகும், இறந்தவனுக்கு மறுபிறப்பு நிச்சயமாகும்; ஆதலால் தவிர்க்க முடியாத இந்த விஷயத்தைப் பற்றி நீ வருந்தக்கூடாது.",
+     "bn": "জাত ব্যক্তির মৃত্যু সুনিশ্চিত এবং মৃত ব্যক্তির জন্মও সুনিশ্চিত; সুতরাং যে বিষয়ে প্রতিকার সম্ভব নয়, সেই বিষয়ে তোমার শোক করা উচিত নয়।",
+     "mr": "ज्याचा जन्म झाला आहे त्याचा मृत्यू निश्चित आहे आणि ज्याचा मृत्यू झाला आहे त्याचा जन्म निश्चित आहे; म्हणून या अपरिहार्य गोष्टीबद्दल तू शोक करू नकोस.",
+     "te": "పుట్టినవాడికి మరణం నిశ్చయం, మరణించినవాడికి పునర్జన్మ నిశ్చయం; కావున తప్పించుకోలేని ఈ విషయంలో నీవు శోకించకూడదు."
+    },
+    {
+     "ref": "Katha Upanishad 1.2.18",
+     "sa": "न जायते म्रियते वा विपश्चिन्नायं कुतश्चिन्न बभूव कश्चित्। अजो नित्यः शाश्वतोऽयं पुराणो न हन्यते हन्यमाने शरीरे।।",
+     "en": "The wise soul is neither born nor does it die; it originates from nothing and nothing originates from it; it is unborn, eternal, everlasting, and ancient, and is not slain when the body is slain.",
+     "hi": "यह आत्मा न कभी जन्म लेती है और न कभी मरती है, यह नित्य, शाश्वत और पुरातन है; शरीर के नष्ट होने पर भी आत्मा नष्ट नहीं होती।",
+     "ta": "இந்த ஆன்மா பிறப்பதும் இல்லை, இறப்பதும் இல்லை; இது பிறப்பற்றது, நித்தியமானது, என்றும் நிலையானது, பழமையானது; உடல் அழியும்போதும் இது அழிவதில்லை.",
+     "bn": "এই আত্মা জন্মগ্রহণ করে না এবং মৃত্যুবরণও করে না; ইহা অনাদি, নিত্য, শাশ্বত ও পুরাণ; শরীর বিনষ্ট হলেও আত্মা বিনষ্ট হয় না।",
+     "mr": "हा आत्मा न कधी जन्म घेतो न कधी मरतो; हा नित्य, शाश्वत आणि पुरातन आहे; शरीर नष्ट झाले तरी आत्मा नष्ट होत नाही.",
+     "te": "ఈ ఆత్మ జన్మించదు మరియు మరణించదు; ఇది పుట్టుక లేనిది, నిత్యమైనది, శాశ్వతమైనది మరియు పురాతనమైనది; శరీరం నశించినా ఆత్మ నశించదు."
+    }
+   ],
+   "say": "Watching those who raised us grow fragile is a profound human experience that brings us face to face with the changing nature of time. While the fear of loss is heavy, these teachings remind us that the essence of our loved ones transcends the physical limitations of the aging body. By shifting our focus from the inevitable decline to the eternal spirit within them, we can find a quiet strength to cherish each moment we share.",
+   "sayHi": "जिन्होंने हमें पाल-पोसकर बड़ा किया, उन्हें वृद्ध होते देखना एक गहरा मानवीय अनुभव है जो हमें समय के बदलते स्वरूप से रूबरू कराता है। यद्यपि हानि का भय भारी होता है, लेकिन ये शिक्षाएं हमें याद दिलाती हैं कि हमारे प्रियजनों का सार उनके वृद्ध होते शरीर की भौतिक सीमाओं से परे है। उनके अपरिहार्य पतन के बजाय उनके भीतर की शाश्वत आत्मा पर अपना ध्यान केंद्रित करके, हम उनके साथ बिताए हर पल को संजोने के लिए एक शांत शक्ति पा सकते हैं।"
+  },
+  {
+   "id": "firstjob",
+   "kw": [
+    "imposter syndrome",
+    "career anxiety",
+    "professional growth",
+    "self-doubt",
+    "competence"
+   ],
+   "title": "Finding Ground in New Beginnings",
+   "titleHi": "नई शुरुआत में स्वयं को खोजना",
+   "verses": [
+    {
+     "ref": "Gita 3.8",
+     "sa": "नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः । शरीरयात्रापि च ते न प्रसिद्धेदकर्मणः ॥",
+     "en": "Perform your prescribed duty, for doing so is better than not working, as even the maintenance of your body would not be possible without work.",
+     "hi": "अपने निर्धारित कर्तव्यों का पालन करो, क्योंकि कर्म न करने की अपेक्षा कर्म करना श्रेष्ठ है, कर्म के बिना तो तुम्हारे शरीर का निर्वाह भी संभव नहीं है।",
+     "ta": "உன் விதிக்கப்பட்ட கடமையைச் செய், ஏனென்றால் செயல்படாமல் இருப்பதை விட செயல்படுவது சிறந்தது, செயல் இல்லாமல் உன் உடல் பராமரிப்பு கூட சாத்தியமில்லை.",
+     "bn": "তোমার বিহিত কর্ম কর, কারণ অকর্মণ্যতার চেয়ে কর্ম করা শ্রেয়, কর্ম ছাড়া তোমার শরীরযাত্রাও নির্বাহ হবে না।",
+     "mr": "तुझे विहित कर्तव्य कर, कारण काहीही न करण्यापेक्षा कर्म करणे श्रेष्ठ आहे, कर्माशिवाय तुझे शरीरही तगणार नाही.",
+     "te": "నీకు విహితమైన కర్మను చేయుము, ఎందుకంటే కర్మ చేయకపోవడం కంటే కర్మ చేయడమే శ్రేష్ఠమైనది, కర్మ లేకుండా నీ శరీర యాత్ర కూడా సాగదు."
+    },
+    {
+     "ref": "Kena Upanishad 1.4",
+     "sa": "यद्वाचाऽनभ्युदितं येन वागभ्युद्यते । तदेव ब्रह्म त्वं विद्धि नेदं यदिदमुपासते ॥",
+     "en": "Know that which speech cannot express, but by which speech is expressed, to be the true reality and not what people worship here as an object.",
+     "hi": "जो वाणी द्वारा व्यक्त नहीं किया जा सकता, परंतु जिसके द्वारा वाणी व्यक्त होती है, उसी को तुम ब्रह्म जानो, न कि इसे जिसकी लोग यहाँ पूजा करते हैं।",
+     "ta": "பேச்சால் எதை வெளிப்படுத்த முடியாதோ, ஆனால் எதனால் பேச்சு வெளிப்படுகிறதோ, அதுவே பிரம்மம் என்று அறிந்துகொள், மக்கள் இங்கு எதை வணங்குகிறார்களோ அதுவல்ல.",
+     "bn": "যা বাক্যের দ্বারা প্রকাশিত হয় না, কিন্তু যার দ্বারা বাক্য প্রকাশিত হয়, তাকেই তুমি ব্রহ্ম বলে জানো, একে নয় যার উপাসনা মানুষ এখানে করে।",
+     "mr": "जे वाणीद्वारे व्यक्त करता येत नाही, पण ज्याद्वारे वाणी व्यक्त होते, त्यालाच तू ब्रह्म समज, हे नव्हे ज्याची लोक इथे उपासना करतात.",
+     "te": "మాటతో దేనిని వ్యక్తపరచలేమో, కానీ దేని ద్వారా మాట వ్యక్తమవుతుందో, దానినే నీవు బ్రహ్మమని తెలుసుకో, జనులు ఇక్కడ దేనిని ఉపాసిస్తున్నారో అది కాదు."
+    }
+   ],
+   "say": "Feeling like a fraud in your first job is a common experience that stems from looking outward for validation instead of trusting your inner capacity to learn. Remember that your growth is a journey of contribution rather than a demand for immediate perfection. By focusing on your daily duties with sincerity, you align yourself with a process that naturally builds confidence over time.",
+   "sayHi": "अपने पहले काम में स्वयं को एक ढोंगी महसूस करना एक सामान्य अनुभव है, जो आत्म-विश्वास के बजाय बाहरी प्रशंसा की तलाश से उत्पन्न होता है। याद रखें कि आपका विकास पूर्णता की मांग के बजाय योगदान की एक यात्रा है। अपने दैनिक कर्तव्यों पर ईमानदारी से ध्यान केंद्रित करके, आप उस प्रक्रिया से जुड़ते हैं जो समय के साथ स्वाभाविक रूप से आत्मविश्वास का निर्माण करती है।"
+  }
+ ]
+}

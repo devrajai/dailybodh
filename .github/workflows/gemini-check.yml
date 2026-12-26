@@ -1,0 +1,39 @@
+name: Gemini check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gemini-check.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::GEMINI_API_KEY secret is not set"; exit 1; fi
+          code=$(curl -s -o /tmp/g.json -w "%{http_code}" \
+            -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"contents\":[{\"parts\":[{\"text\":\"Reply with exactly: OK\"}]}]}")
+          echo "gemini HTTP $code"
+          if [ "$code" = "200" ]; then
+            jq -r ".candidates[0].content.parts[0].text // \"(no text)\"" /tmp/g.json
+            echo "::notice::GEMINI_API_KEY works. Add the same key to Vercel environment variables."
+          else
+            head -c 400 /tmp/g.json
+            echo
+            echo "::error::Gemini rejected the key - see the response above"
+          fi
+      - name: List models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          code=$(curl -s -o /tmp/m.json -w "%{http_code}" \
+            -H "x-goog-api-key: $GEMINI_API_KEY" \
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
+          echo "models HTTP $code"
+          jq -r '.models[]? | .name' /tmp/m.json 2>/dev/null | grep -i flash | head -20

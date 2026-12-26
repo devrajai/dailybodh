@@ -1,0 +1,28 @@
+name: HF check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/hf-check.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who am I
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "no HF_TOKEN secret"; exit 1; fi
+          code=$(curl -s -o /tmp/w.json -w "%{http_code}" -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2)
+          echo "whoami HTTP $code"
+          cat /tmp/w.json | head -c 300
+
+      - name: Inference
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          code=$(curl -s -o /tmp/e.json -w "%{http_code}" -X POST "https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction" -H "Authorization: Bearer $HF_TOKEN" -H "Content-Type: application/json" -d "{\"inputs\":[\"test\"]}")
+          echo "router HTTP $code"
+          cat /tmp/e.json | head -c 400
