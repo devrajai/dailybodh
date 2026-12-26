@@ -11,8 +11,7 @@ import {
   Moon,
   Sun,
   SunMedium,
-  Users,
-} from 'lucide-react';
+  Users, Sparkles } from 'lucide-react';
 import type { ActiveTab, BirthProfile, Lang } from './engines/types';
 import { calculateKundali, calculatePanchang } from './engines/vedic';
 import { analyzeLalKitab } from './engines/lalkitab';
@@ -304,6 +303,27 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+
+      {/* Sukhi floating button - same place as the docs site: bottom right, above the
+          fold, always reachable. The nav already has a Sukhi tab; this is the shortcut
+          people look for when they are scrolled deep in another view. */}
+      {tab !== 'sukhi' && (
+        <button
+          type="button"
+          onClick={() => setTab('sukhi')}
+          aria-label={lang === 'hi' ? 'सुखी AI खोलें' : 'Open Sukhi AI'}
+          className="fixed right-5 bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
+                     flex items-center justify-center text-white no-print
+                     transition-transform hover:scale-105 active:scale-95"
+          style={{
+            background: 'linear-gradient(145deg, #7c4dff, #5b21b6)',
+            boxShadow: '0 6px 20px rgba(91,33,182,.42)'
+          }}
+        >
+          <Sparkles className="w-6 h-6" />
+        </button>
+      )}
 
       <ToastContainer toasts={toasts} />
     </div>
