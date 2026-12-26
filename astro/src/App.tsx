@@ -31,6 +31,7 @@ import { DashboardView } from './views/DashboardView';
 import { KundaliView } from './views/KundaliView';
 import { PanchangView } from './views/PanchangView';
 import { EclipseView } from './views/EclipseView';
+import { TransitView } from './views/TransitView';
 import { LalKitabView } from './views/LalKitabView';
 import { NumerologyView } from './views/NumerologyView';
 import { PalmistryView } from './views/PalmistryView';
@@ -128,7 +129,7 @@ export default function App() {
   };
 
   const NAV_GROUPS: Array<{ id: string; en: string; hi: string; ids: ActiveTab[] }> = [
-    { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'panchang', 'eclipse'] },
+    { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'panchang', 'eclipse', 'transit'] },
     { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
     { id: 'ask', en: 'Ask', hi: 'पूछें', ids: ['sukhi'] },
     { id: 'you', en: 'You', hi: 'आप', ids: ['profiles'] },
@@ -140,6 +141,7 @@ export default function App() {
     { id: 'kundali', icon: Sun, en: 'Kundali', hi: 'कुंडली' },
     { id: 'panchang', icon: Calendar, en: 'Panchang', hi: 'पंचांग' },
     { id: 'eclipse', icon: Moon, en: 'Eclipse', hi: 'ग्रहण' },
+    { id: 'transit', icon: ArrowUpDown, en: 'Transit', hi: 'गोचर' },
     { id: 'lalkitab', icon: BookOpen, en: 'Lal Kitab', hi: 'लाल किताब' },
     { id: 'numerology', icon: Hash, en: 'Numerology', hi: 'अंकशास्त्र' },
     { id: 'palmistry', icon: Hand, en: 'Palmistry', hi: 'हस्तरेखा' },
@@ -254,6 +256,7 @@ export default function App() {
           />
         )}
         {tab === 'eclipse' && <EclipseView lang={lang} />}
+        {tab === 'transit' && <TransitView lang={lang} />}
 
         {tab === 'sukhi' && (
           <SukhiView

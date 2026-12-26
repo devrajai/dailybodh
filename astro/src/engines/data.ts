@@ -49,3 +49,56 @@ export function toIST(date: string, time: string): string {
   const mi = String(ist.getUTCMinutes()).padStart(2, '0');
   return `${dd}/${mm}/${ist.getUTCFullYear()} ${hh}:${mi}`;
 }
+
+/* --- transits ------------------------------------------------------------ */
+
+export interface Ephemeris {
+  from: string;
+  days: number;
+  bodies: string[];
+  lon: string;          // base64, 2 bytes per body per day, centidegrees
+}
+
+export async function fetchEphemeris(): Promise<Ephemeris | null> {
+  try {
+    const r = await fetch(`${DOCS_DATA}/ephemeris.json`);
+    if (!r.ok) return null;
+    return (await r.json()) as Ephemeris;
+  } catch {
+    return null;
+  }
+}
+
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+               'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+export { SIGNS };
+
+/* Decode one body's longitudes out of the packed string. */
+export function decodeLongitudes(eph: Ephemeris, body: string): number[] {
+  const j = eph.bodies.indexOf(body);
+  if (j < 0) return [];
+  const raw = atob(eph.lon);
+  const n = eph.bodies.length;
+  const out: number[] = [];
+  for (let i = 0; i < eph.days; i++) {
+    const k = (i * n + j) * 2;
+    const lo = raw.charCodeAt(k) | (raw.charCodeAt(k + 1) << 8);
+    out.push(lo / 100);
+  }
+  return out;
+}
+
+export interface Ingress { date: Date; from: string; to: string; }
+
+/* Days where a planet's sign index steps. */
+export function ingresses(lons: number[], start: Date, months: number): Ingress[] {
+  const out: Ingress[] = [];
+  const limit = months * 30.44;
+  for (let i = 1; i < lons.length && i < limit; i++) {
+    const a = Math.floor(lons[i - 1] / 30), b = Math.floor(lons[i] / 30);
+    if (a !== b) {
+      out.push({ date: new Date(start.getTime() + i * 86400000), from: SIGNS[a], to: SIGNS[b] });
+    }
+  }
+  return out;
+}

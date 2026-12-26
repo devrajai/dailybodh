@@ -39,6 +39,7 @@ export type ActiveTab =
   | 'kundali'
   | 'panchang'
   | 'eclipse'
+  | 'transit'
   | 'lalkitab'
   | 'numerology'
   | 'palmistry'
