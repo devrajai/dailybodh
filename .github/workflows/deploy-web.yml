@@ -1,6 +1,9 @@
-name: Deploy to GitHub Pages
+name: Deploy web app to GitHub Pages
 
-# Builds the Vite app and publishes dist/ to GitHub Pages on every push to main.
+# Builds the Astro + Sukhi AI web app (astro/) and publishes it to GitHub Pages
+# together with:
+#   /download/  -> the Android updater manifest (docs/download/)
+#   /bodh/      -> the legacy Daily Bodh static site (docs/)
 # Free for public repositories. Can also be started by hand from the Actions tab.
 on:
   push:
@@ -30,22 +33,28 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: astro/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Type-check & build
+      - name: Install, type-check & build Astro web app
+        working-directory: astro
         env:
-          VITE_BASE: /dailybodh-astro/
+          VITE_BASE: /dailybodh/
         run: |
+          pnpm install --frozen-lockfile
           pnpm exec tsc --noEmit
           pnpm exec vite build
+
+      - name: Add Android update manifest and legacy Daily Bodh site
+        run: |
+          mkdir -p astro/dist/download astro/dist/bodh
+          cp -a docs/download/. astro/dist/download/
+          cp -a docs/. astro/dist/bodh/
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: astro/dist
 
   deploy:
     needs: build
