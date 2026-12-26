@@ -147,7 +147,7 @@ export function SukhiReportForm({ lang, initial, onGenerate, onCancel }: SukhiRe
             className="input-field"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={t('e.g. Raj, Priya, Aarav…', 'जैसे राज, प्रिया, आरव…')}
+            placeholder={t('e.g. Raj, Priya…', 'जैसे राज, प्रिया…')}
             maxLength={60}
           />
         </div>

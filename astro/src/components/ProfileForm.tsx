@@ -69,7 +69,7 @@ export function ProfileForm({ initial, lang, onSave, onCancel }: ProfileFormProp
             className="input-field"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={lang === 'hi' ? 'उदा. आरव शर्मा' : 'e.g. Aarav Sharma'}
+            placeholder={lang === 'hi' ? 'उदा. आपका नाम' : 'e.g. Your Name'}
           />
         </div>
         <div>

@@ -7,7 +7,7 @@ const THEME_KEY = 'dailybodh_astro_theme_v1';
 
 export const DEFAULT_PROFILE: BirthProfile = {
   id: 'default-demo',
-  name: 'Aarav Sharma',
+  name: 'Guest',
   date: '1996-08-15',
   time: '09:30',
   cityName: 'New Delhi',

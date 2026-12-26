@@ -96,9 +96,7 @@ export function DashboardView({
                 : '100% Free • No API • No Server • Private On-Device Math'}
             </div>
             <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-              {lang === 'hi'
-                ? `नमस्ते, ${profile.name}`
-                : `Welcome, ${profile.name}`}
+              {lang === 'hi' ? 'नमस्ते' : 'Welcome'}
             </h1>
             <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
               {lang === 'hi'
