@@ -123,6 +123,179 @@
             'sign or opposite each other. Traditionally read as a capacity to accumulate, ' +
             'not as a promise of wealth.'
     }
+    ,
+    {
+      id: 'viparita',
+      name: 'Viparita Raja Yoga',
+      rule: function (pl, asc) {
+        var L = { 0:'Mars',1:'Venus',2:'Mercury',3:'Moon',4:'Sun',5:'Mercury',
+                  6:'Venus',7:'Mars',8:'Jupiter',9:'Saturn',10:'Saturn',11:'Jupiter' };
+        var l6 = L[(asc + 5) % 12], l8 = L[(asc + 7) % 12], l12 = L[(asc + 11) % 12];
+        function inHouse(p, hs) {
+          if (pl[p] == null) return false;
+          var h = ((pl[p] - asc + 12) % 12) + 1;
+          return hs.indexOf(h) >= 0;
+        }
+        var hit = [];
+        if (inHouse(l6, [8, 12])) hit.push('6th lord in 8th or 12th');
+        if (inHouse(l8, [6, 12])) hit.push('8th lord in 6th or 12th');
+        if (inHouse(l12, [6, 8])) hit.push('12th lord in 6th or 8th');
+        return hit.length ? hit.join('; ') : null;
+      },
+      text: 'A dusthana lord placed in another dusthana. The tradition reads this as gain ' +
+            'through loss - the classical reversal, where what looks like a setback turns ' +
+            'into the source of strength.'
+    },
+    {
+      id: 'raja-yoga',
+      name: 'Raja Yoga',
+      rule: function (pl, asc) {
+        var L = { 0:'Mars',1:'Venus',2:'Mercury',3:'Moon',4:'Sun',5:'Mercury',
+                  6:'Venus',7:'Mars',8:'Jupiter',9:'Saturn',10:'Saturn',11:'Jupiter' };
+        var kendras = [0, 3, 6, 9], trikonas = [0, 4, 8];
+        var kl = [], tl = [];
+        kendras.forEach(function (i) { kl.push(L[(asc + i) % 12]); });
+        trikonas.forEach(function (i) { tl.push(L[(asc + i) % 12]); });
+        var hit = [];
+        kl.forEach(function (kp) {
+          tl.forEach(function (tp) {
+            if (kp === tp) return;
+            if (pl[kp] != null && pl[tp] != null && pl[kp] === pl[tp]) {
+              hit.push(kp + ' and ' + tp + ' share a sign');
+            }
+          });
+        });
+        return hit.length ? hit.join('; ') : null;
+      },
+      text: 'A kendra lord and a trikona lord in the same sign. The classical definition of ' +
+            'a Raja Yoga - the connection of two houses that the tradition treats as ' +
+            'supportive of one another.'
+    },
+    {
+      id: 'adhi',
+      name: 'Adhi Yoga',
+      rule: function (pl) {
+        var m = pl.Moon;
+        if (m == null) return null;
+        var benefics = ['Mercury', 'Venus', 'Jupiter'].filter(function (p) {
+          return pl[p] != null && ((pl[p] - m + 12) % 12) >= 5 && ((pl[p] - m + 12) % 12) <= 7;
+        });
+        return benefics.length >= 2 ? benefics.join(', ') + ' in the 6th-8th from the Moon' : null;
+      },
+      text: 'Two or more of Mercury, Venus and Jupiter in the 6th, 7th or 8th from the Moon. ' +
+            'Traditionally read as a position of influence, and a mind that holds under ' +
+            'pressure.'
+    },
+    {
+      id: 'sunapha',
+      name: 'Sunapha Yoga',
+      rule: function (pl) {
+        var m = pl.Moon;
+        if (m == null) return null;
+        var in2 = ['Sun','Mars','Mercury','Jupiter','Venus','Saturn'].filter(function (p) {
+          return pl[p] != null && ((pl[p] - m + 12) % 12) === 1;
+        });
+        return in2.length ? in2.join(', ') + ' in the 2nd from the Moon' : null;
+      },
+      text: 'A planet other than the Sun in the 2nd from the Moon. One of the three ' +
+            '"Moon companions" in the classical texts - read as self-earned support.'
+    },
+    {
+      id: 'anapha',
+      name: 'Anapha Yoga',
+      rule: function (pl) {
+        var m = pl.Moon;
+        if (m == null) return null;
+        var in12 = ['Sun','Mars','Mercury','Jupiter','Venus','Saturn'].filter(function (p) {
+          return pl[p] != null && ((pl[p] - m + 12) % 12) === 11;
+        });
+        return in12.length ? in12.join(', ') + ' in the 12th from the Moon' : null;
+      },
+      text: 'A planet other than the Sun in the 12th from the Moon. Read as a capacity to ' +
+            'let go and to work with what is not visible.'
+    },
+    {
+      id: 'durudhara',
+      name: 'Durudhara Yoga',
+      rule: function (pl) {
+        var m = pl.Moon;
+        if (m == null) return null;
+        var others = ['Sun','Mars','Mercury','Jupiter','Venus','Saturn'];
+        var has2 = others.some(function (p) { return pl[p] != null && ((pl[p] - m + 12) % 12) === 1; });
+        var has12 = others.some(function (p) { return pl[p] != null && ((pl[p] - m + 12) % 12) === 11; });
+        return has2 && has12 ? 'planets on both sides of the Moon' : null;
+      },
+      text: 'Planets in both the 2nd and the 12th from the Moon. The texts read this as ' +
+            'support on both sides - resources and the capacity to release them.'
+    },
+    {
+      id: 'amala',
+      name: 'Amala Yoga',
+      rule: function (pl, asc) {
+        var tenth = (asc + 9) % 12;
+        var ben = ['Mercury', 'Venus', 'Jupiter'].filter(function (p) {
+          return pl[p] === tenth;
+        });
+        return ben.length ? ben.join(', ') + ' in the 10th from the ascendant' : null;
+      },
+      text: 'A natural benefic in the 10th house. Read as an unblemished reputation - the ' +
+            'name that is earned rather than claimed.'
+    },
+    {
+      id: 'parivartana',
+      name: 'Parivartana Yoga',
+      rule: function (pl, asc) {
+        var L = { 0:'Mars',1:'Venus',2:'Mercury',3:'Moon',4:'Sun',5:'Mercury',
+                  6:'Venus',7:'Mars',8:'Jupiter',9:'Saturn',10:'Saturn',11:'Jupiter' };
+        var hit = [];
+        for (var i = 0; i < 12; i++) {
+          for (var j = i + 1; j < 12; j++) {
+            var li = L[(asc + i) % 12], lj = L[(asc + j) % 12];
+            if (li === lj) continue;
+            var si = pl[li], sj = pl[lj];
+            if (si == null || sj == null) continue;
+            if (si === (asc + j) % 12 && sj === (asc + i) % 12) {
+              hit.push('lords of houses ' + (i + 1) + ' and ' + (j + 1) + ' exchange signs');
+            }
+          }
+        }
+        return hit.length ? hit.join('; ') : null;
+      },
+      text: 'Two house lords placed in each other\u2019s signs. The texts read this as a ' +
+            'two-way exchange - each house feeds the other, for better or worse.'
+    },
+    {
+      id: 'lakshmi',
+      name: 'Lakshmi Yoga',
+      rule: function (pl, asc) {
+        var L = { 0:'Mars',1:'Venus',2:'Mercury',3:'Moon',4:'Sun',5:'Mercury',
+                  6:'Venus',7:'Mars',8:'Jupiter',9:'Saturn',10:'Saturn',11:'Jupiter' };
+        var l9 = L[(asc + 8) % 12];
+        if (pl[l9] == null) return null;
+        var s = pl[l9];
+        var h = ((s - asc + 12) % 12) + 1;
+        var strong = (s === (asc + 8) % 12) || (l9 === 'Jupiter' && s === 3) ||
+                     (l9 === 'Venus' && s === 11) || (l9 === 'Saturn' && s === 6);
+        return (strong && [1, 4, 7, 10].indexOf(h) >= 0)
+          ? '9th lord ' + l9 + ' strong in the ' + h + 'th' : null;
+      },
+      text: 'The 9th lord in its own or exaltation sign, in a kendra. Traditionally read as ' +
+            'fortune that has a firm base - and as always, a tendency, not a promise.'
+    },
+    {
+      id: 'shakata',
+      name: 'Shakata Yoga',
+      rule: function (pl) {
+        var m = pl.Moon, j = pl.Jupiter;
+        if (m == null || j == null) return null;
+        var d = ((m - j + 12) % 12) + 1;
+        return (d === 6 || d === 8 || d === 12)
+          ? 'the Moon is in the ' + d + 'th from Jupiter' : null;
+      },
+      text: 'The Moon in the 6th, 8th or 12th from Jupiter. Read as a mind that rises and ' +
+            'falls like a cartwheel - and one of the combinations that other placements ' +
+            'frequently cancel, so it should not be read alone.'
+    }
   ];
 
   function find(placements, ascSign) {
