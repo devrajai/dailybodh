@@ -126,6 +126,13 @@ export default function App() {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
+  const NAV_GROUPS: Array<{ id: string; en: string; hi: string; ids: ActiveTab[] }> = [
+    { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'panchang'] },
+    { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
+    { id: 'ask', en: 'Ask', hi: 'पूछें', ids: ['sukhi'] },
+    { id: 'you', en: 'You', hi: 'आप', ids: ['profiles'] },
+  ];
+
   const navItems: Array<{ id: ActiveTab; icon: typeof Home; en: string; hi: string }> = [
     { id: 'dashboard', icon: Home, en: 'Overview', hi: 'सारांश' },
     { id: 'sukhi', icon: HeartHandshake, en: 'Sukhi AI', hi: 'सुखी AI' },
@@ -193,27 +200,39 @@ export default function App() {
           </div>
         </div>
 
-        {/* Navigation Strip */}
+        {/* Navigation Strip — grouped, like the docs site. Nine flat items was a wall;
+            three named groups with the same items is easier to scan. */}
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar">
-          <div className="flex gap-1.5 w-max sm:w-auto">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
-                    active
-                      ? 'bg-[var(--accent)] text-white shadow-sm'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {lang === 'hi' ? item.hi : item.en}
-                </button>
-              );
-            })}
+          <div className="flex gap-4 w-max sm:w-auto items-end">
+            {NAV_GROUPS.map((g) => (
+              <div key={g.id} className="flex flex-col gap-1">
+                <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] opacity-70 px-1">
+                  {lang === 'hi' ? g.hi : g.en}
+                </span>
+                <div className="flex gap-1.5">
+                  {g.ids.map((id) => {
+                    const item = navItems.find((n) => n.id === id);
+                    if (!item) return null;
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setTab(item.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition
+                          ${active
+                            ? 'bg-[var(--accent)] text-white shadow-sm'
+                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text)]'
+                          }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {lang === 'hi' ? item.hi : item.en}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </nav>
       </header>
