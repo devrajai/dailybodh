@@ -1,6 +1,8 @@
 # DailyBodh Astro
 
-100% **free**, **zero-API**, **zero-server**, **offline-capable** all-in-one Vedic & Esoteric platform built with Vite + React + TypeScript + Tailwind CSS + `astronomy-engine`.
+**Live site (GitHub Pages):** https://devrajai.github.io/dailybodh-astro/ · **Repo:** https://github.com/devrajai/dailybodh-astro
+
+100% **free**, **zero-API**, **zero-server**, **offline-capable** all-in-one Vedic & Esoteric platform built with Vite + React + TypeScript + Tailwind CSS + `astronomy-engine`. Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml` (free for public repos).
 
 ## Features Included (English + Hindi)
 - **Unified Profile Vault**: Save multiple family/client profiles in `localStorage` with JSON export/import backup. Switch once to update every module.
@@ -29,4 +31,4 @@ pnpm preview
 ## Deploy 100% Free
 - **Vercel**: Push this folder to GitHub → Import repo in Vercel → Framework preset: `Vite`, Build: `pnpm build`, Output: `dist`.
 - **Cloudflare Pages**: Connect GitHub repo → Build: `pnpm build`, Output: `dist` (unlimited bandwidth free tier).
-- **GitHub Pages**: Build `dist/` and publish via GitHub Actions `peaceiris/actions-gh-pages` or `actions/deploy-pages`.
+- **GitHub Pages**: Already set up — `.github/workflows/deploy.yml` builds with `VITE_BASE=/dailybodh-astro/` and deploys `dist/` on every push to `main`. To use a custom domain (e.g. `astro.dailybodh.com`): add a `CNAME` file in `public/` pointing to the domain, set `VITE_BASE=/` in the workflow, and point the DNS `CNAME` record to `devrajai.github.io`.
