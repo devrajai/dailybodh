@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var IDX = 'search-index.json';
+  var IDX = 'data/search-index.json';
   var index = null;
   var loading = false;
 
@@ -28,7 +28,7 @@
     loading = true;
     fetch(IDX)
       .then(function (r) { return r.json(); })
-      .then(function (d) { index = d; loading = false; cb(); })
+      .then(function (d) { index = (d && d.entries) || d || []; loading = false; cb(); })
       .catch(function () { index = []; loading = false; cb(); });
   }
 
@@ -37,9 +37,10 @@
     if (!q) return [];
     var starts = [], contains = [];
     index.forEach(function (e) {
-      var t = e.t.toLowerCase();
+      var t = (e.t || '').toLowerCase();
+      var sn = (e.s || '').toLowerCase();
       if (t.indexOf(q) === 0) starts.push(e);
-      else if (t.indexOf(q) > 0) contains.push(e);
+      else if (t.indexOf(q) > 0 || sn.indexOf(q) >= 0) contains.push(e);
     });
     return starts.concat(contains).slice(0, 12);
   }
