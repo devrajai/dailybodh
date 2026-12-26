@@ -4,7 +4,7 @@
   --color-parchment: #FAF7F2;
   --color-parchment-2: #F3EDE2;
   --color-sand: #E6DCCB;
-  --color-saffron: #C2640E;
+  --color-saffron: #5B21B6;
   --color-saffron-soft: #FEF3E2;
   --color-indigo-deep: #252354;
   --color-gold: #B8860B;
@@ -19,15 +19,15 @@
   --border: #E6DCCB;
   --text: #1C1917;
   --text-muted: #5F5850;
-  --accent: #C2640E;
-  --accent-hover: #A55209;
-  --accent-soft: #FEF3E2;
+  --accent: #5B21B6;
+  --accent-hover: #4C1D95;
+  --accent-soft: #F3EEFC;
   --indigo: #2B2A6B;
   --indigo-soft: #EEF0FA;
   --good: #15803D;
   --good-soft: #DCFCE7;
   --warn: #B45309;
-  --warn-soft: #FEF3C7;
+  --warn-soft: #EDE9FE;
   --bad: #B91C1C;
   --bad-soft: #FEE2E2;
   --rose: #BE185D;
@@ -43,9 +43,9 @@
   --border: #2D3558;
   --text: #F4EFE6;
   --text-muted: #B6B1A6;
-  --accent: #F59E0B;
-  --accent-hover: #D97706;
-  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent: #A78BFA;
+  --accent-hover: #8B5CF6;
+  --accent-soft: rgba(139, 92, 246, 0.16);
   --indigo: #93A0F8;
   --indigo-soft: rgba(147, 160, 248, 0.14);
   --good: #4ADE80;
@@ -103,7 +103,7 @@ html, body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #C2640E 0%, #9A3412 100%);
+  background: linear-gradient(135deg, #5B21B6 0%, #9A3412 100%);
   color: #FFFFFF;
   border-radius: 0.75rem;
   padding: 0.65rem 1.2rem;
