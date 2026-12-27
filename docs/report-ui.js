@@ -125,6 +125,81 @@
 
   /* The prose. Written from the facts, in templates — so it always works and never
      invents a placement. Each section names what it rests on. */
+
+
+  /* Ashtakavarga and Jaimini dasha were both computed by their own modules and called by
+     nobody. Same fix as the yogas: put them where a reader is already looking. */
+  function ashtakaSection(c) {
+    if (!window.Ashtakavarga) return null;
+    var pl = {};
+    Object.keys(c.planets).forEach(function (k) { pl[k] = c.planets[k].signIndex; });
+    var out = window.Ashtakavarga.sarva(pl, c.ascendant.signIndex);
+    var S = window.Ashtakavarga.SIGNS;
+    var total = out.total;
+    var best = 0, worst = 0;
+    for (var i = 1; i < 12; i++) {
+      if (total[i] > total[best]) best = i;
+      if (total[i] < total[worst]) worst = i;
+    }
+    var house = function (s) { return ((s - c.ascendant.signIndex + 12) % 12) + 1; };
+    return {
+      title: 'Ashtakavarga',
+      body: 'Adding the bindus of all seven planets gives the Sarvashtakavarga, the number ' +
+            'the tradition uses for how well a house is supported. The strongest sign here ' +
+            'is ' + S[best] + ' (the ' + house(best) + 'th house) with ' + total[best] +
+            ' points, and the thinnest is ' + S[worst] + ' (the ' + house(worst) + 'th) with ' +
+            total[worst] + '. The total across all twelve is always 337 - that is the check ' +
+            'that keeps the tables honest. A low house is not a misfortune; it is a place ' +
+            'where the chart asks for more effort than it gives.',
+      basedOn: 'Sarvashtakavarga: ' + S[best] + ' ' + total[best] + ', ' + S[worst] + ' ' + total[worst]
+    };
+  }
+
+  function jaiminiSection(c) {
+    if (!window.Jaimini) return null;
+    var pl = {};
+    Object.keys(c.planets).forEach(function (k) { pl[k] = c.planets[k].signIndex; });
+    var d = window.Jaimini.charaDasha(c.ascendant.signIndex, pl);
+    var first = d.periods[0], second = d.periods[1];
+    return {
+      title: 'Jaimini Chara dasha',
+      body: 'A different timeline from Vimshottari: here each sign gets a period, and its ' +
+            'length comes from where that sign\u2019s lord sits. This chart starts in ' +
+            d.ascendant + ' for ' + first.years + ' years, then ' + second.sign + ' for ' +
+            second.years + ', running ' + d.direction + '. The full cycle is ' + d.total +
+            ' years. Jaimini and Vimshottari are read side by side, not one instead of the ' +
+            'other - where both point at the same period, the tradition reads that as a ' +
+            'stronger signal.',
+      basedOn: 'Chara dasha from ' + d.ascendant + ', ' + d.total + ' years'
+    };
+  }
+
+  /* Yogas were computed by yogas.js but never shown anywhere - the module had no caller.
+     This puts them into the report, which is where a reader would look for them. */
+  function yogaSection(c) {
+    if (!window.Yogas) return null;
+    var pl = {};
+    Object.keys(c.planets).forEach(function (k) { pl[k] = c.planets[k].signIndex; });
+    var found = window.Yogas.find(pl, c.ascendant.signIndex);
+    if (!found.length) {
+      return {
+        title: 'Yogas',
+        body: 'None of the combinations this site checks for is present in your chart. ' +
+              'That is not a lack - it only means the sixteen named yogas are not here. ' +
+              'The classical texts list many more, and a full reading would look at those too.',
+        basedOn: '16 classical yogas checked, none matched'
+      };
+    }
+    var lines = found.map(function (y) { return y.name + ' \u2014 ' + y.why + '.'; }).join(' ');
+    var extra = found.map(function (y) { return y.text; }).join(' ');
+    return {
+      title: 'Yogas',
+      body: 'This chart carries ' + found.length + ' named combination' +
+            (found.length === 1 ? '' : 's') + '. ' + lines + ' ' + extra,
+      basedOn: found.map(function (y) { return y.name; }).join(', ')
+    };
+  }
+
   function write(c, rules, badh, dsh, run, dateStr) {
     var now = new Date();
     var a = c.ascendant, mo = c.planets.Moon, ve = c.planets.Venus, sa = c.planets.Saturn;
@@ -254,6 +329,13 @@
                  ', ' + low + ' ' + c.planets[low].strength.points
       });
     })();
+
+    var ys = yogaSection(c);
+    if (ys) sections.push(ys);
+    var ak = ashtakaSection(c);
+    if (ak) sections.push(ak);
+    var jm = jaiminiSection(c);
+    if (jm) sections.push(jm);
 
     sections.push({
       title: 'What this is',
@@ -427,6 +509,13 @@
                  ', ' + low + ' ' + c.planets[low].strength.points
       });
     })();
+
+    var ys2 = yogaSection(c);
+    if (ys2) sections.push(ys2);
+    var ak2 = ashtakaSection(c);
+    if (ak2) sections.push(ak2);
+    var jm2 = jaiminiSection(c);
+    if (jm2) sections.push(jm2);
 
     sections.push({
       title: 'यह क्या है',
