@@ -513,6 +513,30 @@ async function renderHoroscope(){
     </div>
     <div class="warn">${infoData.disclaimer||''}</div>
   `;
+  // 2027 forecast - the file existed with no reader. Shown as a small month table for
+  // the sign already chosen above.
+  (async () => {
+    try {
+      const FC = await data('forecast-2027.json');
+      if (!FC || !FC.signs) return;
+      const names = Object.keys(FC.signs);
+      const sign = names[r];
+      const f = FC.signs[sign];
+      if (!f || !f.months) return;
+      const box = document.createElement('div');
+      box.className = 'card';
+      box.innerHTML = '<h3>' + FC.year + ' — ' + sign + '</h3>' +
+        '<p class="muted" style="font-size:12px;margin:0 0 8px">' +
+        'A monthly reading for the year, from the same ephemeris. Traditional, not a forecast of events.</p>' +
+        '<table>' + f.months.map(mo =>
+          '<tr><td style="width:20%">' + mo.m + '</td>' +
+          '<td style="width:25%"><strong>' + mo.level + '</strong></td>' +
+          '<td class="muted">' + (mo.v > 0 ? '+' : '') + mo.v + '</td></tr>').join('') +
+        '</table>';
+      s.appendChild(box);
+    } catch (e) { /* no forecast bundled for this year - fine */ }
+  })();
+
   s.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ s.dataset.rashi=b.dataset.r; renderHoroscope(); });
   s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ s.dataset.period=b.dataset.p; renderHoroscope(); });
 }
