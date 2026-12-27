@@ -457,7 +457,7 @@ async function renderPanchang(){
     })() : '' }
     <div class="card">
       <h3>Festivals ahead</h3>
-      ${upcoming.map(f=>`<div style="padding:5px 0"><span class="pill">${f.d}</span> ${f.n}${f.k?` <span class="muted">· ${f.k}</span>`:''}</div>`).join('')}
+      ${upcoming.map(f=>{const pd=P.days.find(x=>x.d===f.d);const det=pd?[pd.tithi,pd.nakshatra].filter(Boolean).join(' \u00b7 '):'';return `<div style="padding:5px 0"><span class="pill">${f.d}</span> ${f.n}${f.k?` <span class="muted">· ${f.k}</span>`:''}${det?`<br><span class="muted" style="font-size:12px;margin-left:4px">${det}</span>`:''}</div>`;})}`).join('')}
     </div>
     <div class="warn">Regional panchangs differ by a day on some observances. Check your local authority for anything that matters.</div>
   `;
