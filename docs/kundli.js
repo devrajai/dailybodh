@@ -401,6 +401,23 @@ async function drawKundli(){
     </div>
     <div class="warn">No Shadbala, Ashtakavarga or the other divisional charts beyond D9 are computed — those are large tables I could not verify against an authoritative source from here, so the app leaves them out rather than guess. Everything on this page is computed in your browser from files bundled with the site: no API, no key, no account, no paid service. Place data: GeoNames, CC BY 4.0.</div>
   `;
+
+  // Chart as a PNG. chart-image.js was written and then never called - this is the
+  // button that makes it reachable.
+  if (window.ChartImage) {
+    var dl = document.createElement('button');
+    dl.type = 'button';
+    dl.textContent = 'Download chart as PNG';
+    dl.style.cssText = 'margin-top:10px;border:1px solid #ddd;background:#fff;border-radius:10px;' +
+      'padding:9px 14px;font-size:13.5px;cursor:pointer;font-family:inherit';
+    dl.onclick = function () {
+      var pl = {};
+      Object.keys(rashiByPlanet).forEach(function (k) { pl[k] = rashiByPlanet[k]; });
+      window.ChartImage.download(pl, ascRashi, RASHI[ascRashi].split(' (')[0]);
+    };
+    box.appendChild(dl);
+  }
+
 }
 
 async function renderJyotish(){
