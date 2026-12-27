@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpDown,
   BookOpen,
   Calendar,
   Compass,
@@ -8,7 +9,9 @@ import {
   HeartHandshake,
   Home,
   Languages,
+  Loader2,
   Moon,
+  Search,
   Sun,
   SunMedium,
   Users, Sparkles } from 'lucide-react';
@@ -16,6 +19,7 @@ import type { ActiveTab, BirthProfile, Lang } from './engines/types';
 import { calculateKundali, calculatePanchang } from './engines/vedic';
 import { analyzeLalKitab } from './engines/lalkitab';
 import { calculateNumerology } from './engines/numerology';
+import { localDateStr } from './engines/date';
 import {
   DEFAULT_PROFILE,
   loadActiveProfileId,
@@ -28,24 +32,50 @@ import {
   saveTheme,
 } from './engines/storage';
 import { DashboardView } from './views/DashboardView';
-import { KundaliView } from './views/KundaliView';
-import { PanchangView } from './views/PanchangView';
-import { EclipseView } from './views/EclipseView';
-import { TransitView } from './views/TransitView';
-import { LalKitabView } from './views/LalKitabView';
-import { NumerologyView } from './views/NumerologyView';
-import { PalmistryView } from './views/PalmistryView';
-import { VastuView } from './views/VastuView';
-import { SukhiView } from './views/SukhiView';
-import { ProfilesView } from './views/ProfilesView';
 import { ToastContainer, type ToastItem } from './components/Toast';
+import { SearchDialog } from './components/SearchDialog';
+
+// Secondary tabs are code-split so the first paint only ships the dashboard.
+const EclipseView = lazy(() => import('./views/EclipseView').then((m) => ({ default: m.EclipseView })));
+const TransitView = lazy(() => import('./views/TransitView').then((m) => ({ default: m.TransitView })));
+const KundaliView = lazy(() => import('./views/KundaliView').then((m) => ({ default: m.KundaliView })));
+const PanchangView = lazy(() => import('./views/PanchangView').then((m) => ({ default: m.PanchangView })));
+const LalKitabView = lazy(() => import('./views/LalKitabView').then((m) => ({ default: m.LalKitabView })));
+const NumerologyView = lazy(() => import('./views/NumerologyView').then((m) => ({ default: m.NumerologyView })));
+const PalmistryView = lazy(() => import('./views/PalmistryView').then((m) => ({ default: m.PalmistryView })));
+const VastuView = lazy(() => import('./views/VastuView').then((m) => ({ default: m.VastuView })));
+const SukhiView = lazy(() => import('./views/SukhiView').then((m) => ({ default: m.SukhiView })));
+const ProfilesView = lazy(() => import('./views/ProfilesView').then((m) => ({ default: m.ProfilesView })));
+
+const VALID_TABS: ActiveTab[] = [
+  'dashboard',
+  'sukhi',
+  'kundali',
+  'panchang',
+  'eclipse',
+  'transit',
+  'lalkitab',
+  'numerology',
+  'palmistry',
+  'vastu',
+  'profiles',
+];
+
+function tabFromUrl(): ActiveTab {
+  try {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && (VALID_TABS as string[]).includes(t)) return t as ActiveTab;
+  } catch {}
+  return 'dashboard';
+}
 
 export default function App() {
   const [profiles, setProfiles] = useState<BirthProfile[]>(() => loadProfiles());
   const [activeId, setActiveId] = useState<string>(() => loadActiveProfileId());
   const [lang, setLang] = useState<Lang>(() => loadLang());
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
-  const [tab, setTab] = useState<ActiveTab>('dashboard');
+  const [tab, setTab] = useState<ActiveTab>(() => tabFromUrl());
+  const [searchOpen, setSearchOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   useEffect(() => {
@@ -57,6 +87,42 @@ export default function App() {
     document.documentElement.lang = lang;
     saveLang(lang);
   }, [lang]);
+
+  // Keep ?tab= in the URL in sync so refresh / installed-app shortcuts reopen
+  // the same module (purely local history.replaceState — no network).
+  const changeTab = useCallback((next: ActiveTab) => {
+    setTab(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === 'dashboard') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', next);
+      window.history.replaceState(null, '', url.toString());
+    } catch {}
+    window.scrollTo(0, 0);
+  }, []);
+
+  // Global keyboard shortcut: Ctrl/⌘+K or "/" opens unified search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing =
+        !!el &&
+        (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const toast = (message: string, tone: ToastItem['tone'] = 'info') => {
     const id = Date.now() + Math.random();
@@ -78,7 +144,8 @@ export default function App() {
     () => calculateNumerology(activeProfile.name, activeProfile.date, activeProfile.gender),
     [activeProfile.name, activeProfile.date, activeProfile.gender]
   );
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // "Today" is the calendar date in the active profile's city time zone, not UTC.
+  const todayStr = localDateStr(new Date(), activeProfile.tzOffsetMin);
   const panchang = useMemo(
     () =>
       calculatePanchang(
@@ -149,68 +216,124 @@ export default function App() {
     { id: 'profiles', icon: Users, en: 'Profiles', hi: 'प्रोफ़ाइल' },
   ];
 
+  const profileSelect = (extraClass: string) => (
+    <select
+      aria-label={lang === 'hi' ? 'सक्रिय प्रोफ़ाइल' : 'Active profile'}
+      className={`input-field py-1.5 px-2.5 text-xs font-semibold ${extraClass}`}
+      value={activeProfile.id}
+      onChange={(e) => {
+        setActiveId(e.target.value);
+        saveActiveProfileId(e.target.value);
+        toast(lang === 'hi' ? 'प्रोफ़ाइल बदली गई' : 'Switched active profile', 'info');
+      }}
+    >
+      {profiles.map((p) => (
+        <option key={p.id} value={p.id}>
+          {p.name}
+        </option>
+      ))}
+    </select>
+  );
+
+  const languageToggle = () => (
+    <button
+      onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+      className="btn-secondary py-1.5 px-2.5 text-xs"
+      title="Toggle English / Hindi"
+      aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+    >
+      <Languages className="w-4 h-4" />
+      <span>{lang === 'en' ? 'हिन्दी' : 'EN'}</span>
+    </button>
+  );
+
+  const themeToggle = () => (
+    <button
+      onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+      className="btn-secondary py-1.5 px-2.5"
+      aria-label={theme === 'light' ? (lang === 'hi' ? 'डार्क मोड चालू करें' : 'Switch to dark theme') : lang === 'hi' ? 'लाइट मोड चालू करें' : 'Switch to light theme'}
+    >
+      {theme === 'light' ? <Moon className="w-4 h-4" /> : <SunMedium className="w-4 h-4" />}
+    </button>
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
+      <a href="#main-content" className="skip-link no-print">
+        {lang === 'hi' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to main content'}
+      </a>
+
       {/* Top Header */}
       <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--bg)]/90 border-b border-[var(--border)] no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <button
-            onClick={() => setTab('dashboard')}
-            className="flex items-center gap-2.5 cursor-pointer shrink-0"
+            onClick={() => changeTab('dashboard')}
+            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer shrink-0"
+            aria-label={lang === 'hi' ? 'DailyBodh Astro — सारांश' : 'DailyBodh Astro — Overview'}
           >
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="DailyBodh Astro" className="w-8 h-8 rounded-lg shadow-sm" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="w-8 h-8 rounded-lg shadow-sm" />
             <div className="text-left leading-tight">
-              <div className="font-display font-bold text-base sm:text-lg tracking-tight">DailyBodh Astro</div>
-              <div className="text-[10px] font-semibold text-[var(--accent)] tracking-wide uppercase">
-                {lang === 'hi' ? 'निःशुल्क • ऑफलाइन' : 'Free • Zero-API'}
+              <div className="font-display font-bold text-sm sm:text-lg tracking-tight">DailyBodh Astro</div>
+              <div className="hidden sm:block text-[10px] font-semibold text-[var(--accent)] tracking-wide uppercase">
+                {lang === 'hi' ? 'निःशुल्क • ऑफ़लाइन' : 'Free • Offline-first'}
               </div>
             </div>
           </button>
 
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="Active profile"
-              className="hidden sm:block input-field py-1.5 px-2.5 text-xs font-semibold w-auto max-w-[170px]"
-              value={activeProfile.id}
-              onChange={(e) => {
-                setActiveId(e.target.value);
-                saveActiveProfileId(e.target.value);
-                toast(lang === 'hi' ? 'प्रोफ़ाइल बदली गई' : 'Switched active profile', 'info');
-              }}
-            >
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-
+          {/* Desktop controls */}
+          <div className="hidden sm:flex items-center gap-2">
+            {profileSelect('w-auto max-w-[170px]')}
             <button
-              onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+              type="button"
+              onClick={() => setSearchOpen(true)}
               className="btn-secondary py-1.5 px-2.5 text-xs"
-              title="Toggle English / Hindi"
+              title={lang === 'hi' ? 'खोजें (Ctrl+K)' : 'Search (Ctrl+K)'}
+              aria-label={lang === 'hi' ? 'खोजें' : 'Search'}
             >
-              <Languages className="w-4 h-4" />
-              <span>{lang === 'en' ? 'हिन्दी' : 'EN'}</span>
+              <Search className="w-4 h-4" />
+              <span>{lang === 'hi' ? 'खोजें' : 'Search'}</span>
+              <kbd className="hidden lg:inline text-[10px] font-mono opacity-60 border border-[var(--border)] rounded px-1">/</kbd>
             </button>
+            {languageToggle()}
+            {themeToggle()}
+          </div>
 
+          {/* Mobile controls */}
+          <div className="flex sm:hidden items-center gap-1.5">
             <button
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              type="button"
+              onClick={() => setSearchOpen(true)}
               className="btn-secondary py-1.5 px-2.5"
-              aria-label="Toggle theme"
+              aria-label={lang === 'hi' ? 'खोजें' : 'Search'}
             >
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <SunMedium className="w-4 h-4" />}
+              <Search className="w-4 h-4" />
             </button>
+            {languageToggle()}
+            {themeToggle()}
           </div>
         </div>
 
-        {/* Navigation Strip — grouped, like the docs site. Nine flat items was a wall;
-            three named groups with the same items is easier to scan. */}
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar">
+        {/* Mobile profile selector row */}
+        <div className="sm:hidden px-4 pb-2 flex items-center gap-2">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)] shrink-0">
+            {lang === 'hi' ? 'प्रोफ़ाइल:' : 'Profile:'}
+          </span>
+          {profileSelect('flex-1 min-w-0')}
+        </div>
+
+        {/* Navigation Strip — grouped, like the docs site. Eleven flat items was a wall;
+            four named groups with the same items is easier to scan. */}
+        <nav
+          aria-label={lang === 'hi' ? 'मुख्य मॉड्यूल' : 'Main modules'}
+          className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar"
+        >
           <div className="flex gap-4 w-max sm:w-auto items-end">
             {NAV_GROUPS.map((g) => (
-              <div key={g.id} className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] opacity-70 px-1">
+              <div key={g.id} role="group" aria-label={lang === 'hi' ? g.hi : g.en} className="flex flex-col gap-1">
+                <span
+                  aria-hidden="true"
+                  className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] opacity-70 px-1"
+                >
                   {lang === 'hi' ? g.hi : g.en}
                 </span>
                 <div className="flex gap-1.5">
@@ -222,8 +345,9 @@ export default function App() {
                     return (
                       <button
                         key={item.id}
-                        onClick={() => setTab(item.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition
+                        onClick={() => changeTab(item.id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer
                           ${active
                             ? 'bg-[var(--accent)] text-white shadow-sm'
                             : 'text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text)]'
@@ -242,7 +366,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {tab === 'dashboard' && (
           <DashboardView
             profile={activeProfile}
@@ -251,69 +375,82 @@ export default function App() {
             panchang={panchang}
             lalKitab={lalKitab}
             lang={lang}
-            onNavigate={setTab}
+            onNavigate={changeTab}
             onShareWhatsApp={handleShareWhatsApp}
           />
         )}
-        {tab === 'eclipse' && <EclipseView lang={lang} />}
-        {tab === 'transit' && <TransitView lang={lang} />}
-
-        {tab === 'sukhi' && (
-          <SukhiView
-            activeProfile={activeProfile}
-            lang={lang}
-            onToast={toast}
-            onShareWhatsApp={handleShareWhatsApp}
-          />
-        )}
-        {tab === 'kundali' && (
-          <KundaliView
-            profile={activeProfile}
-            kundali={kundali}
-            allProfiles={profiles}
-            lang={lang}
-            onShareWhatsApp={handleShareWhatsApp}
-          />
-        )}
-        {tab === 'panchang' && (
-          <PanchangView
-            defaultCityName={activeProfile.cityName}
-            defaultLat={activeProfile.lat}
-            defaultLon={activeProfile.lon}
-            defaultTz={activeProfile.tzOffsetMin}
-            lang={lang}
-          />
-        )}
-        {tab === 'lalkitab' && (
-          <LalKitabView profile={activeProfile} kundali={kundali} lalKitab={lalKitab} lang={lang} />
-        )}
-        {tab === 'numerology' && (
-          <NumerologyView
-            profile={activeProfile}
-            numerology={numerology}
-            lang={lang}
-            onShareWhatsApp={handleShareWhatsApp}
-            onToast={toast}
-          />
-        )}
-        {tab === 'palmistry' && <PalmistryView lang={lang} />}
-        {tab === 'vastu' && <VastuView lang={lang} onToast={toast} />}
-        {tab === 'profiles' && (
-          <ProfilesView
-            profiles={profiles}
-            activeId={activeProfile.id}
-            lang={lang}
-            onSelect={(id) => {
-              setActiveId(id);
-              saveActiveProfileId(id);
-              toast(lang === 'hi' ? 'प्रोफ़ाइल सक्रिय हुई' : 'Active profile updated', 'good');
-            }}
-            onSaveProfile={handleSaveProfile}
-            onDeleteProfile={handleDeleteProfile}
-            onImportAll={handleImportAll}
-            onToast={toast}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              aria-live="polite"
+              className="surface-card p-10 flex flex-col items-center justify-center gap-3 text-sm text-[var(--text-muted)]"
+            >
+              <Loader2 className="w-6 h-6 animate-spin text-[var(--accent)]" />
+              <span>{lang === 'hi' ? 'लोड हो रहा है…' : 'Loading module…'}</span>
+            </div>
+          }
+        >
+          {tab === 'eclipse' && <EclipseView lang={lang} />}
+          {tab === 'transit' && <TransitView lang={lang} />}
+          {tab === 'sukhi' && (
+            <SukhiView
+              activeProfile={activeProfile}
+              lang={lang}
+              onToast={toast}
+              onShareWhatsApp={handleShareWhatsApp}
+            />
+          )}
+          {tab === 'kundali' && (
+            <KundaliView
+              profile={activeProfile}
+              kundali={kundali}
+              allProfiles={profiles}
+              lang={lang}
+              onShareWhatsApp={handleShareWhatsApp}
+            />
+          )}
+          {tab === 'panchang' && (
+            <PanchangView
+              key={activeProfile.id}
+              defaultCityName={activeProfile.cityName}
+              defaultLat={activeProfile.lat}
+              defaultLon={activeProfile.lon}
+              defaultTz={activeProfile.tzOffsetMin}
+              lang={lang}
+            />
+          )}
+          {tab === 'lalkitab' && (
+            <LalKitabView profile={activeProfile} kundali={kundali} lalKitab={lalKitab} lang={lang} />
+          )}
+          {tab === 'numerology' && (
+            <NumerologyView
+              profile={activeProfile}
+              numerology={numerology}
+              lang={lang}
+              onShareWhatsApp={handleShareWhatsApp}
+              onToast={toast}
+            />
+          )}
+          {tab === 'palmistry' && <PalmistryView lang={lang} />}
+          {tab === 'vastu' && <VastuView lang={lang} onToast={toast} />}
+          {tab === 'profiles' && (
+            <ProfilesView
+              profiles={profiles}
+              activeId={activeProfile.id}
+              lang={lang}
+              onSelect={(id) => {
+                setActiveId(id);
+                saveActiveProfileId(id);
+                toast(lang === 'hi' ? 'प्रोफ़ाइल सक्रिय हुई' : 'Active profile updated', 'good');
+              }}
+              onSaveProfile={handleSaveProfile}
+              onDeleteProfile={handleDeleteProfile}
+              onImportAll={handleImportAll}
+              onToast={toast}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -327,9 +464,16 @@ export default function App() {
               ? 'अस्वीकरण: सभी कुंडली, पंचांग, लाल किताब, अंकशास्त्र, हस्तरेखा व वास्तु निष्कर्ष पारंपरिक सांस्कृतिक मार्गदर्शन व शैक्षिक उद्देश्य के लिए हैं। यह चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है। आपका डेटा कभी भी इस डिवाइस से बाहर नहीं जाता।'
               : 'Disclaimer: All Astrology, Panchang, Lal Kitab, Numerology, Palmistry, and Vastu outputs are provided for traditional cultural reflection and educational guidance only — not medical, legal, or guaranteed financial advice. Your data never leaves your browser.'}
           </p>
+          <p className="pt-1">
+            <a
+              href={`${import.meta.env.BASE_URL}bodh/`}
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              {lang === 'hi' ? 'बोध लाइब्रेरी — निःशुल्क शास्त्र, पाठ व प्रश्नोत्तर' : 'Bodh Library — free scriptures, lessons & Q&A'}
+            </a>
+          </p>
         </div>
       </footer>
-
 
       {/* Sukhi floating button - same place as the docs site: bottom right, above the
           fold, always reachable. The nav already has a Sukhi tab; this is the shortcut
@@ -337,7 +481,7 @@ export default function App() {
       {tab !== 'sukhi' && (
         <button
           type="button"
-          onClick={() => setTab('sukhi')}
+          onClick={() => changeTab('sukhi')}
           aria-label={lang === 'hi' ? 'सुखी AI खोलें' : 'Open Sukhi AI'}
           className="fixed right-5 bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
                      flex items-center justify-center text-white no-print
@@ -351,6 +495,7 @@ export default function App() {
         </button>
       )}
 
+      <SearchDialog open={searchOpen} onClose={closeSearch} lang={lang} onNavigate={changeTab} />
       <ToastContainer toasts={toasts} />
     </div>
   );

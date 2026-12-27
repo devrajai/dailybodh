@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Users, Plus, Trash2, Download, Upload, Check } from 'lucide-react';
+import { Users, Plus, Trash2, Download, Upload, Check, ShieldCheck, RotateCcw } from 'lucide-react';
 import type { BirthProfile, Lang } from '../engines/types';
 import { ProfileForm } from '../components/ProfileForm';
+import { exportFullBackup, parseFullBackup, restoreFullBackup } from '../engines/storage';
 
 interface ProfilesViewProps {
   profiles: BirthProfile[];
@@ -54,6 +55,50 @@ export function ProfilesView({
       } catch {
         onToast(lang === 'hi' ? 'फ़ाइल पढ़ने में त्रुटि।' : 'Could not parse JSON file.', 'warn');
       }
+    };
+    reader.readAsText(file);
+  };
+
+  const exportFullBackupJson = () => {
+    const backup = exportFullBackup();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dailybodh-full-backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    const count = Object.keys(backup.data).length;
+    onToast(
+      lang === 'hi'
+        ? `पूर्ण बैकअप डाउनलोड हो गया (${count} डेटा खंड)!`
+        : `Full backup exported (${count} data sections)!`,
+      'good'
+    );
+  };
+
+  const importFullBackupJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseFullBackup(String(reader.result));
+      if (!parsed.ok) {
+        onToast(
+          lang === 'hi' ? 'अमान्य पूर्ण बैकअप फ़ाइल।' : 'This is not a valid DailyBodh full backup file.',
+          'warn'
+        );
+        return;
+      }
+      const count = restoreFullBackup(parsed.backup);
+      onToast(
+        lang === 'hi'
+          ? `${count} खंड पुनर्स्थापित — पेज रीफ़्रेश हो रहा है…`
+          : `Restored ${count} data sections — reloading…`,
+        'good'
+      );
+      setTimeout(() => window.location.reload(), 500);
     };
     reader.readAsText(file);
   };
@@ -179,6 +224,36 @@ export function ProfilesView({
           );
         })}
       </div>
+
+      {/* Full offline backup: profiles + saved Sukhi report + Sukhi Sathi chat + settings */}
+      <section className="surface-card p-5 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-[var(--indigo-soft)] text-[var(--indigo)] shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="font-bold text-base">
+              {lang === 'hi' ? 'पूर्ण ऑफलाइन बैकअप (सब कुछ एक फ़ाइल में)' : 'Complete Offline Backup (everything in one file)'}
+            </h2>
+            <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+              {lang === 'hi'
+                ? 'सभी प्रोफ़ाइलें, सहेजी गई सुखी AI रिपोर्ट, सुखी साथी की बातचीत, भाषा और थीम — एक JSON फ़ाइल में निर्यात करें और किसी भी फ़ोन/ब्राउज़र में पुनर्स्थापित करें। फ़ाइल आपके डिवाइस पर ही बनती है, कहीं अपलोड नहीं होती।'
+                : 'All profiles, your saved Sukhi AI report, Sukhi Sathi chat history, language and theme — exported as one JSON file and restored on any phone or browser. The file is created on your device and never uploaded.'}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={exportFullBackupJson} className="btn-secondary text-xs">
+            <Download className="w-4 h-4" />
+            {lang === 'hi' ? 'पूर्ण बैकअप डाउनलोड करें' : 'Download Full Backup'}
+          </button>
+          <label className="btn-secondary text-xs cursor-pointer">
+            <RotateCcw className="w-4 h-4" />
+            {lang === 'hi' ? 'पूर्ण बैकअप पुनर्स्थापित करें' : 'Restore Full Backup'}
+            <input type="file" accept="application/json,.json" className="hidden" onChange={importFullBackupJson} />
+          </label>
+        </div>
+      </section>
     </div>
   );
 }

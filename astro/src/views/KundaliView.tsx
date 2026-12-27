@@ -10,6 +10,7 @@ import {
   formatDeg,
   type KundaliData,
 } from '../engines/vedic';
+import { CITIES } from '../engines/cities';
 import { VedicChartSvg } from '../components/VedicChartSvg';
 
 interface KundaliViewProps {
@@ -26,8 +27,11 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
   const [partnerDate, setPartnerDate] = useState('1998-04-22');
   const [partnerTime, setPartnerTime] = useState('11:15');
   const [partnerProfileId, setPartnerProfileId] = useState<string>('custom');
+  const [partnerCity, setPartnerCity] = useState<string>(profile.cityName);
 
   const moonPl = kundali.planets.find((p) => p.planet === 'Moon')!;
+  const partnerCityKnown = CITIES.some((c) => c.name === partnerCity);
+  const partnerCityInfo = CITIES.find((c) => c.name === partnerCity);
 
   const partnerKundali = (() => {
     const saved = allProfiles.find((p) => p.id === partnerProfileId);
@@ -36,8 +40,12 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
       ...profile,
       id: 'partner-tmp',
       name: 'Partner',
-      date: partnerDate,
-      time: partnerTime,
+      date: partnerDate || '1998-04-22',
+      time: partnerTime || '12:00',
+      cityName: partnerCityInfo?.name || partnerCity,
+      lat: partnerCityInfo?.lat ?? profile.lat,
+      lon: partnerCityInfo?.lon ?? profile.lon,
+      tzOffsetMin: partnerCityInfo?.tzOffsetMin ?? profile.tzOffsetMin,
     });
   })();
 
@@ -366,13 +374,13 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1">
                   {lang === 'hi' ? 'सहेजी गई प्रोफ़ाइल चुनें' : 'Saved Profile'}
                 </label>
                 <select className="input-field" value={partnerProfileId} onChange={(e) => setPartnerProfileId(e.target.value)}>
-                  <option value="custom">{lang === 'hi' ? 'कस्टम जन्म तिथि लिखें' : 'Enter Custom Partner Date'}</option>
+                  <option value="custom">{lang === 'hi' ? 'कस्टम जन्म विवरण लिखें' : 'Enter Custom Partner Details'}</option>
                   {allProfiles.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.date})</option>
                   ))}
@@ -392,9 +400,40 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
                     </label>
                     <input type="time" className="input-field" value={partnerTime} onChange={(e) => setPartnerTime(e.target.value)} />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--text-muted)] mb-1">
+                      {lang === 'hi' ? 'साथी का जन्म शहर' : 'Partner Birth City'}
+                    </label>
+                    <select className="input-field" value={partnerCity} onChange={(e) => setPartnerCity(e.target.value)}>
+                      {!partnerCityKnown && <option value={partnerCity}>{partnerCity}</option>}
+                      {CITIES.map((c) => (
+                        <option key={c.name} value={c.name}>
+                          {lang === 'hi' ? `${c.hi} (${c.name})` : c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </>
               )}
             </div>
+            {partnerProfileId !== 'custom' && (() => {
+              const saved = allProfiles.find((p) => p.id === partnerProfileId);
+              if (!saved) return null;
+              return (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {lang === 'hi'
+                    ? `साथी: ${saved.date} ${saved.time} • ${saved.cityName}`
+                    : `Partner: ${saved.date} ${saved.time} • ${saved.cityName}`}
+                </p>
+              );
+            })()}
+            {partnerProfileId === 'custom' && (
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {lang === 'hi'
+                  ? 'चंद्र राशि व नक्षत्र केवल जन्म तिथि, समय और स्थान पर निर्भर करते हैं — इसलिए साथी का सही शहर चुनें।'
+                  : 'Moon sign and nakshatra depend on the exact date, time and place — pick the partner’s real birth city for an accurate match.'}
+              </p>
+            )}
 
             <div className="surface-muted p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>

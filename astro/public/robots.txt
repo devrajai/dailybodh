@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://devrajai.github.io/dailybodh-astro/sitemap.xml
+
+Sitemap: https://devrajai.github.io/dailybodh/sitemap.xml

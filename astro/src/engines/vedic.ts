@@ -641,20 +641,33 @@ export interface ChoghadiyaSlot {
   end: Date;
 }
 
+export interface HoraSlot {
+  lord: PlanetKey;
+  start: Date;
+  end: Date;
+}
+
 export interface PanchangData {
   dateStr: string;
   cityName: string;
   weekday: BiText;
   sunrise: Date;
   sunset: Date;
+  nextSunrise: Date;
+  moonrise: Date | null;
+  moonset: Date | null;
   paksha: BiText;
   tithiIndex: number; // 1..30
   tithiName: BiText;
+  tithiEnd: Date;
   nakshatraIndex: number;
   nakshatraLord: PlanetKey;
+  nakshatraEnd: Date;
   yogaIndex: number;
   yogaGood: boolean;
+  yogaEnd: Date;
   karana: BiText;
+  karanaEnd: Date;
   moonRashi: number;
   sunRashi: number;
   rahuKaal: { start: Date; end: Date };
@@ -662,6 +675,9 @@ export interface PanchangData {
   gulikaKaal: { start: Date; end: Date };
   abhijit: { start: Date; end: Date };
   dayChoghadiya: ChoghadiyaSlot[];
+  nightChoghadiya: ChoghadiyaSlot[];
+  hora: HoraSlot[];
+  panchak: boolean; // Moon in Dhanishtha .. Revati
 }
 
 const WEEKDAYS: BiText[] = [
@@ -689,6 +705,72 @@ const DAY_CHOGHADIYA_START = [0, 3, 6, 2, 5, 1, 4]; // Sun..Sat
 const RAHU_SEGMENT = [8, 2, 7, 5, 6, 4, 3]; // 1-indexed segment of 8 daytime parts
 const YAMA_SEGMENT = [5, 4, 3, 2, 1, 7, 6];
 const GULIKA_SEGMENT = [7, 6, 5, 4, 3, 2, 1];
+
+// Classical hora sequence (weekday lord opens the first hour).
+const HORA_ORDER: PlanetKey[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
+const DAY_LORD: PlanetKey[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+
+interface PanchangIndices {
+  tithi: number; // 0..29
+  nakshatra: number; // 0..26
+  yoga: number; // 0..26
+  karana: number; // 0..59
+}
+
+function panchangIndicesAt(date: Date): PanchangIndices {
+  const t = Astronomy.MakeTime(date);
+  const ayan = getAyanamsa(date, 'lahiri');
+  const sun = norm360(Astronomy.SunPosition(t).elon - ayan);
+  const moon = norm360(Astronomy.EclipticGeoMoon(t).lon - ayan);
+  const elong = norm360(moon - sun);
+  return {
+    tithi: Math.floor(elong / 12),
+    nakshatra: Math.floor(moon / (360 / 27)),
+    yoga: Math.floor(norm360(sun + moon) / (360 / 27)),
+    karana: Math.floor(elong / 6),
+  };
+}
+
+/**
+ * Find when the current tithi, nakshatra, yoga and karana end after sunrise.
+ * One shared 10-minute scan + bisection per limb: a single pass over the day,
+ * so opening the Panchang stays instant on a phone (no network, no tables).
+ */
+function findPanchangEnds(sunrise: Date): Record<keyof PanchangIndices, Date> {
+  const start = sunrise.getTime();
+  const stepMs = 10 * 60000;
+  const maxSteps = (40 * 60) / 10; // limbs end within ~27h; scan up to 40h
+  const keys: Array<keyof PanchangIndices> = ['tithi', 'nakshatra', 'yoga', 'karana'];
+  const ends: Partial<Record<keyof PanchangIndices, Date>> = {};
+  let prevT = start;
+  let prev = panchangIndicesAt(sunrise);
+
+  for (let step = 1; step <= maxSteps && keys.some((k) => !ends[k]); step++) {
+    const curT = start + step * stepMs;
+    const cur = panchangIndicesAt(new Date(curT));
+    for (const k of keys) {
+      if (ends[k] || cur[k] === prev[k]) continue;
+      const target = prev[k];
+      let lo = prevT;
+      let hi = curT;
+      while (hi - lo > 30000) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (panchangIndicesAt(new Date(mid))[k] === target) lo = mid;
+        else hi = mid;
+      }
+      ends[k] = new Date(hi);
+    }
+    prevT = curT;
+    prev = cur;
+  }
+
+  return {
+    tithi: ends.tithi || new Date(start + 24 * 3600000),
+    nakshatra: ends.nakshatra || new Date(start + 24 * 3600000),
+    yoga: ends.yoga || new Date(start + 24 * 3600000),
+    karana: ends.karana || new Date(start + 12 * 3600000),
+  };
+}
 
 export function calculatePanchang(dateStr: string, lat: number, lon: number, tzOffsetMin: number, cityName: string): PanchangData {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -751,20 +833,68 @@ export function calculatePanchang(dateStr: string, lat: number, lon: number, tzO
     });
   }
 
+  // Next sunrise closes the night (for night Choghadiya, Hora and limits).
+  const nextRiseRes = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, Astronomy.MakeTime(sunset), 1);
+  const nextSunrise = nextRiseRes ? nextRiseRes.date : new Date(sunset.getTime() + 12 * 3600000);
+
+  // Night Choghadiya: sunset to next sunrise, eight equal parts. The classical
+  // night sequence starts five steps further along than the day sequence.
+  const nightLen = nextSunrise.getTime() - sunset.getTime();
+  const nightSeg = nightLen / 8;
+  const nightStartIdx = (startIdx + 5) % 7;
+  const nightChoghadiya: ChoghadiyaSlot[] = [];
+  for (let i = 0; i < 8; i++) {
+    const key = CHOGHADIYA_ORDER[(nightStartIdx + i) % 7];
+    const info = CHOGHADIYA_INFO[key];
+    nightChoghadiya.push({
+      ...info,
+      start: new Date(sunset.getTime() + i * nightSeg),
+      end: new Date(sunset.getTime() + (i + 1) * nightSeg),
+    });
+  }
+
+  // Hora: 24 planetary hours from sunrise to the next sunrise, each weekday
+  // opening with its own lord (Sun..Sat) and cycling through the Chaldean order.
+  const horaSpan = (nextSunrise.getTime() - sunrise.getTime()) / 24;
+  const horaStart = HORA_ORDER.indexOf(DAY_LORD[dow]);
+  const hora: HoraSlot[] = [];
+  for (let i = 0; i < 24; i++) {
+    hora.push({
+      lord: HORA_ORDER[(horaStart + i) % 7],
+      start: new Date(sunrise.getTime() + i * horaSpan),
+      end: new Date(sunrise.getTime() + (i + 1) * horaSpan),
+    });
+  }
+
+  // Moonrise / moonset for the civil day (null when the Moon does not cross
+  // the horizon within that local day, which happens about once a month).
+  const moonRiseRes = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, +1, Astronomy.MakeTime(localMidnightUtc), 1);
+  const moonSetRes = Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, -1, Astronomy.MakeTime(localMidnightUtc), 1);
+
+  // End times of the tithi, nakshatra, yoga and karana prevailing at sunrise.
+  const ends = findPanchangEnds(sunrise);
+
   return {
     dateStr,
     cityName,
     weekday: WEEKDAYS[dow],
     sunrise,
     sunset,
+    nextSunrise,
+    moonrise: moonRiseRes ? moonRiseRes.date : null,
+    moonset: moonSetRes ? moonSetRes.date : null,
     paksha,
     tithiIndex,
     tithiName,
+    tithiEnd: ends.tithi,
     nakshatraIndex,
     nakshatraLord: NAKSHATRAS[nakshatraIndex].lord,
+    nakshatraEnd: ends.nakshatra,
     yogaIndex,
     yogaGood: PANCHANG_YOGAS[yogaIndex].good,
+    yogaEnd: ends.yoga,
     karana,
+    karanaEnd: ends.karana,
     moonRashi: Math.floor(moonSid / 30),
     sunRashi: Math.floor(sunSid / 30),
     rahuKaal: slotRange(RAHU_SEGMENT[dow]),
@@ -772,6 +902,9 @@ export function calculatePanchang(dateStr: string, lat: number, lon: number, tzO
     gulikaKaal: slotRange(GULIKA_SEGMENT[dow]),
     abhijit,
     dayChoghadiya,
+    nightChoghadiya,
+    hora,
+    panchak: nakshatraIndex >= 22,
   };
 }
 

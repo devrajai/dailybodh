@@ -49,6 +49,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm exec tsc --noEmit
+          pnpm exec vitest run
           pnpm exec vite build
 
       - name: Add Android update manifest and legacy Daily Bodh site

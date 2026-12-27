@@ -1,18 +1,58 @@
 {
-  "name": "DailyBodh Astro",
+  "name": "DailyBodh Astro — Free Vedic Suite",
   "short_name": "DailyBodh",
-  "description": "Free offline-first Kundali, Panchang, Lal Kitab, Numerology, Palmistry, Vastu Shastra & Sukhi AI life, love and healing companion.",
+  "description": "Free offline-first Kundali, Panchang, Rashifal, Lal Kitab, Numerology, Palmistry, Vastu Shastra & Sukhi AI life, love and healing companion.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FAF7F2",
   "theme_color": "#C2640E",
+  "lang": "en-IN",
+  "categories": ["lifestyle", "education", "utilities"],
   "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Panchang",
+      "short_name": "Panchang",
+      "url": "./?tab=panchang",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Kundali & Gun Milan",
+      "short_name": "Kundali",
+      "url": "./?tab=kundali",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Sukhi AI Report & Chat",
+      "short_name": "Sukhi AI",
+      "url": "./?tab=sukhi",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

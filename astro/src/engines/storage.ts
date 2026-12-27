@@ -82,3 +82,80 @@ export function saveTheme(theme: 'light' | 'dark'): void {
     localStorage.setItem(THEME_KEY, theme);
   } catch {}
 }
+
+// ---------------------------------------------------------------------------
+// Full offline backup: every key this app owns (profiles, saved Sukhi report,
+// Sukhi Sathi chat, language & theme). Everything is exported as one JSON file
+// and restored locally — nothing is uploaded anywhere.
+// ---------------------------------------------------------------------------
+export const FULL_BACKUP_APP = 'dailybodh-astro';
+const BACKUP_PREFIXES = ['dailybodh_astro_', 'dailybodh_sukhi_'];
+
+export interface FullBackup {
+  app: typeof FULL_BACKUP_APP;
+  version: 1;
+  exportedAt: string;
+  data: Record<string, string>;
+}
+
+function isBackupKey(key: string): boolean {
+  return BACKUP_PREFIXES.some((p) => key.startsWith(p));
+}
+
+export function exportFullBackup(): FullBackup {
+  const data: Record<string, string> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !isBackupKey(key)) continue;
+      const value = localStorage.getItem(key);
+      if (typeof value === 'string') data[key] = value;
+    }
+  } catch {}
+  return {
+    app: FULL_BACKUP_APP,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+}
+
+export function parseFullBackup(raw: string): { ok: true; backup: FullBackup } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'invalid-json' };
+  }
+  if (!parsed || typeof parsed !== 'object') return { ok: false, error: 'invalid-format' };
+  const obj = parsed as Partial<FullBackup>;
+  if (obj.app !== FULL_BACKUP_APP || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+    return { ok: false, error: 'invalid-format' };
+  }
+  const entries = Object.entries(obj.data);
+  if (entries.length === 0) return { ok: false, error: 'empty' };
+  for (const [key, value] of entries) {
+    if (!isBackupKey(key) || typeof value !== 'string') return { ok: false, error: 'invalid-format' };
+  }
+  return {
+    ok: true,
+    backup: {
+      app: FULL_BACKUP_APP,
+      version: 1,
+      exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : '',
+      data: obj.data as Record<string, string>,
+    },
+  };
+}
+
+export function restoreFullBackup(backup: FullBackup): number {
+  let count = 0;
+  try {
+    for (const [key, value] of Object.entries(backup.data)) {
+      if (!isBackupKey(key) || typeof value !== 'string') continue;
+      localStorage.setItem(key, value);
+      count++;
+    }
+  } catch {}
+  return count;
+}

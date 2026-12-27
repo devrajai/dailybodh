@@ -1,8 +1,11 @@
-import { ArrowRight, Calendar, Compass, Hand, Hash, BookOpen, Share2, ShieldCheck, Sparkles, Sun, Printer, HeartHandshake } from 'lucide-react';
+import { ArrowRight, Calendar, Compass, Hand, Hash, BookOpen, Share2, ShieldCheck, Sparkles, Star, Sun, Printer, HeartHandshake } from 'lucide-react';
 import type { ActiveTab, BirthProfile, Lang } from '../engines/types';
 import { NAKSHATRAS, PLANET_INFO, RASHIS, formatTimeInTz, type KundaliData, type PanchangData } from '../engines/vedic';
 import type { NumerologyResult } from '../engines/numerology';
 import type { LalKitabAnalysis } from '../engines/lalkitab';
+import { formatDateDDMMYY } from '../engines/date';
+import { festivalsOn, upcomingFestivals, festivalKindLabel } from '../engines/almanac';
+import { DailyRashifalCard } from '../components/DailyRashifalCard';
 
 interface DashboardViewProps {
   profile: BirthProfile;
@@ -26,6 +29,9 @@ export function DashboardView({
   onShareWhatsApp,
 }: DashboardViewProps) {
   const moonPl = kundali.planets.find((p) => p.planet === 'Moon')!;
+  const todayStr = panchang.dateStr;
+  const todayFestivals = festivalsOn(todayStr);
+  const upcoming = upcomingFestivals(todayStr, 30, 6);
   const shareSummary =
     lang === 'hi'
       ? `✨ DailyBodh Astro — ${profile.name} का सार\nलग्न: ${RASHIS[kundali.lagnaRashi].hi}\nचंद्र राशि: ${RASHIS[kundali.moonRashi].hi} (${NAKSHATRAS[moonPl.nakshatraIndex].hi})\nमूलांक: ${numerology.mulank} | भाग्यांक: ${numerology.bhagyank}\nदशा: ${kundali.currentMahadasha ? PLANET_INFO[kundali.currentMahadasha.lord].hi : '-'}\nआज की तिथि: ${panchang.paksha.hi} ${panchang.tithiName.hi}`
@@ -190,7 +196,9 @@ export function DashboardView({
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {lang === 'hi' ? `आज का पंचांग • ${panchang.cityName}` : `Today's Panchang • ${panchang.cityName}`}
+              {lang === 'hi'
+                ? `आज का पंचांग • ${formatDateDDMMYY(todayStr)} • ${panchang.cityName}`
+                : `Today's Panchang • ${formatDateDDMMYY(todayStr)} • ${panchang.cityName}`}
             </div>
             <div className="text-base sm:text-lg font-bold mt-0.5">
               {lang === 'hi' ? panchang.weekday.hi : panchang.weekday.en} — {lang === 'hi' ? panchang.paksha.hi : panchang.paksha.en}{' '}
@@ -201,6 +209,31 @@ export function DashboardView({
                 ? `नक्षत्र: ${NAKSHATRAS[panchang.nakshatraIndex].hi} • सूर्योदय: ${formatTimeInTz(panchang.sunrise, profile.tzOffsetMin)} • राहुकाल: ${formatTimeInTz(panchang.rahuKaal.start, profile.tzOffsetMin)} – ${formatTimeInTz(panchang.rahuKaal.end, profile.tzOffsetMin)}`
                 : `Nakshatra: ${NAKSHATRAS[panchang.nakshatraIndex].en} • Sunrise: ${formatTimeInTz(panchang.sunrise, profile.tzOffsetMin)} • Rahu Kaal: ${formatTimeInTz(panchang.rahuKaal.start, profile.tzOffsetMin)} – ${formatTimeInTz(panchang.rahuKaal.end, profile.tzOffsetMin)}`}
             </div>
+            {todayFestivals.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                <Star className="w-3.5 h-3.5 text-[var(--accent)]" />
+                {todayFestivals.map((f, i) => (
+                  <span
+                    key={`${f.d}-${f.n}-${i}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]"
+                  >
+                    {f.n}
+                    <span className="opacity-70">• {festivalKindLabel(f.k, lang)}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            {todayFestivals.length === 0 && upcoming.length > 0 && (
+              <div className="text-[11px] text-[var(--text-muted)] mt-1.5">
+                {lang === 'hi' ? 'आगामी पर्व: ' : 'Coming up: '}
+                {upcoming.slice(0, 3).map((f, i) => (
+                  <span key={`${f.d}-${f.n}-${i}`}>
+                    {i > 0 ? ' · ' : ''}
+                    {f.n} ({formatDateDDMMYY(f.d)})
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <button onClick={() => onNavigate('panchang')} className="btn-secondary shrink-0 no-print">
@@ -208,6 +241,9 @@ export function DashboardView({
           <ArrowRight className="w-4 h-4" />
         </button>
       </section>
+
+      {/* Daily Moon-sign Rashifal (lazy-fetched compact year file) */}
+      <DailyRashifalCard dateStr={todayStr} rashiIdx={kundali.moonRashi} lang={lang} />
 
       {/* Module Directory */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
