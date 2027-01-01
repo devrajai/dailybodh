@@ -289,7 +289,7 @@ export default function App() {
       </a>
 
       {/* Top Header */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--bg)]/90 border-b border-[var(--border)] no-print">
+      <header className="dh-header sticky top-0 z-40 border-b border-[var(--border)] no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <button
             onClick={() => changeTab('dashboard')}
