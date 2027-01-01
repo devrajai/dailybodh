@@ -657,7 +657,7 @@
   function boot() {
     wireSave();
     loadQA();
-    setTimeout(function () { loadScriptures(function () {}); loadLessons(function () {}); }, 1500);
+    setTimeout(function () { loadScriptures(function () {}); loadLessons(function () {}); loadLK(function () {}); }, 1500);
     var tries = 0;
     var iv = setInterval(function () {
       if (el('shastra') || el('jyotish')) { attach(); clearInterval(iv); }
@@ -677,6 +677,17 @@
   var SC = null, scLoading = false;
   var LESSONS = null, lsLoading = false;
 
+  var LK = null, lkLoading = false;
+
+  function loadLK(cb) {
+    if (LK) { cb(); return; }
+    if (lkLoading) return;
+    lkLoading = true;
+    fetch('data/lalkitab-lessons.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { LK = d; lkLoading = false; cb(); })
+      .catch(function () { lkLoading = false; });
+  }
+
   function loadLessons(cb) {
     if (LESSONS) { cb(); return; }
     if (lsLoading) return;
@@ -689,6 +700,29 @@
   /* Kis lesson mein is vishay par baat hui hai. Sukhi teacher ke shabd nahi bolta -
      sirf lesson ka naam aur link deta hai, taaki reader khud sun sake. */
   function findLessons(text, limit) {
+    var both = [];
+    [LESSONS, LK].forEach(function (D) {
+      if (!D || !D.keys) return;
+      var words = String(text).toLowerCase().match(/[a-z]{4,}/g) || [];
+      var score = {};
+      words.forEach(function (w) {
+        var tids = D.titles && D.titles[w];
+        if (tids) { var tw = 4 / Math.log(2 + tids.length);
+                    tids.forEach(function (id) { score[id] = (score[id] || 0) + tw; }); }
+        var ids = D.keys[w];
+        if (!ids) return;
+        var weight = 1 / Math.log(2 + ids.length);
+        ids.forEach(function (id) { score[id] = (score[id] || 0) + weight; });
+      });
+      Object.keys(score).map(function (id) { return { id: +id, s: score[id], D: D }; })
+        .sort(function (a, b) { return b.s - a.s; })
+        .slice(0, limit || 2)
+        .forEach(function (x) { both.push(x.D.lessons[x.id]); });
+    });
+    return both.slice(0, limit || 2);
+  }
+
+  function _oldFindLessons(text, limit) {
     if (!LESSONS || !LESSONS.keys) return [];
     var words = String(text).toLowerCase().match(/[a-z]{4,}/g) || [];
     var score = {};
