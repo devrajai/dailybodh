@@ -372,11 +372,7 @@ export default function App() {
                         key={item.id}
                         onClick={() => changeTab(item.id)}
                         aria-current={active ? 'page' : undefined}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer
-                          ${active
-                            ? 'bg-[var(--accent)] text-white shadow-sm'
-                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text)]'
-                          }`}
+                        className={`dh-chip cursor-pointer ${active ? 'dh-chip-active' : 'dh-chip-idle'}`}
                       >
                         <Icon className="w-4 h-4" />
                         {lang === 'hi' ? item.hi : item.en}
