@@ -88,6 +88,8 @@ import type { ActiveTab } from './types';
 export interface AppShortcut {
   id: string;
   tab: ActiveTab;
+  /** Optional sub-view to open inside the tab (e.g. Lal Kitab's Gyan Kosh). */
+  view?: 'gyan';
   en: string;
   hi: string;
   descEn: string;
@@ -104,7 +106,8 @@ export const APP_SHORTCUTS: AppShortcut[] = [
   { id: 'rashifal', tab: 'panchang', en: "Today's Rashifal (Moon Sign)", hi: 'आज का राशिफल (चंद्र राशि)', descEn: 'Daily transit-based reading for your Moon sign, 2026–2028', descHi: 'आपकी चंद्र राशि के लिए दैनिक गोचर आधारित संकेत, 2026–2028', kw: 'rashifal horoscope daily rashi moon sign today राशिफल राशि आज' },
   { id: 'eclipse', tab: 'eclipse', en: 'Eclipse — Solar & Lunar Grahan', hi: 'ग्रहण — सूर्य व चंद्र ग्रहण', descEn: 'Upcoming solar and lunar eclipses with IST times and alignment', descHi: 'आगामी सूर्य व चंद्र ग्रहण, IST समय व संरेखण सहित', kw: 'eclipse grahan solar lunar surya chandra JPL DE421 ग्रहण सूर्य चंद्र' },
   { id: 'transit', tab: 'transit', en: 'Transit — Sign Changes Ahead (Gochar)', hi: 'गोचर — आगामी राशि परिवर्तन', descEn: 'When each planet changes zodiac sign over the next 24 months', descHi: 'अगले 24 महीनों में प्रत्येक ग्रह का राशि परिवर्तन', kw: 'transit gochar ingress sign change planetary position graha गोचर राशि परिवर्तन' },
-  { id: 'lalkitab', tab: 'lalkitab', en: 'Lal Kitab — Houses, Rin & Upays', hi: 'लाल किताब — भाव, ऋण व उपाय', descEn: 'Fixed-Aries chart, sleeping planets, debts and practical remedies', descHi: 'स्थिर-मेष कुंडली, सोये ग्रह, ऋण व व्यावहारिक उपाय', kw: 'lal kitab lalkitab rin soya hua upay remedy varshphal लाल किताब ऋण उपाय' },
+  { id: 'lalkitab', tab: 'lalkitab', en: 'Lal Kitab — Houses, Rin & Upays', hi: 'लाल किताब — भाव, ऋण व उपाय', descEn: 'Fixed-Aries chart, sleeping planets, debts, 12 Kaalsarp types and practical remedies', descHi: 'स्थिर-मेष कुंडली, सोये ग्रह, ऋण, 12 कालसर्प प्रकार व व्यावहारिक उपाय', kw: 'lal kitab lalkitab rin soya hua upay remedy varshphal kaalsarp kaal sarp 12 types लाल किताब ऋण उपाय कालसर्प' },
+  { id: 'lalkitab-gyan', tab: 'lalkitab', view: 'gyan', en: 'Lal Kitab Gyan Kosh — 493 Free Lessons', hi: 'लाल किताब ज्ञान कोश — 493 निःशुल्क पाठ', descEn: 'Offline index of the Red Book video course — filter by planet, house, yuti, Kaalsarp and remedies', descHi: 'रेड बुक वीडियो कोर्स की ऑफ़लाइन सूची — ग्रह, भाव, युति, कालसर्प व उपाय से खोजें', kw: 'lal kitab gyan kosh course lessons red book kaalsarp kaal sarp yuti conjunction library videos planets houses लाल किताब ज्ञान कोश पाठ कोर्स' },
   { id: 'numerology', tab: 'numerology', en: 'Numerology & Lo Shu Grid', hi: 'अंकशास्त्र व लो शु ग्रिड', descEn: 'Mulank, Bhagyank, Chaldean & Pythagorean name, Lo Shu planes, number checker', descHi: 'मूलांक, भाग्यांक, नाम अंक, लो शु ग्रिड व मोबाइल/नाम जाँच', kw: 'numerology mulank bhagyank loshu lo shu grid name mobile number kua अंकशास्त्र मूलांक भाग्यांक' },
   { id: 'palmistry', tab: 'palmistry', en: 'Guided Palmistry (Hastarekha)', hi: 'हस्तरेखा मार्गदर्शन', descEn: 'Interactive palm map, lines, mounts and private local photo overlay', descHi: 'इंटरैक्टिव हथेली मानचित्र, रेखाएँ, पर्वत व निजी फोटो ओवरले', kw: 'palmistry hastarekha hand palm lines mounts हस्तरेखा हाथ' },
   { id: 'vastu', tab: 'vastu', en: 'Vastu Shastra Planner & Compass', hi: 'वास्तु शास्त्र प्लानर व कम्पास', descEn: '9-zone room planner, harmony score, remedies and live compass', descHi: '9-दिशा कमरा योजना, सामंजस्य स्कोर, उपाय व कम्पास', kw: 'vastu shastra compass direction home house room planner वास्तु दिशा कम्पास' },

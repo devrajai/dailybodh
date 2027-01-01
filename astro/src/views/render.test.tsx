@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DashboardView } from './DashboardView';
 import { PanchangView } from './PanchangView';
 import { KundaliView } from './KundaliView';
+import { LalKitabView } from './LalKitabView';
 import { ProfilesView } from './ProfilesView';
 import { SearchDialog } from '../components/SearchDialog';
 import { DEFAULT_PROFILE } from '../engines/storage';
@@ -109,6 +110,44 @@ describe('view rendering smoke tests (server render)', () => {
     expect(html).toContain('Vedic Kundali');
     expect(html).toContain('Asha');
     expect(html).toContain('New Delhi');
+  });
+
+  it('renders Lal Kitab chart with its Kaalsarp card, remedies and Gyan Kosh switch', () => {
+    const html = renderToStaticMarkup(
+      <LalKitabView profile={profile} kundali={kundali} lalKitab={lalKitab} lang="en" />
+    );
+    expect(html).toContain('Lal Kitab Analysis &amp; Upays');
+    expect(html).toContain('Kaalsarp Yoga (12 Types)');
+    expect(html).toContain('Kaalsarp lessons');
+    expect(html).toContain('Gyan Kosh');
+    expect(html).toContain('Zero-Cost Practical Remedies');
+    expect(html).toContain('Chart &amp; Upays');
+    expect(html).toMatch(/Rahu in house \d+, Ketu in house \d+/);
+    // Chart view must not trigger the lazy lesson-index fetch/loading panel.
+    expect(html).not.toContain('Loading the lesson index');
+
+    const hi = renderToStaticMarkup(
+      <LalKitabView profile={profile} kundali={kundali} lalKitab={lalKitab} lang="hi" />
+    );
+    expect(hi).toContain('लाल किताब विश्लेषण व उपाय');
+    expect(hi).toContain('कालसर्प योग (12 प्रकार)');
+    expect(hi).toContain('ज्ञान कोश');
+  });
+
+  it('renders Lal Kitab Gyan Kosh mode (lazy loading state) with view props', () => {
+    const html = renderToStaticMarkup(
+      <LalKitabView profile={profile} kundali={kundali} lalKitab={lalKitab} lang="en" view="gyan" />
+    );
+    expect(html).toContain('Lal Kitab Gyan Kosh');
+    expect(html).toContain('493 free lessons');
+    expect(html).toContain('Loading the lesson index');
+    expect(html).not.toContain('Zero-Cost Practical Remedies');
+
+    const hi = renderToStaticMarkup(
+      <LalKitabView profile={profile} kundali={kundali} lalKitab={lalKitab} lang="hi" view="gyan" />
+    );
+    expect(hi).toContain('लाल किताब ज्ञान कोश');
+    expect(hi).toContain('ज्ञान कोश लोड हो रहा है');
   });
 
   it('renders Profiles vault including the full backup section', () => {

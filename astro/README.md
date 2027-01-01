@@ -10,7 +10,8 @@
 - **Unified Profile Vault**: Save multiple family profiles in `localStorage` with JSON export/import, plus a **complete offline backup** covering all app data (profiles, saved Sukhi AI reports, Sukhi Sathi chat, language & theme) in one file. Switch profile once to update every module, including on mobile.
 - **Vedic Astrology (Kundali)**: Real ephemeris math (`astronomy-engine`) with selectable **Lahiri / Raman / KP** Ayanamsa, **North & South Indian** SVG charts (**D1 Lagna + D9 Navamsha**), planetary table (degrees, Nakshatra, Pada, Retrograde, Combustion, Dignity), **Vimshottari Mahadasha + Antardasha**, Manglik / Kaal Sarp / live Sade Sati, Yogas, and **Ashtakoot Gun Milan (36-point compatibility)** with its own partner birth city selector.
 - **Daily Panchang, Choghadiya & Hora**: Offline sunrise/sunset/moonrise/moonset for 65+ cities (plus optional lookup of **any Indian town or village** from the bundled GeoNames gazetteer), Tithi, Paksha, Nakshatra, Yoga, Karana **with end times**, Panchak flag, Abhijit Muhurat, Rahu Kaal, Yamaganda, Gulika Kaal, **day & night Choghadiya**, all **24 planetary Hora**, festivals for the selected day and the next 30 days, and previous/next/today date navigation. All times respect the chosen city's time zone.
-- **Lal Kitab**: Fixed-Aries house chart, *Soya Hua* (sleeping) planets, *Rin* (debt) checks, *Varshphal* age focus, and filterable zero-cost practical remedies (*upays*) with Do/Don't cautions.
+- **Lal Kitab**: Fixed-Aries house chart, *Soya Hua* (sleeping) planets, *Rin* (debt) checks, *Varshphal* age focus, **Kaalsarp Yoga detection with all 12 traditional types** (*Anant* to *Sheshnaag*, plus 6-of-7 partial note) with traditional reading and simple remedy, and filterable zero-cost practical remedies (*upays*) with Do/Don't cautions. Every planet card (and the Kaalsarp card) links straight into its lessons.
+- **Lal Kitab Gyan Kosh (493 lessons)**: Offline index of the free *Red Book* Lal Kitab video course — search by planet (English/Hindi names), house, yuti, Kaalsarp type or remedy; filter by 14 series and houses 1–12; lesson cards show a cleaned title, class number, DD/MM/YY date (when known) and an external YouTube link. Only titles, links and our own tags ship (no transcripts); the first open fetches a ~145 KB index that the service worker then caches for offline use. Watching videos needs internet.
 - **Numerology & Lo Shu Grid**: Dual **Chaldean & Pythagorean** systems, Mulank, Bhagyank, Kua Number, Personal Year/Month/Day, **3×3 Lo Shu Grid** with all 8 Planes/Raj Yogs, missing number balances, Live Name Correction Sandbox, Mobile/Vehicle/House checker, and PNG Story Card download.
 - **Guided Interactive Palmistry**: Live SVG palm map (Hand Element, Life/Head/Heart/Fate lines, Mounts) with optional **100% private local photo overlay** (never uploaded anywhere).
 - **Vastu Shastra Planner & Compass**: Interactive 9-zone Vastu Purusha Mandala room planner, live harmony score (0–100), renter-friendly no-demolition remedies, and browser `DeviceOrientationEvent` phone compass with manual dial fallback.
@@ -20,7 +21,7 @@
 
 ## Free & Offline by Design
 - **No server, no API keys, no signup, no tracking.** All calculations run in the browser.
-- **All data is derived from files already in this repo** (`../docs/data`): festivals 2026–2031, daily rashifal 2026–2028, the search index, and the GeoNames India gazetteer served from the legacy site folder. No external requests at runtime.
+- **All data is derived from files already in this repo** (`../docs/data`): festivals 2026–2031, daily rashifal 2026–2028, the search index, the Lal Kitab lesson index (titles/links/tags only, no transcripts), and the GeoNames India gazetteer served from the legacy site folder. No external requests at runtime; YouTube links only open when the user taps them.
 - **Fonts**: Cinzel, Plus Jakarta Sans and Noto Sans Devanagari are self-hosted under the SIL Open Font License.
 - **Town/village lookup**: place data © GeoNames (CC BY 4.0), loaded on demand from `/bodh/data/places/` (already published with the legacy site) and cached by the service worker.
 - **Accessibility**: `localStorage` only, DD/MM/YY dates, 12-hour AM/PM times, INR formatting where money appears.
@@ -37,7 +38,7 @@ The offline datasets bundled or lazily fetched by the app are generated from `..
 ```bash
 pnpm prepare-data     # writes src/data/*.json and public/data/** from ../docs/data
 ```
-Re-run it whenever `docs/data/festivals.json`, `rashifal-daily-*.json`, `rashifal-lang.json` or `search-index.json` change.
+Re-run it whenever `docs/data/festivals.json`, `rashifal-daily-*.json`, `rashifal-lang.json`, `search-index.json` or `lalkitab-lessons.json` change. The script also regenerates `public/data/lalkitab-lessons.json` with the series/planet/house/Kaalsarp tags used by the Gyan Kosh.
 
 ## Tests, Type-check & Production Build
 ```bash

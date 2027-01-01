@@ -7,6 +7,7 @@ import {
   loadKnowledgeIndex,
   searchKnowledge,
   searchShortcuts,
+  type AppShortcut,
   type KnowledgeEntry,
 } from '../engines/search';
 
@@ -14,7 +15,7 @@ interface SearchDialogProps {
   open: boolean;
   onClose: () => void;
   lang: Lang;
-  onNavigate: (tab: ActiveTab) => void;
+  onNavigate: (tab: ActiveTab, view?: string) => void;
 }
 
 export function SearchDialog({ open, onClose, lang, onNavigate }: SearchDialogProps) {
@@ -82,8 +83,8 @@ export function SearchDialog({ open, onClose, lang, onNavigate }: SearchDialogPr
 
   if (!open) return null;
 
-  const openShortcut = (tab: ActiveTab) => {
-    onNavigate(tab);
+  const openShortcut = (shortcut: AppShortcut) => {
+    onNavigate(shortcut.tab, shortcut.view);
     onClose();
   };
 
@@ -146,7 +147,7 @@ export function SearchDialog({ open, onClose, lang, onNavigate }: SearchDialogPr
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => openShortcut(s.tab)}
+                    onClick={() => openShortcut(s)}
                     className="w-full text-left flex items-start gap-3 px-3 py-2.5 rounded-xl hover:bg-[var(--bg-muted)] transition cursor-pointer group"
                   >
                     <CornerDownLeft className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />

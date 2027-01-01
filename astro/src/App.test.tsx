@@ -70,6 +70,37 @@ beforeEach(() => {
       }
       const m = /data\/rashifal\/(\d{4})\.json/.exec(url);
       if (m) return okJson(fakeRashifalYear(Number(m[1])));
+      if (url.includes('data/lalkitab-lessons.json')) {
+        return okJson({
+          count: 2,
+          source: 'test',
+          series: [
+            { id: 'kaalsarp', en: 'Kaalsarp Yoga', hi: 'कालसर्प योग' },
+            { id: 'sun', en: 'Sun', hi: 'सूर्य' },
+          ],
+          lessons: [
+            {
+              n: 1,
+              d: '2021-10-07',
+              t: 'Anant Kaalsarp Puja || Lal Kitab || By Rahul Bhatnagar',
+              u: 'https://www.youtube.com/watch?v=8NLralxAXbU',
+              s: 'kaalsarp',
+              pl: [],
+              h: 1,
+              ks: 'anant',
+            },
+            {
+              n: 2,
+              d: '2021-10-10',
+              t: 'Sun in 5th house remedies || Red Book || By-Rahul Bhatnagar',
+              u: 'https://www.youtube.com/watch?v=PifeXGKLxmE',
+              s: 'sun',
+              pl: ['sun'],
+              h: 5,
+            },
+          ],
+        });
+      }
       return Promise.resolve({ ok: false, status: 404, json: async () => null } as unknown as Response);
     })
   );
@@ -185,6 +216,42 @@ describe('App (jsdom interaction smoke tests)', () => {
     });
     await waitForText('Daily Panchang & Choghadiya');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('opens Lal Kitab Gyan Kosh from the search shortcut and filters lessons by series', async () => {
+    await renderApp();
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+    });
+    const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(input, 'gyan kosh');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await flush(30);
+    const shortcut = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')).find((b) =>
+      b.textContent?.includes('Lal Kitab Gyan Kosh')
+    );
+    expect(shortcut).toBeTruthy();
+    await act(async () => {
+      shortcut!.click();
+    });
+    await waitForText('Anant Kaalsarp Puja');
+    expect(window.location.search).toContain('tab=lalkitab');
+    expect(window.location.search).toContain('view=gyan');
+    // Boilerplate ("By Rahul Bhatnagar") is trimmed for display.
+    expect(document.body.textContent).not.toContain('Rahul Bhatnagar');
+
+    const sunChip = Array.from(document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')).find((b) =>
+      b.textContent?.trim().startsWith('Sun ')
+    );
+    expect(sunChip).toBeTruthy();
+    await act(async () => {
+      sunChip!.click();
+    });
+    await waitForText('Sun in 5th house remedies');
+    expect(document.body.textContent).not.toContain('Anant Kaalsarp Puja');
   });
 
   it('switches language to Hindi and persists it', async () => {

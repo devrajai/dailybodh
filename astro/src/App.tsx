@@ -69,12 +69,23 @@ function tabFromUrl(): ActiveTab {
   return 'dashboard';
 }
 
+type LalKitabMode = 'chart' | 'gyan';
+
+function lalKitabViewFromUrl(): LalKitabMode {
+  try {
+    return new URLSearchParams(window.location.search).get('view') === 'gyan' ? 'gyan' : 'chart';
+  } catch {
+    return 'chart';
+  }
+}
+
 export default function App() {
   const [profiles, setProfiles] = useState<BirthProfile[]>(() => loadProfiles());
   const [activeId, setActiveId] = useState<string>(() => loadActiveProfileId());
   const [lang, setLang] = useState<Lang>(() => loadLang());
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
   const [tab, setTab] = useState<ActiveTab>(() => tabFromUrl());
+  const [lalKitabView, setLalKitabView] = useState<LalKitabMode>(() => lalKitabViewFromUrl());
   const [searchOpen, setSearchOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -88,17 +99,31 @@ export default function App() {
     saveLang(lang);
   }, [lang]);
 
-  // Keep ?tab= in the URL in sync so refresh / installed-app shortcuts reopen
-  // the same module (purely local history.replaceState — no network).
-  const changeTab = useCallback((next: ActiveTab) => {
+  // Keep ?tab= (and Lal Kitab's ?view=gyan) in the URL in sync so refresh /
+  // installed-app shortcuts reopen the same module (local history only — no network).
+  const changeTab = useCallback((next: ActiveTab, view?: string) => {
     setTab(next);
+    const nextLalKitab: LalKitabMode = next === 'lalkitab' && view === 'gyan' ? 'gyan' : 'chart';
+    if (next === 'lalkitab') setLalKitabView(nextLalKitab);
     try {
       const url = new URL(window.location.href);
       if (next === 'dashboard') url.searchParams.delete('tab');
       else url.searchParams.set('tab', next);
+      if (next === 'lalkitab' && nextLalKitab === 'gyan') url.searchParams.set('view', 'gyan');
+      else url.searchParams.delete('view');
       window.history.replaceState(null, '', url.toString());
     } catch {}
     window.scrollTo(0, 0);
+  }, []);
+
+  const changeLalKitabView = useCallback((view: LalKitabMode) => {
+    setLalKitabView(view);
+    try {
+      const url = new URL(window.location.href);
+      if (view === 'gyan') url.searchParams.set('view', 'gyan');
+      else url.searchParams.delete('view');
+      window.history.replaceState(null, '', url.toString());
+    } catch {}
   }, []);
 
   // Global keyboard shortcut: Ctrl/⌘+K or "/" opens unified search.
@@ -421,7 +446,14 @@ export default function App() {
             />
           )}
           {tab === 'lalkitab' && (
-            <LalKitabView profile={activeProfile} kundali={kundali} lalKitab={lalKitab} lang={lang} />
+            <LalKitabView
+              profile={activeProfile}
+              kundali={kundali}
+              lalKitab={lalKitab}
+              lang={lang}
+              view={lalKitabView}
+              onViewChange={changeLalKitabView}
+            />
           )}
           {tab === 'numerology' && (
             <NumerologyView

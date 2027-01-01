@@ -29,6 +29,17 @@ describe('app module shortcuts', () => {
     expect(searchShortcuts('zz', 'en')).toHaveLength(0);
     expect(searchShortcuts('', 'en')).toHaveLength(0);
   });
+
+  it('offers the Lal Kitab Gyan Kosh shortcut with its sub-view', () => {
+    const hits = searchShortcuts('gyan kosh', 'en');
+    expect(hits.some((s) => s.id === 'lalkitab-gyan')).toBe(true);
+    const gyan = hits.find((s) => s.id === 'lalkitab-gyan')!;
+    expect(gyan.tab).toBe('lalkitab');
+    expect(gyan.view).toBe('gyan');
+    expect(searchShortcuts('ज्ञान कोश', 'hi').some((s) => s.id === 'lalkitab-gyan')).toBe(true);
+    expect(searchShortcuts('kaalsarp', 'en').some((s) => s.tab === 'lalkitab')).toBe(true);
+    expect(searchShortcuts('कालसर्प', 'hi').some((s) => s.tab === 'lalkitab')).toBe(true);
+  });
 });
 
 describe('knowledge search', () => {
