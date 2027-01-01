@@ -173,6 +173,7 @@
 <main>
 <section id="eclipse" hidden><div id="eclipsehost"></div></section>
 <section id="transit" hidden><div id="transithost"></div></section>
+<section id="device" hidden><div id="devicehost"></div></section>
 <section id="muhurat" hidden><div id="muhurathost"></div></section>
   <div class="disclaimer">
     <strong>A note before you read.</strong> Jyotisha is a classical Indian shastra &mdash; a body
@@ -807,8 +808,12 @@ function renderMuhurat(){
       +document.getElementById('mhDays').value, document.getElementById('mhOut'));
   };
 }
+function renderDevice(){
+  var h=document.getElementById('devicehost');
+  if(h && window.DeviceData) window.DeviceData.render(h);
+}
 function renderTransit(){var h=document.getElementById('transithost');if(h&&window.TransitUI)window.TransitUI.render(h);}
-const TABS=[['eclipse','Eclipse',renderEclipse],['transit','Transit',renderTransit],['muhurat','Muhurat',renderMuhurat],['panchang','Panchang',renderPanchang],['horoscope','Horoscope',renderHoroscope],
+const TABS=[['eclipse','Eclipse',renderEclipse],['transit','Transit',renderTransit],['device','This device',renderDevice],['muhurat','Muhurat',renderMuhurat],['panchang','Panchang',renderPanchang],['horoscope','Horoscope',renderHoroscope],
   ['muhurat','Muhurat',renderMuhurat],['kundli','Kundli',renderKundli],
   ['match','Kundali match',renderMatch],
   ['numerology','Numerology',renderNumerology],['palmistry','Palmistry',renderPalmistry],
