@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InstallBanner, OfflineBanner, PwaNotices } from './PwaStatus';
+import { InstallBanner, OfflineBanner, PwaNotices, requestInstall, useInstallPrompt } from './PwaStatus';
 import { PWA_INSTALL_DISMISS_KEY } from '../engines/pwa';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,6 +36,24 @@ afterEach(() => {
   vi.restoreAllMocks();
   setNavigatorOnline(true);
 });
+
+function InstallProbe() {
+  const state = useInstallPrompt();
+  return <span>{state.installed ? 'installed' : state.promptEvent ? 'prompt' : 'none'}</span>;
+}
+
+function makePromptEvent(outcome: 'accepted' | 'dismissed') {
+  const prompt = vi.fn().mockResolvedValue(undefined);
+  const event = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
+    prompt: typeof prompt;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+    platforms: string[];
+  };
+  event.prompt = prompt;
+  event.userChoice = Promise.resolve({ outcome, platform: 'web' });
+  event.platforms = ['web'];
+  return { event, prompt };
+}
 
 describe('PWA status UI', () => {
   it('shows the offline strip only while navigator is offline and reacts to online/offline events', async () => {
@@ -139,5 +157,63 @@ describe('PWA status UI', () => {
     expect(container.textContent).toContain('Add to Home Screen');
     expect(container.textContent).toContain('Share button');
     uaSpy.mockRestore();
+  });
+
+  it('shares install prompt state between the hook and requestInstall()', async () => {
+    await mount(<InstallProbe />);
+    expect(container.textContent).toBe('none');
+
+    let result: Awaited<ReturnType<typeof requestInstall>> = 'unavailable';
+    await act(async () => {
+      result = await requestInstall();
+    });
+    expect(result).toBe('unavailable');
+
+    const { event, prompt } = makePromptEvent('accepted');
+    await act(async () => {
+      window.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(container.textContent).toBe('prompt');
+
+    await act(async () => {
+      result = await requestInstall();
+    });
+    expect(result).toBe('accepted');
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toBe('installed');
+
+    await act(async () => {
+      result = await requestInstall();
+    });
+    expect(result).toBe('unavailable');
+  });
+
+  it('returns dismissed when declined and resets shared install state after unmount', async () => {
+    await mount(<InstallProbe />);
+    const { event } = makePromptEvent('dismissed');
+    await act(async () => {
+      window.dispatchEvent(event);
+    });
+    expect(container.textContent).toBe('prompt');
+
+    let result: Awaited<ReturnType<typeof requestInstall>> = 'unavailable';
+    await act(async () => {
+      result = await requestInstall();
+    });
+    expect(result).toBe('dismissed');
+    expect(container.textContent).toBe('none');
+
+    // Once the last subscriber unmounts, state resets for the next mount.
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+    await mount(<InstallProbe />);
+    expect(container.textContent).toBe('none');
+    await act(async () => {
+      await requestInstall();
+    });
+    expect(container.textContent).toBe('none');
   });
 });

@@ -19,6 +19,12 @@ export type PersonalKey = (typeof PERSONAL_KEYS)[number];
 
 export const AUTO_LOCK_OPTIONS = [0, 1, 5, 15, 30] as const;
 
+/** Auto-erase choices in days; 0 = never auto-erase (keep until manual wipe). */
+export const RETENTION_OPTIONS = [1, 3, 7, 30, 0] as const;
+export type RetentionDays = (typeof RETENTION_OPTIONS)[number];
+
+const DAY_MS = 86400000;
+
 export interface PrivacySettings {
   /** Keep personal data in sessionStorage (cleared when the tab closes). */
   privateMode: boolean;
@@ -31,6 +37,10 @@ export interface PrivacySettings {
   /** Salted hash of the local PIN — never the PIN itself. null when no PIN is set. */
   pinHash: string | null;
   pinSalt: string | null;
+  /** Erase personal data after this many days without opening the app. 0 = never. */
+  retentionDays: number;
+  /** Epoch ms of the last app open / activity; drives the inactivity auto-erase. */
+  lastActiveAt: number;
 }
 
 export const DEFAULT_PRIVACY: PrivacySettings = {
@@ -40,7 +50,27 @@ export const DEFAULT_PRIVACY: PrivacySettings = {
   safeShare: true,
   pinHash: null,
   pinSalt: null,
+  retentionDays: 3,
+  lastActiveAt: 0,
 };
+
+/** Short label for a retention chip, e.g. "3 days" / "Never". */
+export function retentionOptionLabel(days: number, lang: Lang): string {
+  if (days <= 0) return lang === 'hi' ? 'कभी नहीं' : 'Never';
+  if (lang === 'hi') return `${days} दिन`;
+  return days === 1 ? '1 day' : `${days} days`;
+}
+
+/** Home-screen privacy strip copy, e.g. "Saved on this device · auto-erases in 3 days". */
+export function retentionText(days: number, lang: Lang): string {
+  if (days <= 0) {
+    return lang === 'hi' ? 'इसी डिवाइस पर सहेजा · मिटाने तक रहेगा' : 'Saved on this device · until I wipe';
+  }
+  if (lang === 'hi') {
+    return `इसी डिवाइस पर सहेजा · ${days} दिन न खोलने पर अपने-आप मिट जाएगा`;
+  }
+  return `Saved on this device · auto-erases in ${days} ${days === 1 ? 'day' : 'days'}`;
+}
 
 const BOOT_FLAG = 'dailybodh_astro_session_v1';
 
@@ -74,6 +104,8 @@ export function loadPrivacySettings(): PrivacySettings {
     if (!raw) return { ...DEFAULT_PRIVACY };
     const parsed = JSON.parse(raw) as Partial<PrivacySettings>;
     const auto = Number(parsed.autoLockMinutes);
+    const retention = Number(parsed.retentionDays);
+    const lastActive = Number(parsed.lastActiveAt);
     return {
       privateMode: !!parsed.privateMode,
       clearOnExit: !!parsed.clearOnExit,
@@ -83,6 +115,10 @@ export function loadPrivacySettings(): PrivacySettings {
       safeShare: parsed.safeShare !== false,
       pinHash: typeof parsed.pinHash === 'string' && parsed.pinHash ? parsed.pinHash : null,
       pinSalt: typeof parsed.pinSalt === 'string' && parsed.pinSalt ? parsed.pinSalt : null,
+      retentionDays: (RETENTION_OPTIONS as readonly number[]).includes(retention)
+        ? retention
+        : DEFAULT_PRIVACY.retentionDays,
+      lastActiveAt: Number.isFinite(lastActive) && lastActive > 0 ? lastActive : 0,
     };
   } catch {
     return { ...DEFAULT_PRIVACY };
@@ -141,7 +177,9 @@ function migratePersonalKeys(from: Storage | null, to: Storage | null): number {
 
 /** Apply a settings patch, moving personal data when Private Session changes. */
 export function updatePrivacySettings(
-  patch: Partial<Pick<PrivacySettings, 'clearOnExit' | 'autoLockMinutes' | 'safeShare' | 'privateMode'>>
+  patch: Partial<
+    Pick<PrivacySettings, 'clearOnExit' | 'autoLockMinutes' | 'safeShare' | 'privateMode' | 'retentionDays'>
+  >
 ): PrivacySettings {
   const cur = loadPrivacySettings();
   const wantPrivate = typeof patch.privateMode === 'boolean' ? patch.privateMode : cur.privateMode;
@@ -150,6 +188,7 @@ export function updatePrivacySettings(
     else migratePersonalKeys(ss(), ls());
   }
   const auto = patch.autoLockMinutes;
+  const retention = patch.retentionDays;
   const next: PrivacySettings = {
     ...cur,
     ...patch,
@@ -158,6 +197,10 @@ export function updatePrivacySettings(
       typeof auto === 'number' && (AUTO_LOCK_OPTIONS as readonly number[]).includes(auto)
         ? auto
         : cur.autoLockMinutes,
+    retentionDays:
+      typeof retention === 'number' && (RETENTION_OPTIONS as readonly number[]).includes(retention)
+        ? retention
+        : cur.retentionDays,
   };
   writeSettings(next);
   return next;
@@ -319,23 +362,80 @@ export function wipeAllData(): void {
   } catch {}
 }
 
+export interface PrivacyBootResult {
+  /** True when stale personal data was erased because retention had expired. */
+  autoErased: boolean;
+  /** The retention window (days) that was in force for this check. */
+  retentionDays: number;
+}
+
 /**
- * Run once before the app loads state. When "clear on exit" is enabled and this
- * is a brand-new browsing session (no session flag yet), any personal data left
- * in localStorage from a previous session is erased.
+ * Run once before the app loads state:
+ *  1. Auto-erase personal data when the retention window has elapsed since the
+ *     last app open/activity (checked on every open, including old data left
+ *     from a previous visit weeks ago).
+ *  2. When "clear on exit" is enabled and this is a brand-new browsing session
+ *     (no session flag yet), erase personal data left in localStorage.
+ *  3. Stamp lastActiveAt so the inactivity clock starts from this open.
+ *
+ * Privacy settings and the PIN stay in place; only personal keys are erased.
  */
-export function bootPrivacy(): void {
+export function bootPrivacy(): PrivacyBootResult {
+  const result: PrivacyBootResult = { autoErased: false, retentionDays: DEFAULT_PRIVACY.retentionDays };
   try {
-    const session = ss();
-    if (!session) return;
-    if (session.getItem(BOOT_FLAG) === '1') return;
+    const now = Date.now();
     const settings = loadPrivacySettings();
-    if (settings.clearOnExit && !settings.privateMode) {
-      const local = ls();
-      for (const key of PERSONAL_KEYS) local?.removeItem(key);
+    result.retentionDays = settings.retentionDays;
+    const local = ls();
+    const session = ss();
+    const newSession = !!session && session.getItem(BOOT_FLAG) !== '1';
+
+    if (
+      settings.retentionDays > 0 &&
+      settings.lastActiveAt > 0 &&
+      now - settings.lastActiveAt >= settings.retentionDays * DAY_MS
+    ) {
+      for (const key of PERSONAL_KEYS) {
+        try {
+          local?.removeItem(key);
+        } catch {}
+        try {
+          session?.removeItem(key);
+        } catch {}
+      }
+      result.autoErased = true;
     }
-    session.setItem(BOOT_FLAG, '1');
+
+    if (newSession && settings.clearOnExit && !settings.privateMode) {
+      for (const key of PERSONAL_KEYS) {
+        try {
+          local?.removeItem(key);
+        } catch {}
+      }
+    }
+    try {
+      session?.setItem(BOOT_FLAG, '1');
+    } catch {}
+
+    // Start a fresh inactivity window from this open, keeping any prior
+    // privacy preferences (PIN, retention choice, safe share, etc.).
+    writeSettings({ ...settings, lastActiveAt: now });
   } catch {}
+  return result;
+}
+
+/**
+ * Refresh lastActiveAt while the app is in use (throttled to one write per
+ * minute by the stored timestamp). Keeps long-running tabs from looking idle.
+ */
+export function touchActivity(now = Date.now()): PrivacySettings {
+  const cur = loadPrivacySettings();
+  if (cur.lastActiveAt > 0 && now - cur.lastActiveAt >= 0 && now - cur.lastActiveAt < 60000) {
+    return cur;
+  }
+  const next: PrivacySettings = { ...cur, lastActiveAt: now };
+  writeSettings(next);
+  return next;
 }
 
 // ---------------------------------------------------------------------------

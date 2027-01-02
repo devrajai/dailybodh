@@ -355,6 +355,175 @@ describe('App (jsdom interaction smoke tests)', () => {
     expect(document.body.textContent).toContain('App is locked');
   });
 
+  it('provides Bento home quick actions, privacy strip and mobile bottom tabs', async () => {
+    await renderApp();
+    await flush(20);
+    expect(document.body.textContent).toContain('Find Muhurat');
+    expect(document.body.textContent).toContain('New Profile');
+    expect(document.body.textContent).toContain('Saved on this device · auto-erases in 3 days');
+
+    const bottom = document.querySelector('nav.bottom-nav');
+    expect(bottom).not.toBeNull();
+    expect(Array.from(bottom!.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual([
+      'Home',
+      'Modules',
+      'Ask',
+      'You',
+    ]);
+
+    // Privacy strip opens Profiles at the Privacy & Security section.
+    await clickButton('Privacy');
+    await waitForText('Privacy & Security');
+    expect(window.location.search).toBe('?tab=profiles');
+
+    await clickButton('Home', 'nav.bottom-nav button');
+    await waitForText('Welcome');
+
+    // Muhurat quick action opens Panchang and targets the finder anchor.
+    await clickButton('Find Muhurat');
+    await waitForText('Find a Shubh Muhurat (offline)');
+    expect(window.location.search).toBe('?tab=panchang');
+    expect(document.getElementById('muhurat-finder')).not.toBeNull();
+  });
+
+  it('opens the New Profile form from home once and does not reopen it on later visits', async () => {
+    await renderApp();
+    await flush(20);
+    await clickButton('New Profile');
+    await waitForText('Add New Birth Profile');
+    expect(window.location.search).toBe('?tab=profiles');
+    expect(document.body.textContent).toContain('Unified Profile Vault');
+
+    await clickButton('Overview', 'nav button');
+    await waitForText('Welcome');
+    await clickButton('Profiles', 'nav button');
+    await waitForText('Unified Profile Vault');
+    expect(document.body.textContent).not.toContain('Add New Birth Profile');
+  });
+
+  it('opens the Modules hub and the full 12-rashi Rashifal from the bottom tabs', async () => {
+    await renderApp();
+    await flush(20);
+    await clickButton('Modules', 'nav.bottom-nav button');
+    await waitForText('All modules');
+    expect(window.location.search).toBe('?tab=modules');
+    expect(document.body.textContent).toContain('12 modules');
+    expect(document.body.textContent).toContain('Jyotish');
+    expect(document.body.textContent).toContain('Lal Kitab & Numerology');
+    expect(document.body.textContent).toContain('Home, Hand & Guidance');
+
+    const rashifalRow = Array.from(document.querySelectorAll<HTMLButtonElement>('.mod-row')).find((b) =>
+      b.textContent?.includes('Daily Rashifal')
+    );
+    expect(rashifalRow).toBeTruthy();
+    await act(async () => {
+      rashifalRow!.click();
+    });
+    await waitForText("Today's Rashifal");
+    expect(window.location.search).toBe('?tab=rashifal');
+    await waitForText('A supportive day (Moon)');
+    expect(document.body.textContent).toContain('Your profile: Leo');
+
+    const rashiButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]'));
+    expect(rashiButtons.length).toBe(12);
+    const pressed = rashiButtons.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(pressed.length).toBe(1);
+    expect(pressed[0].textContent).toContain('Leo');
+
+    // Selecting another sign updates the reading to that sign's slot.
+    const other = rashiButtons.find((b) => b.getAttribute('aria-pressed') === 'false')!;
+    await act(async () => {
+      other.click();
+    });
+    const nowPressed = rashiButtons.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(nowPressed.length).toBe(1);
+    expect(nowPressed[0]).not.toBe(pressed[0]);
+  });
+
+  it('boots directly on ?tab=modules and ?tab=rashifal (PWA shortcut support)', async () => {
+    window.history.replaceState(null, '', '/?tab=modules');
+    await renderApp();
+    await waitForText('All modules');
+
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+
+    window.history.replaceState(null, '', '/?tab=rashifal');
+    await renderApp();
+    await waitForText("Today's Rashifal");
+    await waitForText('A supportive day (Moon)');
+  });
+
+  it('sets the inactivity auto-erase window from Privacy & Security and shows it on home', async () => {
+    window.history.replaceState(null, '', '/?tab=profiles');
+    await renderApp();
+    await waitForText('Auto-erase after inactivity');
+    const group = document.querySelector('[role="group"][aria-label="Auto-erase after inactivity"]')!;
+    expect(group).not.toBeNull();
+    expect(group.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe('3 days');
+
+    const seven = Array.from(group.querySelectorAll<HTMLButtonElement>('button')).find(
+      (b) => b.textContent?.trim() === '7 days'
+    )!;
+    await act(async () => {
+      seven.click();
+    });
+    expect(JSON.parse(localStorage.getItem(PRIVACY_KEY)!).retentionDays).toBe(7);
+    expect(group.querySelector('button[aria-pressed="true"]')?.textContent?.trim()).toBe('7 days');
+    await waitForText('Auto-erase set: clears after 7 days of inactivity.');
+    expect(document.body.textContent).toContain('auto-erases in 7 days');
+
+    await clickButton('Switch to Hindi');
+    await waitForText('निष्क्रियता पर अपने-आप मिटाएँ');
+    expect(document.body.textContent).toContain('7 दिन');
+    expect(document.body.textContent).toContain('7 दिन न खोलने पर अपने-आप मिट जाएगा');
+  });
+
+  it('auto-erases stale personal data on boot when the retention window has passed', async () => {
+    const old = Date.now() - 4 * 86400000;
+    localStorage.setItem(
+      PRIVACY_KEY,
+      JSON.stringify({
+        privateMode: false,
+        clearOnExit: false,
+        autoLockMinutes: 5,
+        safeShare: true,
+        pinHash: null,
+        pinSalt: null,
+        retentionDays: 3,
+        lastActiveAt: old,
+      })
+    );
+    localStorage.setItem(
+      'dailybodh_astro_profiles_v1',
+      JSON.stringify([
+        {
+          id: 'p1',
+          name: 'Asha',
+          date: '1990-01-01',
+          time: '08:00',
+          cityName: 'Delhi',
+          lat: 28.6,
+          lon: 77.2,
+          tzOffsetMin: 330,
+          gender: 'female',
+          ayanamsa: 'lahiri',
+          createdAt: '2026-01-01',
+        },
+      ])
+    );
+    await renderApp();
+    await waitForText('auto-erased after 3 days of inactivity');
+    expect(localStorage.getItem('dailybodh_astro_profiles_v1')).toBeNull();
+    const saved = JSON.parse(localStorage.getItem(PRIVACY_KEY)!);
+    expect(saved.retentionDays).toBe(3);
+    expect(saved.lastActiveAt).toBeGreaterThan(old + 86400000);
+    expect(document.body.textContent).not.toContain('Asha');
+    expect(document.body.textContent).toContain('Guest');
+  });
+
   it('starts on the tab given in ?tab= (PWA shortcut support)', async () => {
     window.history.replaceState(null, '', '/?tab=profiles');
     await renderApp();

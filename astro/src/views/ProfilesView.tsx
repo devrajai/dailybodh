@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Users, Plus, Trash2, Download, Upload, Check, ShieldCheck, RotateCcw } from 'lucide-react';
 import type { BirthProfile, Lang } from '../engines/types';
 import { ProfileForm } from '../components/ProfileForm';
@@ -18,6 +18,10 @@ interface ProfilesViewProps {
   onPrivacyChange?: (settings: PrivacySettings) => void;
   onLockNow?: () => void;
   onWipe?: () => void;
+  /** When true, open the "New Profile" form (used by the home quick action). */
+  startNew?: boolean;
+  /** Called once the startNew request has been consumed so later visits stay on the list. */
+  onStartNewHandled?: () => void;
 }
 
 export function ProfilesView({
@@ -32,9 +36,17 @@ export function ProfilesView({
   onPrivacyChange,
   onLockNow,
   onWipe,
+  startNew,
+  onStartNewHandled,
 }: ProfilesViewProps) {
   const [editing, setEditing] = useState<BirthProfile | 'new' | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!startNew) return;
+    setEditing('new');
+    onStartNewHandled?.();
+  }, [startNew, onStartNewHandled]);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });

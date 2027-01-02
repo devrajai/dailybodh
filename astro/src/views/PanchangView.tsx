@@ -487,7 +487,7 @@ export function PanchangView({ defaultCityName, defaultLat, defaultLon, defaultT
       </div>
 
       {/* Offline Muhurat Finder */}
-      <div className="surface-card p-5 space-y-4">
+      <div id="muhurat-finder" className="surface-card p-5 space-y-4 scroll-mt-24">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
             <h2 className="font-bold text-lg flex items-center gap-2">

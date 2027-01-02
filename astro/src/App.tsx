@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   BookOpen,
@@ -9,13 +9,17 @@ import {
   HeartHandshake,
   Home,
   Languages,
+  LayoutGrid,
   Loader2,
   Lock,
   Moon,
   Search,
+  Sparkles,
+  Star,
   Sun,
   SunMedium,
-  Users, Sparkles } from 'lucide-react';
+  User,
+  Users } from 'lucide-react';
 import type { ActiveTab, BirthProfile, Lang } from './engines/types';
 import { calculateKundali, calculatePanchang } from './engines/vedic';
 import { analyzeLalKitab } from './engines/lalkitab';
@@ -33,17 +37,20 @@ import {
   saveTheme,
 } from './engines/storage';
 import { DashboardView } from './views/DashboardView';
+import { ModulesView } from './views/ModulesView';
 import { ToastContainer, type ToastItem } from './components/Toast';
 import { SearchDialog } from './components/SearchDialog';
 import { LockScreen } from './components/LockScreen';
-import { PwaNotices } from './components/PwaStatus';
+import { PwaNotices, requestInstall, useInstallPrompt } from './components/PwaStatus';
 import {
   bootPrivacy,
   hasPin,
   loadPrivacySettings,
   redactShareText,
+  touchActivity,
   verifyPin,
   wipeAllData,
+  type PrivacyBootResult,
   type PrivacySettings,
 } from './engines/privacy';
 
@@ -58,9 +65,12 @@ const PalmistryView = lazy(() => import('./views/PalmistryView').then((m) => ({ 
 const VastuView = lazy(() => import('./views/VastuView').then((m) => ({ default: m.VastuView })));
 const SukhiView = lazy(() => import('./views/SukhiView').then((m) => ({ default: m.SukhiView })));
 const ProfilesView = lazy(() => import('./views/ProfilesView').then((m) => ({ default: m.ProfilesView })));
+const RashifalView = lazy(() => import('./views/RashifalView').then((m) => ({ default: m.RashifalView })));
 
 const VALID_TABS: ActiveTab[] = [
   'dashboard',
+  'modules',
+  'rashifal',
   'sukhi',
   'kundali',
   'panchang',
@@ -92,12 +102,11 @@ function lalKitabViewFromUrl(): LalKitabMode {
 }
 
 export default function App() {
-  // Privacy boots first: if "clear on exit" is enabled and this is a new
-  // browsing session, old personal data is wiped before anything reads it.
-  const [privacy, setPrivacy] = useState<PrivacySettings>(() => {
-    bootPrivacy();
-    return loadPrivacySettings();
-  });
+  // Privacy boots first: if the inactivity window has elapsed (auto-erase) or
+  // "clear on exit" is on in a new session, old personal data is wiped before
+  // anything reads it. bootResult tells the UI whether data was auto-erased.
+  const [bootResult] = useState<PrivacyBootResult>(() => bootPrivacy());
+  const [privacy, setPrivacy] = useState<PrivacySettings>(() => loadPrivacySettings());
   const [locked, setLocked] = useState<boolean>(() => hasPin());
   const [epoch, setEpoch] = useState(0);
   const [profiles, setProfiles] = useState<BirthProfile[]>(() => loadProfiles());
@@ -108,6 +117,9 @@ export default function App() {
   const [lalKitabView, setLalKitabView] = useState<LalKitabMode>(() => lalKitabViewFromUrl());
   const [searchOpen, setSearchOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  const [pendingNewProfile, setPendingNewProfile] = useState(false);
+  const install = useInstallPrompt();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -137,10 +149,30 @@ export default function App() {
     };
   }, [privacy.pinHash, privacy.autoLockMinutes, locked]);
 
+  // Keep the inactivity timestamp fresh while the app is actively used. The
+  // engine throttles writes to once a minute, so pointer/keyboard/scroll bursts
+  // are cheap. Also refresh when returning to a backgrounded tab.
+  useEffect(() => {
+    const bump = () => {
+      touchActivity();
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    for (const ev of events) window.addEventListener(ev, bump, { passive: true });
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') bump();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      for (const ev of events) window.removeEventListener(ev, bump);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   // Keep ?tab= (and Lal Kitab's ?view=gyan) in the URL in sync so refresh /
   // installed-app shortcuts reopen the same module (local history only — no network).
   const changeTab = useCallback((next: ActiveTab, view?: string) => {
     setTab(next);
+    setScrollTarget(null);
     const nextLalKitab: LalKitabMode = next === 'lalkitab' && view === 'gyan' ? 'gyan' : 'chart';
     if (next === 'lalkitab') setLalKitabView(nextLalKitab);
     try {
@@ -194,6 +226,48 @@ export default function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3200);
   };
+
+  // Tell the visitor when old personal data was erased because the inactivity
+  // window had elapsed, so data disappearing never feels like a bug.
+  useEffect(() => {
+    if (!bootResult.autoErased) return;
+    const days = bootResult.retentionDays;
+    toast(
+      lang === 'hi'
+        ? `${days} दिन से अधिक न खोलने पर पुराना सहेजा डेटा अपने-आप मिटा दिया गया। सेटिंग्स व PIN सुरक्षित हैं।`
+        : `Old saved data was auto-erased after ${days} ${days === 1 ? 'day' : 'days'} of inactivity. Settings and PIN were kept.`,
+      'info'
+    );
+    // Runs once for the boot result captured before the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // After a cross-tab jump, wait for a lazily-loaded view to mount its anchor
+  // (e.g. #muhurat-finder, #privacy-heading) and scroll to it.
+  useEffect(() => {
+    if (!scrollTarget) return;
+    let cancelled = false;
+    let tries = 0;
+    let timer: number | undefined;
+    const tick = () => {
+      if (cancelled) return;
+      const el = document.getElementById(scrollTarget);
+      if (el) {
+        try {
+          el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        } catch {}
+        setScrollTarget(null);
+        return;
+      }
+      if (tries++ < 80) timer = window.setTimeout(tick, 50);
+      else setScrollTarget(null);
+    };
+    timer = window.setTimeout(tick, 0);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [scrollTarget, tab]);
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeId) || profiles[0] || DEFAULT_PROFILE,
@@ -281,6 +355,55 @@ export default function App() {
     setEpoch((e) => e + 1);
   };
 
+  const handleOpenSearch = () => setSearchOpen(true);
+
+  const handleOpenMuhurat = () => {
+    changeTab('panchang');
+    setScrollTarget('muhurat-finder');
+  };
+
+  const handleOpenPrivacy = () => {
+    changeTab('profiles');
+    setScrollTarget('privacy-heading');
+  };
+
+  const handleNewProfile = () => {
+    setPendingNewProfile(true);
+    changeTab('profiles');
+  };
+
+  const handleStartNewHandled = () => setPendingNewProfile(false);
+
+  const handleInstallApp = async () => {
+    if (install.installed) {
+      toast(
+        lang === 'hi'
+          ? 'DailyBodh इस डिवाइस पर पहले से इंस्टॉल है।'
+          : 'DailyBodh is already installed on this device.',
+        'info'
+      );
+      return;
+    }
+    const result = await requestInstall();
+    if (result === 'accepted') {
+      toast(
+        lang === 'hi' ? 'DailyBodh इंस्टॉल हो रहा है…' : 'Installing DailyBodh…',
+        'good'
+      );
+    } else if (result === 'unavailable') {
+      toast(
+        install.iosAvailable
+          ? lang === 'hi'
+            ? 'iPhone/iPad पर: Share बटन दबाएँ, फिर “Add to Home Screen” चुनें।'
+            : 'On iPhone/iPad: tap Share, then “Add to Home Screen”.'
+          : lang === 'hi'
+            ? 'ब्राउज़र मेन्यू से “Install app” या “Add to Home Screen” चुनें।'
+            : 'Open your browser menu and choose “Install app” or “Add to Home Screen”.',
+        'info'
+      );
+    }
+  };
+
   // While locked, the rest of the app is not mounted at all — no profile names,
   // charts, reports or chat content exist in the page for someone else to read.
   if (locked && privacy.pinHash) {
@@ -296,7 +419,7 @@ export default function App() {
   }
 
   const NAV_GROUPS: Array<{ id: string; en: string; hi: string; ids: ActiveTab[] }> = [
-    { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'panchang', 'eclipse', 'transit'] },
+    { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'modules', 'panchang', 'rashifal', 'eclipse', 'transit'] },
     { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
     { id: 'ask', en: 'Ask', hi: 'पूछें', ids: ['sukhi'] },
     { id: 'you', en: 'You', hi: 'आप', ids: ['profiles'] },
@@ -304,9 +427,11 @@ export default function App() {
 
   const navItems: Array<{ id: ActiveTab; icon: typeof Home; en: string; hi: string }> = [
     { id: 'dashboard', icon: Home, en: 'Overview', hi: 'सारांश' },
+    { id: 'modules', icon: LayoutGrid, en: 'Modules', hi: 'मॉड्यूल' },
     { id: 'sukhi', icon: HeartHandshake, en: 'Sukhi AI', hi: 'सुखी AI' },
     { id: 'kundali', icon: Sun, en: 'Kundali', hi: 'कुंडली' },
     { id: 'panchang', icon: Calendar, en: 'Panchang', hi: 'पंचांग' },
+    { id: 'rashifal', icon: Star, en: 'Rashifal', hi: 'राशिफल' },
     { id: 'eclipse', icon: Moon, en: 'Eclipse', hi: 'ग्रहण' },
     { id: 'transit', icon: ArrowUpDown, en: 'Transit', hi: 'गोचर' },
     { id: 'lalkitab', icon: BookOpen, en: 'Lal Kitab', hi: 'लाल किताब' },
@@ -314,6 +439,41 @@ export default function App() {
     { id: 'palmistry', icon: Hand, en: 'Palmistry', hi: 'हस्तरेखा' },
     { id: 'vastu', icon: Compass, en: 'Vastu', hi: 'वास्तु' },
     { id: 'profiles', icon: Users, en: 'Profiles', hi: 'प्रोफ़ाइल' },
+  ];
+
+  const MODULE_TABS: ActiveTab[] = [
+    'modules',
+    'panchang',
+    'rashifal',
+    'kundali',
+    'transit',
+    'eclipse',
+    'lalkitab',
+    'numerology',
+    'palmistry',
+    'vastu',
+  ];
+
+  const bottomNavItems: Array<{
+    id: string;
+    target: ActiveTab;
+    icon: typeof Home;
+    en: string;
+    hi: string;
+    active: boolean;
+    center?: boolean;
+  }> = [
+    { id: 'home', target: 'dashboard', icon: Home, en: 'Home', hi: 'होम', active: tab === 'dashboard' },
+    {
+      id: 'modules',
+      target: 'modules',
+      icon: LayoutGrid,
+      en: 'Modules',
+      hi: 'मॉड्यूल',
+      active: MODULE_TABS.includes(tab),
+    },
+    { id: 'ask', target: 'sukhi', icon: Sparkles, en: 'Ask', hi: 'पूछें', active: tab === 'sukhi', center: true },
+    { id: 'you', target: 'profiles', icon: User, en: 'You', hi: 'आप', active: tab === 'profiles' },
   ];
 
   const profileSelect = (extraClass: string) => (
@@ -485,7 +645,12 @@ export default function App() {
       <PwaNotices lang={lang} />
 
       {/* Main Content */}
-      <main key={epoch} id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main
+        key={epoch}
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-28 sm:pb-8"
+      >
         {tab === 'dashboard' && (
           <DashboardView
             profile={activeProfile}
@@ -496,6 +661,23 @@ export default function App() {
             lang={lang}
             onNavigate={changeTab}
             onShareWhatsApp={handleShareWhatsApp}
+            retentionDays={privacy.retentionDays}
+            privateMode={privacy.privateMode}
+            installed={install.installed}
+            onOpenSearch={handleOpenSearch}
+            onOpenPrivacy={handleOpenPrivacy}
+            onAddProfile={handleNewProfile}
+            onOpenMuhurat={handleOpenMuhurat}
+            onInstall={handleInstallApp}
+          />
+        )}
+        {tab === 'modules' && (
+          <ModulesView
+            lang={lang}
+            onNavigate={changeTab}
+            onOpenMuhurat={handleOpenMuhurat}
+            onOpenPrivacy={handleOpenPrivacy}
+            onInstall={handleInstallApp}
           />
         )}
         <Suspense
@@ -511,6 +693,9 @@ export default function App() {
           }
         >
           {tab === 'eclipse' && <EclipseView lang={lang} />}
+          {tab === 'rashifal' && (
+            <RashifalView dateStr={todayStr} moonRashi={kundali.moonRashi} lang={lang} />
+          )}
           {tab === 'transit' && <TransitView lang={lang} profile={activeProfile} kundali={kundali} />}
           {tab === 'sukhi' && (
             <SukhiView
@@ -579,6 +764,8 @@ export default function App() {
               onPrivacyChange={handlePrivacyChange}
               onLockNow={() => setLocked(true)}
               onWipe={handleWipe}
+              startNew={pendingNewProfile}
+              onStartNewHandled={handleStartNewHandled}
             />
           )}
         </Suspense>
@@ -606,15 +793,40 @@ export default function App() {
         </div>
       </footer>
 
+      {/* Mobile bottom tabs (warm Bento style): Home · Modules · Ask · You */}
+      <nav
+        aria-label={lang === 'hi' ? 'मुख्य टैब' : 'Main tabs'}
+        className="bottom-nav sm:hidden no-print"
+      >
+        {bottomNavItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => changeTab(item.target)}
+              aria-current={item.active ? 'page' : undefined}
+              className={`nav-item ${item.active ? 'active' : ''} ${item.center ? 'center' : ''}`}
+            >
+              <span className={`nav-ic ${item.center ? 'center' : ''}`} aria-hidden="true">
+                <Icon className={item.center ? 'w-5 h-5' : 'w-[19px] h-[19px]'} />
+              </span>
+              <span>{lang === 'hi' ? item.hi : item.en}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Sukhi floating button - same place as the docs site: bottom right, above the
           fold, always reachable. The nav already has a Sukhi tab; this is the shortcut
-          people look for when they are scrolled deep in another view. */}
+          people look for when they are scrolled deep in another view. On phones it
+          sits above the bottom tab bar. */}
       {tab !== 'sukhi' && (
         <button
           type="button"
           onClick={() => changeTab('sukhi')}
           aria-label={lang === 'hi' ? 'सुखी AI खोलें' : 'Open Sukhi AI'}
-          className="fixed right-5 bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
+          className="fixed right-5 bottom-24 sm:bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
                      flex items-center justify-center text-white no-print
                      transition-transform hover:scale-105 active:scale-95"
           style={{

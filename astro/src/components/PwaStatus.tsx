@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import type { Lang } from '../engines/types';
 import {
@@ -11,6 +11,98 @@ import {
 } from '../engines/pwa';
 
 const T = (lang: Lang, en: string, hi: string) => (lang === 'hi' ? hi : en);
+
+// ---------------------------------------------------------------------------
+// Shared install state. The install banner and any "Install App" tile / quick
+// action read the same beforeinstallprompt event, so the prompt is never
+// captured twice or consumed out of sync. Listeners are attached only while at
+// least one component is subscribed and state resets when the last unsubscribes.
+// ---------------------------------------------------------------------------
+
+export interface InstallState {
+  promptEvent: BeforeInstallPromptEvent | null;
+  iosAvailable: boolean;
+  installed: boolean;
+}
+
+const EMPTY_INSTALL_STATE: InstallState = { promptEvent: null, iosAvailable: false, installed: false };
+let installState: InstallState = EMPTY_INSTALL_STATE;
+const installListeners = new Set<() => void>();
+
+function notifyInstall() {
+  for (const listener of Array.from(installListeners)) listener();
+}
+
+function onBeforeInstallPrompt(event: Event) {
+  event.preventDefault();
+  installState = { ...installState, promptEvent: event as BeforeInstallPromptEvent };
+  notifyInstall();
+}
+
+function onAppInstalled() {
+  installState = { ...installState, installed: true, promptEvent: null };
+  notifyInstall();
+}
+
+function subscribeInstall(listener: () => void): () => void {
+  if (installListeners.size === 0 && typeof window !== 'undefined') {
+    installState = {
+      promptEvent: null,
+      iosAvailable: isIosBrowser(),
+      installed: isStandaloneMode(),
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+  }
+  installListeners.add(listener);
+  return () => {
+    installListeners.delete(listener);
+    if (installListeners.size === 0 && typeof window !== 'undefined') {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      installState = EMPTY_INSTALL_STATE;
+    }
+  };
+}
+
+function getInstallSnapshot(): InstallState {
+  return installState;
+}
+
+function getInstallServerSnapshot(): InstallState {
+  return EMPTY_INSTALL_STATE;
+}
+
+/** Read the shared PWA install state (prompt available, iOS hint, installed). */
+export function useInstallPrompt(): InstallState {
+  return useSyncExternalStore(subscribeInstall, getInstallSnapshot, getInstallServerSnapshot);
+}
+
+/**
+ * Trigger the browser's install prompt when one is available.
+ * Returns 'unavailable' when the browser has not offered a prompt (iOS, desktop
+ * Safari/Firefox, or already installed).
+ */
+export async function requestInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
+  const promptEvent = installState.promptEvent;
+  if (!promptEvent) return 'unavailable';
+  try {
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice?.outcome === 'accepted') {
+      installState = { ...installState, installed: true, promptEvent: null };
+      notifyInstall();
+      return 'accepted';
+    }
+    installState = { ...installState, promptEvent: null };
+    notifyInstall();
+    return 'dismissed';
+  } catch {
+    installState = { ...installState, promptEvent: null };
+    notifyInstall();
+    return 'dismissed';
+  }
+}
 
 /**
  * Slim status strip shown only while the browser reports no network. All
@@ -61,45 +153,16 @@ export function OfflineBanner({ lang }: { lang: Lang }) {
  * dismisses it once.
  */
 export function InstallBanner({ lang }: { lang: Lang }) {
-  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [iosAvailable, setIosAvailable] = useState(false);
+  const { promptEvent, iosAvailable, installed } = useInstallPrompt();
   const [iosHelp, setIosHelp] = useState(false);
-  const [installed, setInstalled] = useState<boolean>(() => isStandaloneMode());
   const [dismissed, setDismissed] = useState<boolean>(() => isInstallDismissed());
-
-  useEffect(() => {
-    if (isStandaloneMode()) {
-      setInstalled(true);
-      return;
-    }
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setPromptEvent(event as BeforeInstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setPromptEvent(null);
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onInstalled);
-    if (isIosBrowser()) setIosAvailable(true);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
 
   const installable = !!promptEvent || iosAvailable;
   if (installed || dismissed || !installable) return null;
 
   const handleInstall = async () => {
     if (promptEvent) {
-      try {
-        await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice?.outcome === 'accepted') setInstalled(true);
-      } catch {}
-      setPromptEvent(null);
+      await requestInstall();
       return;
     }
     setIosHelp(true);

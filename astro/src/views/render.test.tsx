@@ -6,6 +6,8 @@ import { KundaliView } from './KundaliView';
 import { LalKitabView } from './LalKitabView';
 import { NumerologyView } from './NumerologyView';
 import { ProfilesView } from './ProfilesView';
+import { ModulesView } from './ModulesView';
+import { RashifalView } from './RashifalView';
 import { SearchDialog } from '../components/SearchDialog';
 import { DEFAULT_PROFILE } from '../engines/storage';
 import { calculateKundali, calculatePanchang } from '../engines/vedic';
@@ -209,5 +211,47 @@ describe('view rendering smoke tests (server render)', () => {
     expect(html).toContain('Sukhi AI');
     expect(html).toContain('Ashtakoot Gun Milan');
     expect(renderToStaticMarkup(<SearchDialog open={false} onClose={() => {}} lang="en" onNavigate={() => {}} />)).toBe('');
+  });
+
+  it('renders the Modules hub with grouped modules in English and Hindi', () => {
+    const html = renderToStaticMarkup(<ModulesView lang="en" onNavigate={() => {}} />);
+    expect(html).toContain('All modules');
+    expect(html).toContain('12 modules');
+    expect(html).toContain('Jyotish');
+    expect(html).toContain('Lal Kitab &amp; Numerology');
+    expect(html).toContain('Home, Hand &amp; Guidance');
+    expect(html).toContain('Muhurat finder');
+    expect(html).toContain('Privacy &amp; Security');
+
+    const hi = renderToStaticMarkup(<ModulesView lang="hi" onNavigate={() => {}} />);
+    expect(hi).toContain('सभी मॉड्यूल');
+    expect(hi).toContain('12 मॉड्यूल');
+    expect(hi).toContain('ज्योतिष');
+    expect(hi).toContain('लाल किताब');
+  });
+
+  it('renders the 12-rashi Rashifal view with the profile Moon sign preselected', () => {
+    const html = renderToStaticMarkup(
+      <RashifalView dateStr="2027-01-02" moonRashi={4} lang="en" />
+    );
+    expect(html).toContain('Today&#x27;s Rashifal');
+    expect(html).toContain('By Moon sign (Chandra rashi)');
+    expect(html).toContain('Choose your Moon sign');
+    expect(html).toContain('Your profile');
+    expect(html).toContain('Leo');
+    expect(html).toContain('Loading today');
+    expect((html.match(/aria-pressed="true"/g) || []).length).toBe(1);
+    expect((html.match(/aria-pressed="(?:true|false)"/g) || []).length).toBe(12);
+
+    const hi = renderToStaticMarkup(
+      <RashifalView dateStr="2027-01-02" moonRashi={4} lang="hi" />
+    );
+    expect(hi).toContain('आज का राशिफल');
+    expect(hi).toContain('चंद्र राशि');
+
+    const future = renderToStaticMarkup(
+      <RashifalView dateStr="2031-01-02" moonRashi={4} lang="en" />
+    );
+    expect(future).toContain('No 2031 file is shipped yet');
   });
 });

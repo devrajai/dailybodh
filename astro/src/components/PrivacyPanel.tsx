@@ -13,9 +13,12 @@ import type { Lang } from '../engines/types';
 import { exportFullBackup } from '../engines/storage';
 import {
   AUTO_LOCK_OPTIONS,
+  RETENTION_OPTIONS,
   isValidPinFormat,
   loadPrivacySettings,
   removePin,
+  retentionOptionLabel,
+  retentionText,
   setPin,
   setPrivateMode,
   updatePrivacySettings,
@@ -126,6 +129,21 @@ export function PrivacyPanel({ lang, onPrivacyChange, onLockNow, onWipe, onToast
         : T(
             'Private Session off — data is saved in this browser again.',
             'निजी सत्र बंद — डेटा अब इस ब्राउज़र में सहेजा जाएगा।',
+            lang
+          ),
+      'info'
+    );
+  };
+
+  const setRetention = (days: number) => {
+    const next = updatePrivacySettings({ retentionDays: days });
+    apply(next);
+    onToast?.(
+      days <= 0
+        ? T('Retention set: data stays until you wipe it.', 'सेटिंग सेट: डेटा मिटाने तक रहेगा।', lang)
+        : T(
+            `Auto-erase set: clears after ${days} ${days === 1 ? 'day' : 'days'} of inactivity.`,
+            `ऑटो-मिटाना सेट: ${days} दिन न खोलने पर मिट जाएगा।`,
             lang
           ),
       'info'
@@ -255,6 +273,53 @@ export function PrivacyPanel({ lang, onPrivacyChange, onLockNow, onWipe, onToast
           checked={settings.safeShare}
           onChange={(v) => apply(updatePrivacySettings({ safeShare: v }))}
         />
+      </div>
+
+      {/* Inactivity auto-erase */}
+      <div className="rounded-xl border border-[var(--border)] p-4 space-y-3">
+        <div className="flex items-start gap-2.5">
+          <Clock className="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0" />
+          <div>
+            <h3 className="text-sm font-semibold">
+              {T('Auto-erase after inactivity', 'निष्क्रियता पर अपने-आप मिटाएँ', lang)}
+            </h3>
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed mt-0.5">
+              {T(
+                'If you do not open DailyBodh for this long, saved profiles, reports and chat on this device are erased automatically. Your settings and PIN stay.',
+                'इतने समय तक DailyBodh न खोलने पर इस डिवाइस की सहेजी प्रोफ़ाइल, रिपोर्ट और चैट अपने-आप मिट जाएँगी। सेटिंग्स और PIN बने रहेंगे।',
+                lang
+              )}
+            </p>
+          </div>
+        </div>
+        <div
+          role="group"
+          aria-label={T('Auto-erase after inactivity', 'निष्क्रियता पर अपने-आप मिटाएँ', lang)}
+          className="flex flex-wrap gap-2"
+        >
+          {RETENTION_OPTIONS.map((d) => {
+            const active = settings.retentionDays === d;
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setRetention(d)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  active
+                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text)] border-[var(--border)] hover:border-[var(--accent)]'
+                }`}
+              >
+                {retentionOptionLabel(d, lang)}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+          <span className="font-semibold text-[var(--text)]">{T('On this device:', 'इस डिवाइस पर:', lang)}</span>{' '}
+          {retentionText(settings.retentionDays, lang)}
+        </p>
       </div>
 
       {/* PIN lock */}

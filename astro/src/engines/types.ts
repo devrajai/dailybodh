@@ -36,8 +36,10 @@ export interface BirthProfile {
 
 export type ActiveTab =
   | 'dashboard'
+  | 'modules'
   | 'kundali'
   | 'panchang'
+  | 'rashifal'
   | 'eclipse'
   | 'transit'
   | 'lalkitab'

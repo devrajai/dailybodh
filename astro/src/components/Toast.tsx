@@ -9,7 +9,7 @@ export interface ToastItem {
 export function ToastContainer({ toasts }: { toasts: ToastItem[] }) {
   if (toasts.length === 0) return null;
   return (
-    <div className="toast-container fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none">
+    <div className="toast-container fixed bottom-24 sm:bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm ml-auto pointer-events-none">
       {toasts.map((t) => {
         const Icon = t.tone === 'good' ? CheckCircle2 : t.tone === 'warn' ? AlertTriangle : Info;
         return (
