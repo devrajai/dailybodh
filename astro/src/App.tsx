@@ -521,7 +521,7 @@ export default function App() {
   const languageToggle = () => (
     <button
       onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
-      className="btn-secondary py-1.5 px-2.5 text-xs"
+      className="btn-secondary py-1.5 px-2 sm:px-2.5 text-xs shrink-0"
       title="Toggle English / Hindi"
       aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
     >
@@ -533,7 +533,8 @@ export default function App() {
   const themeToggle = () => (
     <button
       onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-      className="btn-secondary py-1.5 px-2.5"
+      className="btn-secondary py-1.5 px-2 sm:px-2.5 shrink-0"
+      title={theme === 'light' ? (lang === 'hi' ? 'डार्क मोड' : 'Dark mode') : lang === 'hi' ? 'लाइट मोड' : 'Light mode'}
       aria-label={theme === 'light' ? (lang === 'hi' ? 'डार्क मोड चालू करें' : 'Switch to dark theme') : lang === 'hi' ? 'लाइट मोड चालू करें' : 'Switch to light theme'}
     >
       {theme === 'light' ? <Moon className="w-4 h-4" /> : <SunMedium className="w-4 h-4" />}
@@ -551,12 +552,12 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <button
             onClick={() => changeTab('dashboard')}
-            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer shrink-0"
-            aria-label={lang === 'hi' ? 'DailyBodh Astro — सारांश' : 'DailyBodh Astro — Overview'}
+            className="flex items-center gap-2 sm:gap-2.5 cursor-pointer min-w-0 shrink-0"
+            aria-label={lang === 'hi' ? 'DailyBodh — सारांश' : 'DailyBodh — Overview'}
           >
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="w-8 h-8 rounded-lg shadow-sm" />
-            <div className="text-left leading-tight">
-              <div className="font-display font-bold text-sm sm:text-lg tracking-tight">DailyBodh Astro</div>
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="w-8 h-8 rounded-lg shadow-sm shrink-0" />
+            <div className="text-left leading-tight min-w-0">
+              <div className="font-display font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap">DailyBodh</div>
               <div className="hidden sm:block text-[10px] font-semibold text-white/80 tracking-wide uppercase">
                 {lang === 'hi' ? 'निःशुल्क • ऑफ़लाइन' : 'Free • Offline-first'}
               </div>
@@ -593,11 +594,11 @@ export default function App() {
           </div>
 
           {/* Mobile controls */}
-          <div className="flex sm:hidden items-center gap-1.5">
+          <div className="flex sm:hidden items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="btn-secondary py-1.5 px-2.5"
+              className="btn-secondary py-1.5 px-2 shrink-0"
               aria-label={lang === 'hi' ? 'खोजें' : 'Search'}
             >
               <Search className="w-4 h-4" />
@@ -606,7 +607,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLocked(true)}
-                className="btn-secondary py-1.5 px-2.5"
+                className="btn-secondary py-1.5 px-2 shrink-0"
                 aria-label={lang === 'hi' ? 'ऐप लॉक करें' : 'Lock app'}
               >
                 <Lock className="w-4 h-4" />

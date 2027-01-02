@@ -2,7 +2,7 @@
 // from this script's own URL, e.g. https://host/dailybodh/sw.js -> /dailybodh/.
 const BASE = new URL('./', self.location.href).pathname;
 const INDEX_URL = `${BASE}index.html`;
-const CACHE_NAME = 'dailybodh-astro-v10';
+const CACHE_NAME = 'dailybodh-astro-v11';
 const CORE_ASSETS = [
   BASE,
   INDEX_URL,
