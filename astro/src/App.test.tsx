@@ -534,9 +534,13 @@ describe('App (jsdom interaction smoke tests)', () => {
     expect(Array.from(bottom!.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual([
       'Home',
       'Modules',
-      'Ask',
       'You',
     ]);
+
+    // Exactly one persistent Sukhi AI button: header nav and bottom Ask tab removed.
+    expect(Array.from(document.querySelectorAll('header nav button')).some((b) => b.textContent?.includes('Sukhi AI'))).toBe(false);
+    expect(bottom!.textContent).not.toContain('Ask');
+    expect(document.querySelectorAll('button[aria-label="Open Sukhi AI"]')).toHaveLength(1);
 
     // Privacy strip opens Profiles at the Privacy & Security section.
     await clickButton('Privacy');

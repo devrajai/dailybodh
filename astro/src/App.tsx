@@ -437,7 +437,6 @@ export default function App() {
     { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'modules', 'panchang', 'rashifal', 'eclipse', 'transit'] },
     { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'life', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
     { id: 'guide', en: 'Guide', hi: 'मार्गदर्शन', ids: ['upay', 'gems', 'learn', 'moon-sign'] },
-    { id: 'ask', en: 'Ask', hi: 'पूछें', ids: ['sukhi'] },
     { id: 'you', en: 'You', hi: 'आप', ids: ['profiles'] },
   ];
 
@@ -487,7 +486,6 @@ export default function App() {
     en: string;
     hi: string;
     active: boolean;
-    center?: boolean;
   }> = [
     { id: 'home', target: 'dashboard', icon: Home, en: 'Home', hi: 'होम', active: tab === 'dashboard' },
     {
@@ -498,7 +496,6 @@ export default function App() {
       hi: 'मॉड्यूल',
       active: MODULE_TABS.includes(tab),
     },
-    { id: 'ask', target: 'sukhi', icon: Sparkles, en: 'Ask', hi: 'पूछें', active: tab === 'sukhi', center: true },
     { id: 'you', target: 'profiles', icon: User, en: 'You', hi: 'आप', active: tab === 'profiles' },
   ];
 
@@ -826,7 +823,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile bottom tabs (warm Bento style): Home · Modules · Ask · You */}
+      {/* Mobile bottom tabs (warm Bento style): Home · Modules · You */}
       <nav
         aria-label={lang === 'hi' ? 'मुख्य टैब' : 'Main tabs'}
         className="bottom-nav sm:hidden no-print"
@@ -839,10 +836,10 @@ export default function App() {
               type="button"
               onClick={() => changeTab(item.target)}
               aria-current={item.active ? 'page' : undefined}
-              className={`nav-item ${item.active ? 'active' : ''} ${item.center ? 'center' : ''}`}
+              className={`nav-item ${item.active ? 'active' : ''}`}
             >
-              <span className={`nav-ic ${item.center ? 'center' : ''}`} aria-hidden="true">
-                <Icon className={item.center ? 'w-5 h-5' : 'w-[19px] h-[19px]'} />
+              <span className="nav-ic" aria-hidden="true">
+                <Icon className="w-[19px] h-[19px]" />
               </span>
               <span>{lang === 'hi' ? item.hi : item.en}</span>
             </button>
@@ -850,10 +847,8 @@ export default function App() {
         })}
       </nav>
 
-      {/* Sukhi floating button - same place as the docs site: bottom right, above the
-          fold, always reachable. The nav already has a Sukhi tab; this is the shortcut
-          people look for when they are scrolled deep in another view. On phones it
-          sits above the bottom tab bar. */}
+      {/* Single persistent Sukhi AI shortcut (header nav and bottom Ask tab were
+          removed so there is only one always-visible entry point). */}
       {tab !== 'sukhi' && (
         <button
           type="button"
