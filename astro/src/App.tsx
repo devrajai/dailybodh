@@ -560,7 +560,7 @@ export default function App() {
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="w-8 h-8 rounded-lg shadow-sm" />
             <div className="text-left leading-tight">
               <div className="font-display font-bold text-sm sm:text-lg tracking-tight">DailyBodh Astro</div>
-              <div className="hidden sm:block text-[10px] font-semibold text-[var(--accent)] tracking-wide uppercase">
+              <div className="hidden sm:block text-[10px] font-semibold text-white/80 tracking-wide uppercase">
                 {lang === 'hi' ? 'निःशुल्क • ऑफ़लाइन' : 'Free • Offline-first'}
               </div>
             </div>
@@ -622,7 +622,7 @@ export default function App() {
 
         {/* Mobile profile selector row */}
         <div className="sm:hidden px-4 pb-2 flex items-center gap-2">
-          <span className="text-[11px] font-semibold text-[var(--text-muted)] shrink-0">
+          <span className="text-[11px] font-semibold text-white/80 shrink-0">
             {lang === 'hi' ? 'प्रोफ़ाइल:' : 'Profile:'}
           </span>
           {profileSelect('flex-1 min-w-0')}
@@ -639,7 +639,7 @@ export default function App() {
               <div key={g.id} role="group" aria-label={lang === 'hi' ? g.hi : g.en} className="flex flex-col gap-1">
                 <span
                   aria-hidden="true"
-                  className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] opacity-70 px-1"
+                  className="text-[10px] uppercase tracking-wider font-bold text-white/65 px-1"
                 >
                   {lang === 'hi' ? g.hi : g.en}
                 </span>
@@ -859,15 +859,16 @@ export default function App() {
           type="button"
           onClick={() => changeTab('sukhi')}
           aria-label={lang === 'hi' ? 'सुखी AI खोलें' : 'Open Sukhi AI'}
-          className="fixed right-5 bottom-24 sm:bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
-                     flex items-center justify-center text-white no-print
+          className="fixed right-4 bottom-24 sm:right-5 sm:bottom-6 z-40 h-14 px-4 rounded-full shadow-lg
+                     flex items-center justify-center gap-2 text-white font-bold text-sm whitespace-nowrap no-print
                      transition-transform hover:scale-105 active:scale-95"
           style={{
             background: 'linear-gradient(145deg, #7c4dff, #5b21b6)',
             boxShadow: '0 6px 20px rgba(91,33,182,.42)'
           }}
         >
-          <Sparkles className="w-6 h-6" />
+          <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{lang === 'hi' ? 'सुखी AI' : 'Sukhi AI'}</span>
         </button>
       )}
 

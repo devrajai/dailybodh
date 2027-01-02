@@ -319,6 +319,24 @@ html, body {
   color: var(--text);
 }
 
+/* Header sits on a purple gradient in both themes, so its chips/labels must be
+   light rather than the dark content-area tokens. Active chip flips to white. */
+.dh-header .dh-chip-idle {
+  color: rgba(255, 255, 255, 0.88);
+}
+.dh-header .dh-chip-idle:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+.dh-header .dh-chip-active {
+  background: #FFFFFF;
+  color: #4C1D95;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+.dh-header .dh-chip:focus-visible {
+  outline-color: #FFFFFF;
+}
+
 /* Big number / display text - a tighter tracking than the browser default. */
 .dh-display {
   font-family: var(--font-display);
@@ -1052,7 +1070,7 @@ html, body {
 .dark .bottom-nav .nav-item { color: #B8A98F; }
 .dark .bottom-nav .nav-item.active { color: #FDBA74; }
 .dark .bottom-nav .nav-item.active .nav-ic { background: #4A2A12; }
-.dark .bottom-nav .nav-item.center { color: #C4B5FD; }
+.dark .bottom-nav .nav-item.center { color: #FFFFFF; }
 .dark .bottom-nav .nav-item .nav-ic.center { border-color: #151122; }
 .dark .bottom-nav .nav-item.active .nav-ic.center {
   background: linear-gradient(145deg, #6D28D9, #3B1685);

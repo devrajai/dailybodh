@@ -22,7 +22,7 @@ The Astro web app at https://devrajai.github.io/dailybodh/ is **100% free, zero-
 - **Privacy controls** (local only): Private Session (`sessionStorage`), optional PIN screen lock with idle auto-lock, clear on exit, **inactivity auto-erase** (1, 3, 7 or 30 days — 3 by default — or never; settings and PIN are kept), wipe my data, privacy-safe sharing (names replaced by “Me” in shared text; hidden with birth date on story cards). The PIN hash never leaves the browser and is excluded from backups.
 - **Deeper astrology**: D9 Navamsa analysis, full Vimshottari Maha/Antar timeline, personalised gochar (Sade Sati, Kantaka/Ashtama Shani, Jupiter gochar, Rahu–Ketu axis), an offline **Muhurat finder** for 7 purposes, Lal Kitab **Varshphal**, **Yuti** readings for all 36 planet pairs and 4 Rin checks.
 - **Karma Astro parity (free & offline)**: five-horizon **Rashifal** (Today/Tomorrow/Weekly/Monthly/Yearly), **Life Areas** (career, business, marriage, health, foreign settlement, love), **Gems & Rudraksha** with sensitive-stone cautions, **Upay, Mantras & Puja** reference library, **Jyotish Guide** (doshas, 30 basics, 17 classical texts) and a **Moon Sign & Naamakaran** calculator — 17 modules in all. Paid voice/written reports and consultations are intentionally not offered.
-- **PWA polish**: in-app install banner (Chromium prompt / iOS Add-to-Home-Screen help), offline status strip, purple theme colour, service-worker cache `dailybodh-astro-v7`.
+- **PWA polish**: in-app install banner (Chromium prompt / iOS Add-to-Home-Screen help), offline status strip, purple theme colour, service-worker cache `dailybodh-astro-v8`.
 
 Future **ScriptHaul** YouTube exports can be merged into the Lal Kitab lesson index without touching the originals:
 ```bash
