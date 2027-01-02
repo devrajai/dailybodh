@@ -142,7 +142,7 @@ describe('view rendering smoke tests (server render)', () => {
       <LalKitabView profile={profile} kundali={kundali} lalKitab={lalKitab} lang="en" view="gyan" />
     );
     expect(html).toContain('Lal Kitab Gyan Kosh');
-    expect(html).toContain('493 free lessons');
+    expect(html).toContain('Free lessons');
     expect(html).toContain('Loading the lesson index');
     expect(html).not.toContain('Zero-Cost Practical Remedies');
 

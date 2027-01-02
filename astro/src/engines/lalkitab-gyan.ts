@@ -14,7 +14,7 @@ export interface LkSeries {
 }
 
 export interface LkLesson {
-  n: number; // serial number in the library (1..493)
+  n: number; // serial number in the library (1..count)
   d: string; // YYYY-MM-DD (may be empty for a few older uploads)
   t: string; // original video title
   u: string; // YouTube URL

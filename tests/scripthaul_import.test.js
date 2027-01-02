@@ -61,10 +61,12 @@ function assertTitleIndex(docs) {
   }
 }
 
-test('import_scripthaul classifies all 493 current Astro titles identically and strips gist', (t) => {
+test('import_scripthaul classifies every current Astro title identically and strips gist', (t) => {
   const tmp = mkTmp('dailybodh-parity-');
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const astro = readJson(ASTRO_LIB);
+  const astroCount = astro.lessons.length;
+  assert.ok(astroCount >= 493);
   const srcDir = path.join(tmp, 'parity-src');
   fs.mkdirSync(srcDir, { recursive: true });
   const manifest = {
@@ -92,8 +94,8 @@ test('import_scripthaul classifies all 493 current Astro titles identically and 
   assert.ok(fs.existsSync(astroOut));
 
   const docs = readJson(out);
-  assert.strictEqual(docs.count, 493);
-  assert.strictEqual(docs.lessons.length, 493);
+  assert.strictEqual(docs.count, astroCount);
+  assert.strictEqual(docs.lessons.length, astroCount);
   for (const l of docs.lessons) {
     assert.deepStrictEqual(Object.keys(l).sort(), ['d', 'n', 't', 'u']);
     assert.ok(!('gist' in l));
@@ -102,14 +104,14 @@ test('import_scripthaul classifies all 493 current Astro titles identically and 
   assert.ok(!fs.readFileSync(out, 'utf8').includes('"gist"'));
   assertTitleIndex(docs);
   assert.ok(docs.titles.kitab && docs.titles.kitab.length > 100);
-  assert.ok(!('rahul' in docs.titles) || docs.titles.rahul.length < 493);
+  assert.ok(!('rahul' in docs.titles) || docs.titles.rahul.length < astroCount);
 
   const importedAstro = readJson(astroOut);
-  assert.strictEqual(importedAstro.count, 493);
+  assert.strictEqual(importedAstro.count, astroCount);
   assert.deepStrictEqual(importedAstro.series, astro.series);
   assert.strictEqual(importedAstro.source, astro.source);
   const byId = new Map(importedAstro.lessons.map((l) => [videoId(l.u), l]));
-  assert.strictEqual(byId.size, 493);
+  assert.strictEqual(byId.size, astroCount);
   for (const original of astro.lessons) {
     const id = videoId(original.u);
     const got = byId.get(id);
@@ -165,11 +167,20 @@ test('ScriptHaul folder import: filters unrelated playlists, dedupes videos, mer
   for (const id of relevantIds) unrelatedOnly.delete(id);
   assert.ok(skippedPlaylists >= 3);
   assert.ok(unrelatedOnly.size > 0);
-  assert.strictEqual(relevant.size, 498, 'fixture has 493 existing + 5 newer astrology videos');
+  assert.strictEqual(relevant.size, 498, 'fixture contains 498 unique astrology videos');
 
-  // Merge into a copy of the current 493-lesson docs index.
+  // Merge into a copy of the current docs index. Expectations are derived from
+  // the existing index so autopilot data updates never break this test.
   const oldDocs = readJson(DOCS_LIB);
-  assert.strictEqual(oldDocs.count, 493);
+  const oldIds = oldDocs.lessons.map((l) => videoId(l.u));
+  const oldCount = oldDocs.lessons.length;
+  assert.strictEqual(oldDocs.count, oldCount);
+  const fixtureNewIds = [...relevant.keys()].filter((id) => !oldIds.includes(id));
+  assert.ok(fixtureNewIds.length >= 5);
+  const expectedAllIds = new Set([...oldIds, ...relevant.keys()]);
+  const expectedTotal = expectedAllIds.size;
+  assert.strictEqual(oldCount + fixtureNewIds.length, expectedTotal);
+
   const mergedOut = path.join(tmp, 'merged.json');
   const astroOut = path.join(tmp, 'astro.json');
   fs.copyFileSync(DOCS_LIB, mergedOut);
@@ -180,27 +191,27 @@ test('ScriptHaul folder import: filters unrelated playlists, dedupes videos, mer
   assert.match(res.stdout, /3 unrelated skipped/);
 
   const docs = readJson(mergedOut);
-  assert.strictEqual(docs.count, 498);
-  assert.strictEqual(docs.lessons.length, 498);
+  assert.strictEqual(docs.count, expectedTotal);
+  assert.strictEqual(docs.lessons.length, expectedTotal);
   assert.ok(!fs.readFileSync(mergedOut, 'utf8').includes('"gist"'));
   assertTitleIndex(docs);
 
-  // Existing 493 keep their order and links; the 5 new videos are appended by date.
-  const oldIds = oldDocs.lessons.map((l) => videoId(l.u));
-  assert.deepStrictEqual(docs.lessons.slice(0, 493).map((l) => videoId(l.u)), oldIds);
-  const appended = docs.lessons.slice(493);
-  assert.deepStrictEqual(appended.map((l) => videoId(l.u)).sort(), [...relevant.keys()].filter((id) => !oldIds.includes(id)).sort());
+  // Existing lessons keep their order and links; new fixture videos are appended by date.
+  assert.deepStrictEqual(docs.lessons.slice(0, oldCount).map((l) => videoId(l.u)), oldIds);
+  const appended = docs.lessons.slice(oldCount);
+  assert.deepStrictEqual(appended.map((l) => videoId(l.u)).sort(), [...fixtureNewIds].sort());
   const appendedDates = appended.map((l) => l.d);
   assert.deepStrictEqual(appendedDates, [...appendedDates].sort());
 
   const outputIds = new Set(docs.lessons.map((l) => videoId(l.u)));
-  assert.strictEqual(outputIds.size, 498);
+  assert.strictEqual(outputIds.size, expectedTotal);
   for (const id of relevant.keys()) assert.ok(outputIds.has(id), `relevant video missing: ${id}`);
+  for (const id of oldIds) assert.ok(outputIds.has(id), `existing video dropped: ${id}`);
   for (const id of unrelatedOnly) assert.ok(!outputIds.has(id), `unrelated video leaked into library: ${id}`);
 
   const astro = readJson(astroOut);
-  assert.strictEqual(astro.count, 498);
-  assert.strictEqual(astro.lessons.length, 498);
+  assert.strictEqual(astro.count, expectedTotal);
+  assert.strictEqual(astro.lessons.length, expectedTotal);
   assert.deepStrictEqual(astro.series.map((s) => s.id), [
     'course', 'sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn',
     'rahu', 'ketu', 'yuti', 'kaalsarp', 'upay', 'special',
@@ -209,7 +220,7 @@ test('ScriptHaul folder import: filters unrelated playlists, dedupes videos, mer
     assert.deepStrictEqual(Object.keys(l).sort(), ['d', 'n', 'pl', 's', 't', 'u'].concat(l.h ? ['h'] : []).concat(l.ks ? ['ks'] : []).sort());
     assert.ok(l.pl.length <= 9);
   }
-  // The existing 493 still classify identically to the current Astro library.
+  // Existing Astro lessons still classify identically after the merge.
   const oldAstro = readJson(ASTRO_LIB);
   const astroById = new Map(astro.lessons.map((l) => [videoId(l.u), l]));
   for (const old of oldAstro.lessons) {

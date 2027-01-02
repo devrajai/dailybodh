@@ -42,7 +42,7 @@ export function LalKitabGyan({ lang, seed }: LalKitabGyanProps) {
   const [query, setQuery] = useState(seed?.query || '');
   const [limit, setLimit] = useState(PAGE_SIZE);
 
-  // Load the 493-lesson index lazily; the service worker caches it after the first open.
+  // Load the lesson index lazily; the service worker caches it after the first open.
   useEffect(() => {
     let alive = true;
     setState('loading');

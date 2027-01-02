@@ -30,13 +30,13 @@ const sampleLesson: LkLesson = {
 };
 
 describe('bundled Lal Kitab Gyan Kosh index', () => {
-  it('ships all 493 lessons with unique serials and the 14 series', () => {
-    expect(lib.count).toBe(493);
-    expect(lib.lessons).toHaveLength(493);
+  it('ships all bundled lessons with unique serials and the 14 series', () => {
+    expect(lib.count).toBe(lib.lessons.length);
+    expect(lib.count).toBeGreaterThanOrEqual(493);
     expect(lib.series).toHaveLength(14);
-    expect(new Set(lib.lessons.map((l) => l.n)).size).toBe(493);
+    expect(new Set(lib.lessons.map((l) => l.n)).size).toBe(lib.count);
     expect(lib.lessons.map((l) => l.n).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 493 }, (_, i) => i + 1)
+      Array.from({ length: lib.count }, (_, i) => i + 1)
     );
     for (const l of lib.lessons) {
       expect(l.t.length).toBeGreaterThan(3);
@@ -65,7 +65,7 @@ describe('bundled Lal Kitab Gyan Kosh index', () => {
 
   it('classifies every planet series across all 12 houses and all 12 Kaalsarp types', () => {
     const counts = seriesCounts(lib);
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(493);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(lib.lessons.length);
     expect(counts.course).toBe(10);
     expect(counts.kaalsarp).toBe(12);
     const ks = lib.lessons.filter((l) => l.s === 'kaalsarp');
@@ -123,7 +123,7 @@ describe('filterLessons', () => {
     expect(sun.length).toBeGreaterThan(5);
     expect(sun[0].t.toLowerCase()).toContain('sun');
     expect(filterLessons(lib)).toEqual(lib.lessons);
-    expect(filterLessons(lib, { series: 'all' }).length).toBe(493);
+    expect(filterLessons(lib, { series: 'all' }).length).toBe(lib.lessons.length);
     expect(filterLessons(lib, { house: 13 })).toEqual(lib.lessons);
   });
 

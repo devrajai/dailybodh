@@ -77,8 +77,8 @@ export function LalKitabView({ profile, kundali, lalKitab, lang, view, onViewCha
             <p className="text-sm text-[var(--text-muted)] mt-1">
               {mode === 'gyan'
                 ? lang === 'hi'
-                  ? '493 निःशुल्क पाठ — ग्रह, भाव, युति, कालसर्प व उपाय (ऑफ़लाइन सूची)'
-                  : '493 free lessons — planets, houses, yuti, Kaalsarp & upays (offline index)'
+                  ? 'निःशुल्क पाठ — ग्रह, भाव, युति, कालसर्प व उपाय (ऑफ़लाइन सूची)'
+                  : 'Free lessons — planets, houses, yuti, Kaalsarp & upays (offline index)'
                 : lang === 'hi'
                 ? `${profile.name} • स्थिर मेष भाव चक्र (वर्षफल आयु: ${lalKitab.age}वाँ वर्ष)`
                 : `${profile.name} • Fixed-Aries House System (Running Age: Year ${lalKitab.age})`}
