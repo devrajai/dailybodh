@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <script>
+      // A stale cached index.html can reference an asset removed by a newer
+      // deploy. If the stylesheet or entry script fails, reload once with a
+      // cache-busting query so GitHub Pages returns the current shell.
+      (function () {
+        function recover(ev) {
+          var t = ev && ev.target;
+          if (!t || !t.tagName) return;
+          var isCss = t.tagName === 'LINK' && (t.rel || '').toLowerCase() === 'stylesheet';
+          var isScript = t.tagName === 'SCRIPT';
+          if (!isCss && !isScript) return;
+          try {
+            var u = new URL(location.href);
+            if (u.searchParams.has('_fresh')) return;
+            u.searchParams.set('_fresh', Date.now().toString(36));
+            location.replace(u.toString());
+          } catch (e) {}
+        }
+        window.addEventListener('error', recover, true);
+      })();
+    </script>
     <title>DailyBodh Astro — Free Kundali, Panchang, Rashifal, Lal Kitab, Numerology, Palmistry, Vastu &amp; Sukhi AI</title>
     <meta
       name="description"

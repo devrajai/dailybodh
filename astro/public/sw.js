@@ -2,7 +2,7 @@
 // from this script's own URL, e.g. https://host/dailybodh/sw.js -> /dailybodh/.
 const BASE = new URL('./', self.location.href).pathname;
 const INDEX_URL = `${BASE}index.html`;
-const CACHE_NAME = 'dailybodh-astro-v11';
+const CACHE_NAME = 'dailybodh-astro-v12';
 const CORE_ASSETS = [
   BASE,
   INDEX_URL,
@@ -14,8 +14,8 @@ const CORE_ASSETS = [
   `${BASE}icons/apple-touch-icon.png`,
 ];
 
-// Collect the hashed JS/CSS (and fonts referenced from the CSS) that the
-// current index.html needs, so a single online visit is enough to run offline.
+// Collect the JS/CSS (and fonts referenced from the CSS) that the current
+// index.html needs, so a single online visit is enough to run offline.
 async function collectShellAssets() {
   const urls = new Set();
   const add = (raw, base) => {
@@ -33,7 +33,7 @@ async function collectShellAssets() {
     await Promise.all(
       cssUrls.map(async (cssUrl) => {
         try {
-          const cssRes = await fetch(cssUrl);
+          const cssRes = await fetch(cssUrl, { cache: 'reload' });
           if (!cssRes.ok) return;
           const css = await cssRes.text();
           for (const m of css.matchAll(/url\((['"]?)([^)'"]+)\1\)/g)) add(m[2], cssUrl);
@@ -48,9 +48,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)));
+      const fresh = (url) => new Request(url, { cache: 'reload' });
+      await Promise.allSettled(CORE_ASSETS.map((url) => cache.add(fresh(url))));
       const shell = await collectShellAssets();
-      await Promise.allSettled(shell.map((url) => cache.add(url)));
+      await Promise.allSettled(shell.map((url) => cache.add(fresh(url))));
       await self.skipWaiting();
     })()
   );
@@ -70,10 +71,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests (SPA): network first, fall back to cached shell.
+  // Navigation requests (SPA): always ask the network for a fresh shell so a
+  // GitHub Pages HTTP-cached index.html can never pin an old build. Fall back
+  // to the cached shell only when offline.
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((res) => {
           if (res.ok && res.type === 'basic') {
             const copy = res.clone();
@@ -81,24 +84,31 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match(INDEX_URL)))
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          const cached = (await cache.match(INDEX_URL)) || (await cache.match(BASE));
+          return cached || new Response('', { status: 504, statusText: 'Offline' });
+        })
     );
     return;
   }
 
-  // Static assets, fonts and JSON data: cache first, then network.
+  // Same-origin assets and data use stable URLs, so revalidate online
+  // (ETag/304 keeps this cheap) and fall back to the cached copy offline.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
+    fetch(event.request, { cache: 'no-cache' })
+      .then(async (res) => {
+        if (res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return res;
-        })
-        .catch(() => new Response('', { status: 504, statusText: 'Offline' }));
-    })
+        }
+        const cached = await caches.match(event.request);
+        return cached || res;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || new Response('', { status: 504, statusText: 'Offline' });
+      })
   );
 });

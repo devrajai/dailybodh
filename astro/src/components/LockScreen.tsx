@@ -46,7 +46,7 @@ export function LockScreen({ lang, onLangToggle, onSubmit, onUnlocked, onErase }
           <div className="flex items-center gap-2.5">
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="w-9 h-9 rounded-lg shadow-sm" />
             <div className="leading-tight">
-              <div className="font-display font-bold text-lg">DailyBodh Astro</div>
+              <div className="font-display font-bold text-lg">DailyBodh</div>
               <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
                 {T('Private · On-device', 'निजी · आपके डिवाइस पर', lang)}
               </div>
