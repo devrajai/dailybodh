@@ -1,4 +1,12 @@
 import type { BirthProfile, Lang } from './types';
+import {
+  PERSONAL_KEYS,
+  PRIVACY_KEY,
+  isPersonalKey,
+  personalStore,
+  readPersonalItem,
+  writePersonalItem,
+} from './privacy';
 
 const PROFILES_KEY = 'dailybodh_astro_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'dailybodh_astro_active_v1';
@@ -21,7 +29,7 @@ export const DEFAULT_PROFILE: BirthProfile = {
 
 export function loadProfiles(): BirthProfile[] {
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
+    const raw = readPersonalItem(PROFILES_KEY);
     if (!raw) return [DEFAULT_PROFILE];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -32,25 +40,19 @@ export function loadProfiles(): BirthProfile[] {
 }
 
 export function saveProfiles(profiles: BirthProfile[]): void {
-  try {
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
-  } catch {
-    // ignore storage quota errors
-  }
+  writePersonalItem(PROFILES_KEY, JSON.stringify(profiles));
 }
 
 export function loadActiveProfileId(): string {
   try {
-    return localStorage.getItem(ACTIVE_PROFILE_KEY) || DEFAULT_PROFILE.id;
+    return readPersonalItem(ACTIVE_PROFILE_KEY) || DEFAULT_PROFILE.id;
   } catch {
     return DEFAULT_PROFILE.id;
   }
 }
 
 export function saveActiveProfileId(id: string): void {
-  try {
-    localStorage.setItem(ACTIVE_PROFILE_KEY, id);
-  } catch {}
+  writePersonalItem(ACTIVE_PROFILE_KEY, id);
 }
 
 export function loadLang(): Lang {
@@ -86,7 +88,9 @@ export function saveTheme(theme: 'light' | 'dark'): void {
 // ---------------------------------------------------------------------------
 // Full offline backup: every key this app owns (profiles, saved Sukhi report,
 // Sukhi Sathi chat, language & theme). Everything is exported as one JSON file
-// and restored locally — nothing is uploaded anywhere.
+// and restored locally — nothing is uploaded anywhere. In Private Session mode
+// the personal keys are read from sessionStorage, where they actually live.
+// The local PIN / privacy settings file is intentionally never exported.
 // ---------------------------------------------------------------------------
 export const FULL_BACKUP_APP = 'dailybodh-astro';
 const BACKUP_PREFIXES = ['dailybodh_astro_', 'dailybodh_sukhi_'];
@@ -99,16 +103,30 @@ export interface FullBackup {
 }
 
 function isBackupKey(key: string): boolean {
-  return BACKUP_PREFIXES.some((p) => key.startsWith(p));
+  return BACKUP_PREFIXES.some((p) => key.startsWith(p)) && key !== PRIVACY_KEY;
+}
+
+export function backupKeysForTests(): string[] {
+  return [PROFILES_KEY, ACTIVE_PROFILE_KEY, LANG_KEY, THEME_KEY];
 }
 
 export function exportFullBackup(): FullBackup {
   const data: Record<string, string> = {};
   try {
+    // Settings (language, theme) + any non-personal app keys.
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (!key || !isBackupKey(key)) continue;
+      if (!key || !isBackupKey(key) || isPersonalKey(key)) continue;
       const value = localStorage.getItem(key);
+      if (typeof value === 'string') data[key] = value;
+    }
+  } catch {}
+  // Personal keys come from whichever store currently holds them. Normally that
+  // is localStorage; in Private Session it is sessionStorage.
+  const store = personalStore();
+  try {
+    for (const key of PERSONAL_KEYS) {
+      const value = store?.getItem(key);
       if (typeof value === 'string') data[key] = value;
     }
   } catch {}
@@ -153,7 +171,11 @@ export function restoreFullBackup(backup: FullBackup): number {
   try {
     for (const [key, value] of Object.entries(backup.data)) {
       if (!isBackupKey(key) || typeof value !== 'string') continue;
-      localStorage.setItem(key, value);
+      if (isPersonalKey(key)) {
+        writePersonalItem(key, value);
+      } else {
+        localStorage.setItem(key, value);
+      }
       count++;
     }
   } catch {}

@@ -10,6 +10,7 @@ import {
   Home,
   Languages,
   Loader2,
+  Lock,
   Moon,
   Search,
   Sun,
@@ -34,6 +35,17 @@ import {
 import { DashboardView } from './views/DashboardView';
 import { ToastContainer, type ToastItem } from './components/Toast';
 import { SearchDialog } from './components/SearchDialog';
+import { LockScreen } from './components/LockScreen';
+import { PwaNotices } from './components/PwaStatus';
+import {
+  bootPrivacy,
+  hasPin,
+  loadPrivacySettings,
+  redactShareText,
+  verifyPin,
+  wipeAllData,
+  type PrivacySettings,
+} from './engines/privacy';
 
 // Secondary tabs are code-split so the first paint only ships the dashboard.
 const EclipseView = lazy(() => import('./views/EclipseView').then((m) => ({ default: m.EclipseView })));
@@ -80,6 +92,14 @@ function lalKitabViewFromUrl(): LalKitabMode {
 }
 
 export default function App() {
+  // Privacy boots first: if "clear on exit" is enabled and this is a new
+  // browsing session, old personal data is wiped before anything reads it.
+  const [privacy, setPrivacy] = useState<PrivacySettings>(() => {
+    bootPrivacy();
+    return loadPrivacySettings();
+  });
+  const [locked, setLocked] = useState<boolean>(() => hasPin());
+  const [epoch, setEpoch] = useState(0);
   const [profiles, setProfiles] = useState<BirthProfile[]>(() => loadProfiles());
   const [activeId, setActiveId] = useState<string>(() => loadActiveProfileId());
   const [lang, setLang] = useState<Lang>(() => loadLang());
@@ -98,6 +118,24 @@ export default function App() {
     document.documentElement.lang = lang;
     saveLang(lang);
   }, [lang]);
+
+  // Auto-lock after a period of inactivity when a PIN is set.
+  useEffect(() => {
+    if (!privacy.pinHash || locked || !privacy.autoLockMinutes) return;
+    let last = Date.now();
+    const bump = () => {
+      last = Date.now();
+    };
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart', 'mousemove', 'scroll'];
+    for (const ev of events) window.addEventListener(ev, bump, { passive: true });
+    const timer = window.setInterval(() => {
+      if (Date.now() - last >= privacy.autoLockMinutes * 60000) setLocked(true);
+    }, 10000);
+    return () => {
+      for (const ev of events) window.removeEventListener(ev, bump);
+      window.clearInterval(timer);
+    };
+  }, [privacy.pinHash, privacy.autoLockMinutes, locked]);
 
   // Keep ?tab= (and Lal Kitab's ?view=gyan) in the URL in sync so refresh /
   // installed-app shortcuts reopen the same module (local history only — no network).
@@ -216,9 +254,46 @@ export default function App() {
   };
 
   const handleShareWhatsApp = (text: string) => {
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const safe = privacy.safeShare ? redactShareText(text, activeProfile.name, lang) : text;
+    const url = `https://wa.me/?text=${encodeURIComponent(safe)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
+
+  const handlePrivacyChange = (next: PrivacySettings) => {
+    setPrivacy(next);
+    if (!next.pinHash) setLocked(false);
+  };
+
+  const handleWipe = () => {
+    setProfiles([DEFAULT_PROFILE]);
+    setActiveId(DEFAULT_PROFILE.id);
+    setEpoch((e) => e + 1);
+  };
+
+  const handleUnlock = () => setLocked(false);
+
+  const handleEraseFromLock = () => {
+    wipeAllData();
+    setProfiles([DEFAULT_PROFILE]);
+    setActiveId(DEFAULT_PROFILE.id);
+    setPrivacy(loadPrivacySettings());
+    setLocked(false);
+    setEpoch((e) => e + 1);
+  };
+
+  // While locked, the rest of the app is not mounted at all — no profile names,
+  // charts, reports or chat content exist in the page for someone else to read.
+  if (locked && privacy.pinHash) {
+    return (
+      <LockScreen
+        lang={lang}
+        onLangToggle={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+        onSubmit={verifyPin}
+        onUnlocked={handleUnlock}
+        onErase={handleEraseFromLock}
+      />
+    );
+  }
 
   const NAV_GROUPS: Array<{ id: string; en: string; hi: string; ids: ActiveTab[] }> = [
     { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'panchang', 'eclipse', 'transit'] },
@@ -319,6 +394,17 @@ export default function App() {
               <span>{lang === 'hi' ? 'खोजें' : 'Search'}</span>
               <kbd className="hidden lg:inline text-[10px] font-mono opacity-60 border border-[var(--border)] rounded px-1">/</kbd>
             </button>
+            {privacy.pinHash && (
+              <button
+                type="button"
+                onClick={() => setLocked(true)}
+                className="btn-secondary py-1.5 px-2.5"
+                title={lang === 'hi' ? 'ऐप लॉक करें' : 'Lock app'}
+                aria-label={lang === 'hi' ? 'ऐप लॉक करें' : 'Lock app'}
+              >
+                <Lock className="w-4 h-4" />
+              </button>
+            )}
             {languageToggle()}
             {themeToggle()}
           </div>
@@ -333,6 +419,16 @@ export default function App() {
             >
               <Search className="w-4 h-4" />
             </button>
+            {privacy.pinHash && (
+              <button
+                type="button"
+                onClick={() => setLocked(true)}
+                className="btn-secondary py-1.5 px-2.5"
+                aria-label={lang === 'hi' ? 'ऐप लॉक करें' : 'Lock app'}
+              >
+                <Lock className="w-4 h-4" />
+              </button>
+            )}
             {languageToggle()}
             {themeToggle()}
           </div>
@@ -386,8 +482,10 @@ export default function App() {
         </nav>
       </header>
 
+      <PwaNotices lang={lang} />
+
       {/* Main Content */}
-      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main key={epoch} id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {tab === 'dashboard' && (
           <DashboardView
             profile={activeProfile}
@@ -413,11 +511,12 @@ export default function App() {
           }
         >
           {tab === 'eclipse' && <EclipseView lang={lang} />}
-          {tab === 'transit' && <TransitView lang={lang} />}
+          {tab === 'transit' && <TransitView lang={lang} profile={activeProfile} kundali={kundali} />}
           {tab === 'sukhi' && (
             <SukhiView
               activeProfile={activeProfile}
               lang={lang}
+              safeShare={privacy.safeShare}
               onToast={toast}
               onShareWhatsApp={handleShareWhatsApp}
             />
@@ -456,6 +555,7 @@ export default function App() {
               profile={activeProfile}
               numerology={numerology}
               lang={lang}
+              safeShare={privacy.safeShare}
               onShareWhatsApp={handleShareWhatsApp}
               onToast={toast}
             />
@@ -476,6 +576,9 @@ export default function App() {
               onDeleteProfile={handleDeleteProfile}
               onImportAll={handleImportAll}
               onToast={toast}
+              onPrivacyChange={handlePrivacyChange}
+              onLockNow={() => setLocked(true)}
+              onWipe={handleWipe}
             />
           )}
         </Suspense>

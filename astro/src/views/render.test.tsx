@@ -4,6 +4,7 @@ import { DashboardView } from './DashboardView';
 import { PanchangView } from './PanchangView';
 import { KundaliView } from './KundaliView';
 import { LalKitabView } from './LalKitabView';
+import { NumerologyView } from './NumerologyView';
 import { ProfilesView } from './ProfilesView';
 import { SearchDialog } from '../components/SearchDialog';
 import { DEFAULT_PROFILE } from '../engines/storage';
@@ -79,6 +80,8 @@ describe('view rendering smoke tests (server render)', () => {
     expect(html).toContain('Moonrise');
     expect(html).toContain('Festivals &amp; Observances');
     expect(html).toContain('Upcoming Festivals (next 30 days)');
+    expect(html).toContain('Find a Shubh Muhurat (offline)');
+    expect(html).toContain('Find Muhurats');
     expect(html).toMatch(/\d{1,2}:\d{2} (AM|PM)/);
   });
 
@@ -148,6 +151,34 @@ describe('view rendering smoke tests (server render)', () => {
     );
     expect(hi).toContain('लाल किताब ज्ञान कोश');
     expect(hi).toContain('ज्ञान कोश लोड हो रहा है');
+  });
+
+  it('renders Numerology with a story-card download in safe-share mode', () => {
+    const html = renderToStaticMarkup(
+      <NumerologyView
+        profile={profile}
+        numerology={numerology}
+        lang="en"
+        safeShare
+        onShareWhatsApp={() => {}}
+        onToast={() => {}}
+      />
+    );
+    expect(html).toContain('Numerology &amp; Lo Shu Grid');
+    expect(html).toContain('Download Card');
+    expect(html).toContain('Lo Shu Grid (3×3)');
+
+    const hi = renderToStaticMarkup(
+      <NumerologyView
+        profile={profile}
+        numerology={numerology}
+        lang="hi"
+        safeShare
+        onShareWhatsApp={() => {}}
+        onToast={() => {}}
+      />
+    );
+    expect(hi).toContain('स्टोरी कार्ड');
   });
 
   it('renders Profiles vault including the full backup section', () => {

@@ -47,6 +47,272 @@ export interface LalKitabPlanetRow {
   caution: BiText;
 }
 
+// ---------------------------------------------------------------------------
+// House themes (used by Varshphal and the Yuti card)
+// ---------------------------------------------------------------------------
+export const LK_PLANET_ORDER: PlanetKey[] = [
+  'Sun',
+  'Moon',
+  'Mars',
+  'Mercury',
+  'Jupiter',
+  'Venus',
+  'Saturn',
+  'Rahu',
+  'Ketu',
+];
+
+export const LK_HOUSE_THEMES: Record<number, BiText> = {
+  1: { en: 'self, body, confidence and new beginnings', hi: 'स्वयं, शरीर, आत्मविश्वास और नई शुरुआत' },
+  2: { en: 'family, speech, food and savings', hi: 'परिवार, वाणी, भोजन और बचत' },
+  3: { en: 'courage, siblings, communication and skills', hi: 'साहस, भाई-बहन, संवाद और कौशल' },
+  4: { en: 'home, mother, emotional peace and property', hi: 'घर, माता, मानसिक शांति और संपत्ति' },
+  5: { en: 'learning, children, creativity and past merit', hi: 'शिक्षा, संतान, रचनात्मकता और पूर्व पुण्य' },
+  6: { en: 'health, service, debts and daily discipline', hi: 'स्वास्थ्य, सेवा, ऋण और दैनिक अनुशासन' },
+  7: { en: 'marriage, partnerships, business and public dealings', hi: 'विवाह, साझेदारी, व्यापार और सार्वजनिक व्यवहार' },
+  8: { en: 'change, research, shared resources and renewal', hi: 'बदलाव, शोध, साझा संसाधन और नवीनीकरण' },
+  9: { en: 'dharma, father, teachers, fortune and long journeys', hi: 'धर्म, पिता, गुरु, भाग्य और लंबी यात्राएँ' },
+  10: { en: 'career, karma, status and public responsibility', hi: 'करियर, कर्म, प्रतिष्ठा और सार्वजनिक उत्तरदायित्व' },
+  11: { en: 'gains, friends, networks and aspirations', hi: 'लाभ, मित्र, नेटवर्क और आकांक्षाएँ' },
+  12: { en: 'expenses, foreign links, sleep and spiritual release', hi: 'खर्च, विदेशी संपर्क, नींद और आध्यात्मिक विरक्ति' },
+};
+
+/** Fixed-house ruler used when a Varshphal house has no occupant. */
+export const LK_HOUSE_RULER: Record<number, PlanetKey> = {
+  1: 'Sun',
+  2: 'Jupiter',
+  3: 'Mars',
+  4: 'Moon',
+  5: 'Jupiter',
+  6: 'Mercury',
+  7: 'Venus',
+  8: 'Saturn',
+  9: 'Jupiter',
+  10: 'Saturn',
+  11: 'Jupiter',
+  12: 'Jupiter',
+};
+
+// ---------------------------------------------------------------------------
+// Yuti (planetary conjunction) readings — own concise summaries for all 36 pairs.
+// In the Lal Kitab fixed-house chart, planets in the same house/sign form a yuti.
+// ---------------------------------------------------------------------------
+const pairKeyOf = (a: PlanetKey, b: PlanetKey): string => {
+  const ia = LK_PLANET_ORDER.indexOf(a);
+  const ib = LK_PLANET_ORDER.indexOf(b);
+  return ia <= ib ? `${a}|${b}` : `${b}|${a}`;
+};
+
+export const YUTI_MEANINGS: Record<string, BiText> = {
+  'Sun|Moon': {
+    en: 'Will and feeling sit together: confidence is closely tied to home and heart. Balance visible ambition with listening to your own emotions.',
+    hi: 'इच्छाशक्ति और भावना साथ हैं: आत्मविश्वास घर और मन से जुड़ा रहता है। बाहरी महत्वाकांक्षा के साथ अपनी भावनाओं को सुनना संतुलित रखें।',
+  },
+  'Sun|Mars': {
+    en: 'A fiery pairing of courage, leadership and competitive drive. Channel the energy into disciplined effort and avoid ego clashes.',
+    hi: 'साहस, नेतृत्व और प्रतिस्पर्धी ऊर्जा का तेज संयोग। ऊर्जा को अनुशासित पुरुषार्थ में लगाएं और अहंकार की टकराहट से बचें।',
+  },
+  'Sun|Mercury': {
+    en: 'Confidence meets articulate intelligence — good for administration, speaking and analysis. Watch for overthinking or proving a point too hard.',
+    hi: 'आत्मविश्वास और कुशल बुद्धि का मेल — प्रशासन, वाणी और विश्लेषण के लिए अच्छा। अधिक सोचने या बात जिताने की जल्दी से बचें।',
+  },
+  'Sun|Jupiter': {
+    en: 'Authority joined with wisdom: teaching, ethics and responsible leadership. Avoid pride or imposing beliefs on others.',
+    hi: 'अधिकार और ज्ञान का संगम: शिक्षण, नैतिकता और जिम्मेदार नेतृत्व। अहंकार या अपने विचार थोपने से बचें।',
+  },
+  'Sun|Venus': {
+    en: 'Warmth, charm and aesthetic sense blended with authority. Good for public-facing creativity; keep comfort from turning into indulgence.',
+    hi: 'अधिकार के साथ ऊष्मा, आकर्षण और सौंदर्यबोध। सार्वजनिक रचनात्मकता के लिए अच्छा; सुख-सुविधा को अतिरेक बनने से रोकें।',
+  },
+  'Sun|Saturn': {
+    en: 'Ego and duty face each other — a slow, maturing combination of discipline and responsibility. Patience and humility turn pressure into lasting authority.',
+    hi: 'अहंकार और कर्तव्य आमने-सामने — अनुशासन व उत्तरदायित्व का धीमा, परिपक्व संयोग। धैर्य और विनम्रता दबाव को स्थायी सम्मान में बदलते हैं।',
+  },
+  'Sun|Rahu': {
+    en: 'Ambition is amplified: unconventional leadership, technology or foreign connections. Stay ethical and grounded in routine.',
+    hi: 'महत्वाकांक्षा प्रबल: असामान्य नेतृत्व, तकनीक या विदेशी संपर्क। नैतिकता और दिनचर्या की जमीन बनाए रखें।',
+  },
+  'Sun|Ketu': {
+    en: 'An identity that looks inward: detachment, sudden insight and spiritual focus. Honour worldly duties without losing inner clarity.',
+    hi: 'भीतर की ओर देखती पहचान: वैराग्य, सहज अंतर्दृष्टि और आध्यात्मिक एकाग्रता। आंतरिक स्पष्टता के साथ व्यावहारिक कर्तव्य निभाएं।',
+  },
+  'Moon|Mars': {
+    en: 'Emotion charged with action: protective, courageous and quick to react. Channel intensity into constructive work and calm speech.',
+    hi: 'भावना में क्रिया का तेज: रक्षात्मक, साहसी और तुरंत प्रतिक्रिया देने वाला। तीव्रता को रचनात्मक कार्य और शांत वाणी में लगाएं।',
+  },
+  'Moon|Mercury': {
+    en: 'Feelings and thoughts flow together — imagination, conversation and commercial sense. Guard against overthinking and irregular sleep.',
+    hi: 'भावना और विचार साथ बहते हैं — कल्पना, संवाद और व्यापारिक समझ। अधिक सोचने और अनियमित नींद से बचें।',
+  },
+  'Moon|Jupiter': {
+    en: 'A benevolent, wisdom-loving mind (Gaja-Kesari-like when well placed): generosity, faith and family warmth. Avoid excess indulgence.',
+    hi: 'उदार, ज्ञान-प्रेमी मन (शुभ स्थिति में गजकेसरी जैसा): उदारता, आस्था और पारिवारिक ऊष्मा। अति-भोग से बचें।',
+  },
+  'Moon|Venus': {
+    en: 'Tender artistry and romantic sensitivity: love of beauty, comfort and harmony. Keep boundaries and emotional steadiness.',
+    hi: 'कोमल कला और रोमानी संवेदनशीलता: सौंदर्य, सुख और सामंजस्य का प्रेम। सीमाएँ और भावनात्मक स्थिरता बनाए रखें।',
+  },
+  'Moon|Saturn': {
+    en: 'Serious feelings and a strong sense of duty; emotions may feel heavy or reserved. Self-care, routine and trusted confidants lighten the load.',
+    hi: 'गंभीर भावनाएँ और कर्तव्य का गहरा बोध; मन भारी या संकोची लग सकता है। आत्म-देखभाल, दिनचर्या और विश्वसनीय अपनों से हल्कापन आता है।',
+  },
+  'Moon|Rahu': {
+    en: 'Vivid imagination with emotional ups and downs; attraction to the new, foreign or technological. Grounding routines and honesty with feelings help.',
+    hi: 'जीवंत कल्पना के साथ भावनात्मक उतार-चढ़ाव; नए, विदेशी या तकनीकी के प्रति आकर्षण। दिनचर्या और भावनाओं की ईमानदारी स्थिर करती है।',
+  },
+  'Moon|Ketu': {
+    en: 'An intuitive, detached mind drawn to research or inner life; feelings may be hard to express. Give emotions simple words and routines.',
+    hi: 'सहज, विरक्त मन जो शोध या आंतरिक जीवन की ओर खिंचता है; भावनाएँ व्यक्त करना कठिन लग सकता है। भावनाओं को सरल शब्द और दिनचर्या दें।',
+  },
+  'Mars|Mercury': {
+    en: 'Sharp, energetic communication and technical skill. Debate is easy — choose words with care and avoid impatience.',
+    hi: 'तेज, ऊर्जावान संवाद और तकनीकी कौशल। बहस सहज है — शब्दों को संभालकर चुनें और जल्दबाजी से बचें।',
+  },
+  'Mars|Jupiter': {
+    en: 'Righteous action guided by wisdom — teaching, sports, leadership or ethical enterprise. Avoid dogmatism and overpromising.',
+    hi: 'ज्ञान से दिशा पाती साहसिक क्रिया — शिक्षण, खेल, नेतृत्व या नैतिक उद्यम। कट्टरता और अधिक वादों से बचें।',
+  },
+  'Mars|Venus': {
+    en: 'Passion joined with charm: romantic warmth and creative enterprise. Balance desire with thoughtful spending and respect.',
+    hi: 'आकर्षण के साथ जुनून: रोमानी ऊष्मा और रचनात्मक उद्यम। इच्छा को सोच-समझकर खर्च और सम्मान के साथ संतुलित करें।',
+  },
+  'Mars|Saturn': {
+    en: 'Friction met with endurance — hard work, technical or defence skill and slow-built strength. Avoid frustration, risky shortcuts and harshness.',
+    hi: 'घर्षण के सामने धैर्य — कड़ी मेहनत, तकनीकी या रक्षा कौशल और धीमे बना बल। निराशा, जोखिम भरे शॉर्टकट और कठोरता से बचें।',
+  },
+  'Mars|Rahu': {
+    en: 'Intense drive and daring ambition, often drawn to technology or fast change. Guard against shortcuts, anger and impulsive risk.',
+    hi: 'तीव्र ललक और साहसी महत्वाकांक्षा, प्रायः तकनीक या तेज बदलाव की ओर। शॉर्टकट, क्रोध और जल्दबाजी के जोखिम से बचें।',
+  },
+  'Mars|Ketu': {
+    en: 'Focused, penetrating action — research, surgery, martial skill or deep technique. Avoid sudden exits and finish what you begin.',
+    hi: 'केंद्रित, भेदती क्रिया — शोध, शल्य-कौशल, युद्ध-कला या गहन तकनीक। अचानक छोड़ने से बचें और शुरू कार्य पूरा करें।',
+  },
+  'Mercury|Jupiter': {
+    en: 'Knowledge joined with teaching and sound planning; good for finance, law, writing and advisory work. Keep speech concise.',
+    hi: 'ज्ञान के साथ शिक्षण और सुदृढ़ योजना; वित्त, विधि, लेखन व परामर्श के लिए अच्छा। वाणी संक्षिप्त रखें।',
+  },
+  'Mercury|Venus': {
+    en: 'Artistic intellect and diplomacy — design, commerce, media and graceful negotiation. Balance pleasure with focused effort.',
+    hi: 'कलात्मक बुद्धि और कूटनीति — डिज़ाइन, व्यापार, मीडिया और सुंदर वार्ता। सुख को केंद्रित परिश्रम के साथ संतुलित करें।',
+  },
+  'Mercury|Saturn': {
+    en: 'Structured, patient thinking — research, accounts, engineering and precise speech. Watch for pessimism or being too hard on yourself.',
+    hi: 'संरचित, धैर्यपूर्ण सोच — शोध, लेखा, अभियांत्रिकी और सटीक वाणी। निराशा या स्वयं के प्रति अत्यधिक कठोरता से बचें।',
+  },
+  'Mercury|Rahu': {
+    en: 'Clever, unconventional ideas with a pull toward technology, foreign trade or media. Verify facts and keep dealings transparent.',
+    hi: 'चतुर, असामान्य विचारों के साथ तकनीक, विदेशी व्यापार या मीडिया की ओर झुकाव। तथ्य जाँचें और व्यवहार पारदर्शी रखें।',
+  },
+  'Mercury|Ketu': {
+    en: 'Piercing insight and intuitive research — coding, healing, mysticism or deep study. Remember to master the basics and finish projects.',
+    hi: 'गहरी अंतर्दृष्टि और सहज शोध — कोडिंग, चिकित्सा, रहस्यविद्या या गंभीर अध्ययन। मूल बातें सीखें और परियोजनाएँ पूरी करें।',
+  },
+  'Jupiter|Venus': {
+    en: 'Wisdom blended with art and affection — generosity, relationship grace and refined taste. Avoid over-indulgence and unrealistic promises.',
+    hi: 'ज्ञान का कला और स्नेह से मेल — उदारता, संबंधों में सहजता और परिष्कृत रुचि। अति-भोग और असत्य वादों से बचें।',
+  },
+  'Jupiter|Saturn': {
+    en: 'Mature wisdom with long-term structure: duty given meaning, rewards through patience. Slow and steady beats quick expansion.',
+    hi: 'दीर्घकालिक संरचना के साथ परिपक्व ज्ञान: कर्तव्य को अर्थ मिलता है, धैर्य से फल मिलते हैं। धीमी व स्थिर प्रगति तेज विस्तार से बेहतर है।',
+  },
+  'Jupiter|Rahu': {
+    en: 'Expansive, unconventional beliefs with foreign, technical or large-scale growth. Guard against overreach and check the ethics of every opportunity.',
+    hi: 'विस्तृत, असामान्य मान्यताएँ और विदेशी, तकनीकी या बड़े पैमाने पर वृद्धि। अतिविस्तार से बचें और हर अवसर की नैतिकता जाँचें।',
+  },
+  'Jupiter|Ketu': {
+    en: 'Spiritual wisdom and deep study, with a natural pull toward simplicity and release. Stay connected to practical responsibilities.',
+    hi: 'आध्यात्मिक ज्ञान और गहन अध्ययन, सरलता व विरक्ति की सहज प्रवृत्ति। व्यावहारिक जिम्मेदारियों से जुड़े रहें।',
+  },
+  'Venus|Saturn': {
+    en: 'Loyal, committed love and disciplined artistry; lasting value built slowly. Avoid emotional coldness or martyr-like sacrifice.',
+    hi: 'निष्ठावान प्रेम और अनुशासित कला; स्थायी मूल्य धीरे बनते हैं। भावनात्मक ठंडेपन या स्वयं को कुर्बान करने से बचें।',
+  },
+  'Venus|Rahu': {
+    en: 'Magnetic charm, artistic innovation and attraction to the foreign or glamorous. Keep relationships honest and spending conscious.',
+    hi: 'चुंबकीय आकर्षण, कलात्मक नवाचार और विदेशी/चमक-दमक की ओर खिंचाव। रिश्ते ईमानदार और खर्च सजग रखें।',
+  },
+  'Venus|Ketu': {
+    en: 'Refined detachment: spiritual or experimental art, and a need for space in love. Warmth grows when you express care rather than withdraw.',
+    hi: 'परिष्कृत विरक्ति: आध्यात्मिक या प्रयोगधर्मी कला, और प्रेम में स्थान की आवश्यकता। दूरी बनाने के बजाय परवाह व्यक्त करने से ऊष्मा बढ़ती है।',
+  },
+  'Saturn|Rahu': {
+    en: 'Heavy ambition meeting structure: systemic change, technology or foreign institutions. Move slowly, stay ethical and avoid shortcuts.',
+    hi: 'संरचना से टकराती भारी महत्वाकांक्षा: व्यवस्थागत बदलाव, तकनीक या विदेशी संस्थान। धीरे बढ़ें, नैतिक रहें और शॉर्टकट से बचें।',
+  },
+  'Saturn|Ketu': {
+    en: 'Deep discipline joined with detachment: research, spiritual endurance and mastery of detail. Avoid isolation and rigid thinking.',
+    hi: 'वैराग्य के साथ गहरा अनुशासन: शोध, आध्यात्मिक तप और सूक्ष्मता में निपुणता। एकांत और कठोर सोच से बचें।',
+  },
+  'Rahu|Ketu': {
+    en: 'The karmic axis: strong pull between worldly innovation and inner detachment. Balance ambition with reflection and avoid extremes.',
+    hi: 'कर्म-अक्ष: सांसारिक नवाचार और आंतरिक विरक्ति के बीच तीव्र खिंचाव। महत्वाकांक्षा को चिंतन से संतुलित करें और अतियों से बचें।',
+  },
+};
+
+export interface YutiPairReading {
+  planets: [PlanetKey, PlanetKey];
+  meaning: BiText;
+}
+
+export interface LalKitabYuti {
+  house: number;
+  planets: PlanetKey[];
+  /** One reading per pair inside the house (a 3-planet yuti shows its 3 pairs). */
+  pairs: YutiPairReading[];
+}
+
+/** Two or more planets in the same Lal Kitab fixed house form a yuti. */
+export function detectYutis(planets: Array<{ planet: PlanetKey; house: number }>): LalKitabYuti[] {
+  const byHouse: Record<number, PlanetKey[]> = {};
+  for (const item of planets) {
+    if (!item.house) continue;
+    (byHouse[item.house] ||= []).push(item.planet);
+  }
+  const yutis: LalKitabYuti[] = [];
+  for (const house of Object.keys(byHouse)
+    .map(Number)
+    .sort((a, b) => a - b)) {
+    const list = Array.from(new Set(byHouse[house])).sort(
+      (a, b) => LK_PLANET_ORDER.indexOf(a) - LK_PLANET_ORDER.indexOf(b)
+    );
+    if (list.length < 2) continue;
+    const pairs: YutiPairReading[] = [];
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        pairs.push({
+          planets: [a, b],
+          meaning: YUTI_MEANINGS[pairKeyOf(a, b)] || {
+            en: 'A combined planetary influence — read both planets together with their house themes.',
+            hi: 'संयुक्त ग्रह प्रभाव — दोनों ग्रहों को भाव के विषय के साथ मिलाकर पढ़ें।',
+          },
+        });
+      }
+    }
+    yutis.push({ house, planets: list, pairs });
+  }
+  return yutis;
+}
+
+/** Convenience for tests and UI keys. */
+export function yutiKey(a: PlanetKey, b: PlanetKey): string {
+  return pairKeyOf(a, b);
+}
+
+export interface LalKitabVarshphal {
+  age: number;
+  yearHouse: number;
+  houseTheme: BiText;
+  occupants: PlanetKey[];
+  yearLord: PlanetKey;
+  yearLordSource: 'occupant' | 'house-ruler';
+  yearLordStatus: LalKitabPlanetRow['status'] | null;
+  guidance: BiText;
+  nextYears: Array<{ age: number; house: number; theme: BiText; occupants: PlanetKey[] }>;
+}
+
 export interface LalKitabDebt {
   name: BiText;
   trigger: BiText;
@@ -336,7 +602,9 @@ export interface LalKitabAnalysis {
   rows: LalKitabPlanetRow[];
   sleepingPlanets: PlanetKey[];
   debts: LalKitabDebt[];
+  varshphal: LalKitabVarshphal;
   varshphalNote: BiText;
+  yutis: LalKitabYuti[];
   kaalSarp: KaalsarpResult;
   age: number;
 }
@@ -466,50 +734,78 @@ export function analyzeLalKitab(kundali: KundaliData, birthDateStr: string): Lal
     };
   });
 
-  // Classic Lal Kitab Rin (karmic debt) indicators
+  // Classic Lal Kitab Rin (karmic debt) indicators — traditional checks only.
+  // Every suggestion is a free, behavioural or seasonal habit.
   const debts: LalKitabDebt[] = [];
-  const hasAny = (houses: number[], planets: PlanetKey[]) =>
-    planets.some((pl) => {
-      const found = kundali.planets.find((x) => x.planet === pl);
-      return found && houses.includes(found.house);
-    });
+  const houseOf = (pl: PlanetKey): number | undefined => kundali.planets.find((x) => x.planet === pl)?.house;
+  const sharesHouse = (a: PlanetKey, b: PlanetKey): boolean => {
+    const ha = houseOf(a);
+    return ha !== undefined && ha === houseOf(b);
+  };
+  const sharesHouseWithAny = (a: PlanetKey, partners: PlanetKey[]): boolean =>
+    partners.some((b) => sharesHouse(a, b));
 
-  if (hasAny([2, 5, 9, 12], ['Venus', 'Mercury', 'Rahu'])) {
+  // 1. Pitra Rin — Jupiter in 2/5/9/12 sharing a house with Venus, Mercury, Rahu or Saturn.
+  const jupiterHouse = houseOf('Jupiter');
+  if (
+    jupiterHouse !== undefined &&
+    [2, 5, 9, 12].includes(jupiterHouse) &&
+    sharesHouseWithAny('Jupiter', ['Venus', 'Mercury', 'Rahu', 'Saturn'])
+  ) {
     debts.push({
       name: { en: 'Pitra Rin (Ancestral Indicator)', hi: 'पितृ ऋण (पैतृक संकेत)' },
       trigger: {
-        en: 'Venus, Mercury, or Rahu occupies houses 2, 5, 9, or 12.',
-        hi: 'शुक्र, बुध या राहु भाव 2, 5, 9 या 12 में स्थित हैं।',
+        en: 'Jupiter occupies house 2, 5, 9 or 12 together with Venus, Mercury, Rahu or Saturn.',
+        hi: 'बृहस्पति भाव 2, 5, 9 या 12 में शुक्र, बुध, राहु या शनि के साथ स्थित हैं।',
       },
       suggestion: {
-        en: 'Honor elders, keep family traditions respectful, and plant/tend a tree in memory of ancestors.',
-        hi: 'बड़ों का सम्मान करें, पारिवारिक मर्यादा निभाएं और पूर्वजों की स्मृति में पौधा लगाएं।',
+        en: 'Honour parents, teachers and elders in daily conduct; keep family traditions respectfully; tend a tree or feed birds in memory of ancestors.',
+        hi: 'माता-पिता, गुरुजनों व बड़ों का आचरण से सम्मान करें; पारिवारिक परंपराएँ आदर से निभाएं; पूर्वजों की स्मृति में पौधा लगाएं या पक्षियों को दाना डालें।',
       },
     });
   }
-  if (hasAny([4], ['Ketu'])) {
+
+  // 2. Matra Rin — Moon and Ketu together in one house.
+  if (sharesHouse('Moon', 'Ketu')) {
     debts.push({
-      name: { en: 'Matri Rin (Mother-line Indicator)', hi: 'मातृ ऋण संकेत' },
+      name: { en: 'Matra Rin (Mother-line Indicator)', hi: 'मातृ ऋण संकेत' },
       trigger: {
-        en: 'Ketu sits in the 4th house (home/mother).',
-        hi: 'केतु चतुर्थ भाव (घर/माता) में स्थित हैं।',
+        en: `Moon and Ketu share house ${houseOf('Moon')} (home, mother and emotional security).`,
+        hi: `चंद्र और केतु भाव ${houseOf('Moon')} (घर, माता व भावनात्मक सुरक्षा) में साथ स्थित हैं।`,
       },
       suggestion: {
-        en: 'Serve motherly figures kindly and avoid emotional neglect at home.',
-        hi: 'माता व मातृ-तुल्य जनों की सेवा करें और घर में भावनात्मक उपेक्षा से बचें।',
+        en: 'Care for mother and maternal figures with time and patience; keep water clean and stored mindfully; make space for quiet emotional check-ins.',
+        hi: 'माता व मातृ-तुल्य जनों को समय व धैर्य दें; जल स्वच्छ रखें व संभालकर रखें; भावनाओं को समझने के लिए शांत समय निकालें।',
       },
     });
   }
-  if (hasAny([2, 7], ['Sun', 'Moon', 'Rahu'])) {
+
+  // 3. Stri Rin — Venus with Sun or Rahu in one house.
+  if (sharesHouseWithAny('Venus', ['Sun', 'Rahu'])) {
     debts.push({
       name: { en: 'Stri Rin (Relationship Indicator)', hi: 'स्त्री ऋण संकेत' },
       trigger: {
-        en: 'Sun, Moon, or Rahu occupies house 2 or 7.',
-        hi: 'सूर्य, चंद्र या राहु भाव 2 या 7 में स्थित हैं।',
+        en: `Venus shares house ${houseOf('Venus')} with ${sharesHouse('Venus', 'Sun') ? 'the Sun' : 'Rahu'}.`,
+        hi: `शुक्र भाव ${houseOf('Venus')} में ${sharesHouse('Venus', 'Sun') ? 'सूर्य' : 'राहु'} के साथ स्थित हैं।`,
       },
       suggestion: {
-        en: 'Prioritize respect, fairness, and transparency in marriage and partnerships.',
-        hi: 'दांपत्य व साझेदारी में सम्मान, न्याय और पारदर्शिता को प्राथमिकता दें।',
+        en: 'Treat partners and women with respect, fairness and transparency; share household work; avoid showy or careless spending.',
+        hi: 'जीवनसाथी व महिलाओं के प्रति सम्मान, न्याय व पारदर्शिता रखें; घर का काम बाँटें; दिखावे या बिना सोचे खर्च से बचें।',
+      },
+    });
+  }
+
+  // 4. Zalimana Rin — Saturn with Mars or Sun in one house.
+  if (sharesHouseWithAny('Saturn', ['Mars', 'Sun'])) {
+    debts.push({
+      name: { en: 'Zalimana Rin (Fairness Indicator)', hi: 'ज़ालिमाना ऋण (न्याय संकेत)' },
+      trigger: {
+        en: `Saturn shares house ${houseOf('Saturn')} with ${sharesHouse('Saturn', 'Mars') ? 'Mars' : 'the Sun'}.`,
+        hi: `शनि भाव ${houseOf('Saturn')} में ${sharesHouse('Saturn', 'Mars') ? 'मंगल' : 'सूर्य'} के साथ स्थित हैं।`,
+      },
+      suggestion: {
+        en: 'Be fair to workers, helpers and those who depend on you; avoid shortcuts, harsh speech and angry disputes; keep agreements and papers clear.',
+        hi: 'कामगारों, सहायकों व आश्रितों के साथ न्याय करें; शॉर्टकट, कठोर वाणी व क्रोध के विवाद से बचें; समझौते व कागज़ स्पष्ट रखें।',
       },
     });
   }
@@ -532,7 +828,49 @@ export function analyzeLalKitab(kundali: KundaliData, birthDateStr: string): Lal
           hi: `चलता वर्ष #${age} भाव ${yearCycleHouse} को सक्रिय कर रहा है (जन्मकुंडली में रिक्त — इसके सामान्य विषय और व्यवहारिक आदतों पर ध्यान दें)।`,
         };
 
+  // Varshphal: running year, year lord, theme, simple guidance and next three years.
+  const occupants = [...(houseOccupants[yearCycleHouse] || [])];
+  const yearLord: PlanetKey = occupants[0] ?? LK_HOUSE_RULER[yearCycleHouse];
+  const yearLordSource: LalKitabVarshphal['yearLordSource'] = occupants.length ? 'occupant' : 'house-ruler';
+  const yearLordStatus = rows.find((r) => r.planet === yearLord)?.status ?? null;
+  const houseTheme = LK_HOUSE_THEMES[yearCycleHouse];
+  const lordHabit = ZERO_COST_REMEDIES[yearLord].remedy;
+  const guidance: BiText =
+    occupants.length > 0
+      ? {
+          en: `Year ${age} activates House ${yearCycleHouse} — ${houseTheme.en}. ${occupants.join(', ')} occupy this house, so ${yearLord} (${yearLordStatus ?? 'Active'}) is the year lord. Work with these themes consciously; a simple habit: ${lordHabit.en}`,
+          hi: `वर्ष ${age} भाव ${yearCycleHouse} को सक्रिय करता है — ${houseTheme.hi}। इस भाव में ${occupants.join(', ')} हैं, इसलिए ${yearLord} वर्षेश हैं। इन विषयों पर सचेत रहकर काम करें; एक सरल आदत: ${lordHabit.hi}`,
+        }
+      : {
+          en: `Year ${age} activates House ${yearCycleHouse} — ${houseTheme.en}. No natal planet sits here, so the house ruler ${yearLord} guides the year. Keep this area of life steady and practical; a simple habit: ${lordHabit.en}`,
+          hi: `वर्ष ${age} भाव ${yearCycleHouse} को सक्रिय करता है — ${houseTheme.hi}। यहाँ जन्म का कोई ग्रह नहीं है, इसलिए भाव-स्वामी ${yearLord} वर्ष का मार्गदर्शन करते हैं। जीवन के इस क्षेत्र को स्थिर व व्यावहारिक रखें; एक सरल आदत: ${lordHabit.hi}`,
+        };
+
+  const nextYears = [1, 2, 3].map((offset) => {
+    const a = age + offset;
+    const h = ((a - 1) % 12) + 1;
+    return {
+      age: a,
+      house: h,
+      theme: LK_HOUSE_THEMES[h],
+      occupants: [...(houseOccupants[h] || [])],
+    };
+  });
+
+  const varshphal: LalKitabVarshphal = {
+    age,
+    yearHouse: yearCycleHouse,
+    houseTheme,
+    occupants,
+    yearLord,
+    yearLordSource,
+    yearLordStatus,
+    guidance,
+    nextYears,
+  };
+
+  const yutis = detectYutis(kundali.planets);
   const kaalSarp = detectKaalsarp(kundali.planets);
 
-  return { houseOccupants, rows, sleepingPlanets, debts, varshphalNote, kaalSarp, age };
+  return { houseOccupants, rows, sleepingPlanets, debts, varshphal, varshphalNote, yutis, kaalSarp, age };
 }

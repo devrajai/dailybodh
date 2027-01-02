@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Users, Plus, Trash2, Download, Upload, Check, ShieldCheck, RotateCcw } from 'lucide-react';
 import type { BirthProfile, Lang } from '../engines/types';
 import { ProfileForm } from '../components/ProfileForm';
+import { PrivacyPanel } from '../components/PrivacyPanel';
 import { exportFullBackup, parseFullBackup, restoreFullBackup } from '../engines/storage';
+import type { PrivacySettings } from '../engines/privacy';
 
 interface ProfilesViewProps {
   profiles: BirthProfile[];
@@ -13,6 +15,9 @@ interface ProfilesViewProps {
   onDeleteProfile: (id: string) => void;
   onImportAll: (list: BirthProfile[]) => void;
   onToast: (msg: string, tone?: 'good' | 'info' | 'warn') => void;
+  onPrivacyChange?: (settings: PrivacySettings) => void;
+  onLockNow?: () => void;
+  onWipe?: () => void;
 }
 
 export function ProfilesView({
@@ -24,6 +29,9 @@ export function ProfilesView({
   onDeleteProfile,
   onImportAll,
   onToast,
+  onPrivacyChange,
+  onLockNow,
+  onWipe,
 }: ProfilesViewProps) {
   const [editing, setEditing] = useState<BirthProfile | 'new' | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -113,8 +121,8 @@ export function ProfilesView({
           </h1>
           <p className="text-sm text-[var(--text-muted)] mt-1">
             {lang === 'hi'
-              ? 'सभी प्रोफ़ाइल केवल आपके ब्राउज़र (localStorage) में सहेजी जाती हैं — कोई खाता या सर्वर नहीं।'
-              : 'All profiles stay 100% private in your browser localStorage — switch instantly across every tool.'}
+              ? 'सभी प्रोफ़ाइल केवल आपके ब्राउज़र में सहेजी जाती हैं — कोई खाता या सर्वर नहीं। नीचे निजी सत्र, PIN लॉक व डेटा मिटाने के विकल्प हैं।'
+              : 'All profiles stay in your browser only — no account, no server. Use Private Session, PIN lock or Wipe below for more control.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2 no-print">
@@ -224,6 +232,15 @@ export function ProfilesView({
           );
         })}
       </div>
+
+      {/* Privacy & Security: Private Session, PIN lock, auto-lock, clear-on-exit, wipe */}
+      <PrivacyPanel
+        lang={lang}
+        onPrivacyChange={onPrivacyChange}
+        onLockNow={onLockNow}
+        onWipe={onWipe}
+        onToast={onToast}
+      />
 
       {/* Full offline backup: profiles + saved Sukhi report + Sukhi Sathi chat + settings */}
       <section className="surface-card p-5 space-y-3">

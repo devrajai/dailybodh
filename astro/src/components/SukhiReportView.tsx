@@ -35,6 +35,7 @@ import type { SukhiReport, SukhiYearPlan } from '../engines/sukhiTypes';
 import { PLANET_INFO, RASHIS } from '../engines/vedic';
 import { fmtDateShort } from '../engines/sukhiYears';
 import { reportToText, tx } from '../engines/sukhi';
+import { redactShareText } from '../engines/privacy';
 import {
   SukhiClosingSection,
   SukhiCommunicationSection,
@@ -45,6 +46,7 @@ import {
 interface SukhiReportViewProps {
   report: SukhiReport;
   lang: Lang;
+  safeShare?: boolean;
   onShareWhatsApp?: (text: string) => void;
   onToast?: (message: string, tone?: 'good' | 'info' | 'warn') => void;
   onEdit?: () => void;
@@ -265,7 +267,7 @@ function YearDetail({ y, lang, printAll }: { y: SukhiYearPlan; lang: Lang; print
   );
 }
 
-export function SukhiReportView({ report, lang, onShareWhatsApp, onToast, onEdit, onTalk }: SukhiReportViewProps) {
+export function SukhiReportView({ report, lang, safeShare = false, onShareWhatsApp, onToast, onEdit, onTalk }: SukhiReportViewProps) {
   const defaultIdx = useMemo(() => {
     const i = report.years.findIndex((y) => y.isCurrent);
     return i >= 0 ? i : 0;
@@ -312,7 +314,8 @@ export function SukhiReportView({ report, lang, onShareWhatsApp, onToast, onEdit
 
   const handleShare = () => {
     if (onShareWhatsApp) {
-      onShareWhatsApp(reportToText(report, lang));
+      const text = reportToText(report, lang);
+      onShareWhatsApp(safeShare ? redactShareText(text, report.input.name, lang) : text);
       onToast?.(T('Opening WhatsApp…', 'WhatsApp खुल रहा है…', lang), 'info');
     } else {
       void copyText(reportToText(report, lang), T('Copied for sharing', 'साझा करने के लिए कॉपी हुआ', lang), T('Could not copy', 'कॉपी नहीं हो सका', lang));

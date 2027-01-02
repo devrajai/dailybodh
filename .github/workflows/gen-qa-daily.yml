@@ -1,18 +1,42 @@
 name: Grow Q&A corpus
 
+# Uses the free Gemini tier when GEMINI_API_KEY is configured; otherwise the
+# run is a clean no-op (green run with the generation job skipped) instead of
+# a daily red failure. The site only reads the committed JSON-lines file, so
+# no key is ever needed at runtime.
+
 on:
   workflow_dispatch:
   schedule:
     - cron: '45 22 * * *'   # 04:15 IST daily
-  push:
-    paths:
-      - '.github/workflows/gen-qa-daily.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: gen-qa-daily
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has-key: ${{ steps.key.outputs.has-key }}
+    steps:
+      - id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "has-key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY secret is not configured — skipping Q&A generation."
+          fi
+
   grow:
+    needs: check
+    if: needs.check.outputs.has-key == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +50,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/qa-corpus.jsonl docs/data/qa-corpus.csv
-          git diff --staged --quiet && echo "nothing new" || { git commit -m "Q&A corpus: daily batch [skip ci]"; git pull --rebase; git push; }
+          if git diff --staged --quiet; then
+            echo "nothing new"
+            exit 0
+          fi
+          git commit -m "Q&A corpus: daily batch [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

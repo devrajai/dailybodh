@@ -1,16 +1,39 @@
 name: Generate sample report
 
+# Manual helper: regenerates the sample report with Gemini when
+# GEMINI_API_KEY is configured. Runs are skipped cleanly when the secret is
+# absent; the site only reads committed static files.
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/gen-report.yml'
 
 permissions:
   contents: write
 
+concurrency:
+  group: gen-report
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has-key: ${{ steps.key.outputs.has-key }}
+    steps:
+      - id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "has-key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY secret is not configured — skipping report generation."
+          fi
+
   gen:
+    needs: check
+    if: needs.check.outputs.has-key == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +46,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/reports/
-          git diff --staged --quiet && echo "nothing new" || { git commit -m "Report: sample generated [skip ci]"; git pull --rebase; git push; }
+          if git diff --staged --quiet; then
+            echo "nothing new"
+            exit 0
+          fi
+          git commit -m "Report: sample generated [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

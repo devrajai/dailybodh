@@ -1,23 +1,42 @@
 name: Generate Sukhi themes
 
-# Uses the free Gemini tier to generate scripture-grounded themes, then commits them as
-# static data. The site reads the JSON and needs no API at runtime, so this content keeps
-# working even if Gemini becomes paid.
-# re-run marker: 2
+# Uses the free Gemini tier (when GEMINI_API_KEY is configured) to generate
+# scripture-grounded themes, then commits them as static data. The site reads
+# the JSON and needs no API at runtime, so this content keeps working even if
+# Gemini becomes paid. Without the secret the run is a clean no-op.
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/gen-themes.yml'
   schedule:
     - cron: '0 4 * * 1'
 
 permissions:
   contents: write
 
+concurrency:
+  group: gen-themes
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has-key: ${{ steps.key.outputs.has-key }}
+    steps:
+      - id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "has-key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY secret is not configured — skipping theme generation."
+          fi
+
   gen:
+    needs: check
+    if: needs.check.outputs.has-key == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,5 +49,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/sukhi-extra.json
-          git diff --staged --quiet && echo "nothing new" || { git commit -m "Sukhi: generated themes [skip ci]"; git pull --rebase; git push; }
-
+          if git diff --staged --quiet; then
+            echo "nothing new"
+            exit 0
+          fi
+          git commit -m "Sukhi: generated themes [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          exit 1

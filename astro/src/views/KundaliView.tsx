@@ -1,17 +1,59 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Heart, Printer, Share2, Sparkles, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import type { BirthProfile, Lang } from '../engines/types';
+import type { BirthProfile, Lang, PlanetKey } from '../engines/types';
 import {
   NAKSHATRAS,
   PLANET_INFO,
   RASHIS,
+  analyzeNavamsa,
+  buildVimshottariTree,
   calculateGunMilan,
   calculateKundali,
   formatDeg,
   type KundaliData,
 } from '../engines/vedic';
+import { formatDateObjDDMMYY } from '../engines/date';
 import { CITIES } from '../engines/cities';
 import { VedicChartSvg } from '../components/VedicChartSvg';
+
+const DASHA_THEME: Record<PlanetKey, { en: string; hi: string }> = {
+  Sun: {
+    en: 'Authority, vitality, father/mentors and clear direction — a period to act with integrity and visible responsibility.',
+    hi: 'अधिकार, ऊर्जा, पिता/गुरुजन और स्पष्ट दिशा — ईमानदारी व उत्तरदायित्व के साथ कार्य करने का काल।',
+  },
+  Moon: {
+    en: 'Mind, home, mother, nourishment and emotional bonds — a period to steady feelings and nurture relationships.',
+    hi: 'मन, घर, माता, पोषण और भावनात्मक जुड़ाव — भावनाओं को स्थिर करने व रिश्तों को सहेजने का काल।',
+  },
+  Mars: {
+    en: 'Courage, land/property, siblings, fitness and decisive action — channel energy into disciplined effort.',
+    hi: 'साहस, भूमि/संपत्ति, भाई-बहन, स्वास्थ्य और निर्णायक कार्य — ऊर्जा को अनुशासित पुरुषार्थ में लगाएं।',
+  },
+  Mercury: {
+    en: 'Learning, speech, commerce, writing and adaptability — a period for skills, networking and clear communication.',
+    hi: 'शिक्षा, वाणी, व्यापार, लेखन और अनुकूलन — कौशल, संपर्क व स्पष्ट संवाद का काल।',
+  },
+  Jupiter: {
+    en: 'Wisdom, teachers, children, dharma and steady growth — a period to learn, guide and build lasting trust.',
+    hi: 'ज्ञान, गुरुजन, संतान, धर्म और स्थिर वृद्धि — सीखने, मार्गदर्शन करने व विश्वास बनाने का काल।',
+  },
+  Venus: {
+    en: 'Relationships, comfort, creativity, beauty and agreements — a period to nurture love, art and thoughtful finances.',
+    hi: 'रिश्ते, सुख-सुविधा, रचनात्मकता, सौंदर्य और समझौते — प्रेम, कला व सोच-समझकर धन प्रबंधन का काल।',
+  },
+  Saturn: {
+    en: 'Discipline, service, patience and long-term maturity — rewards come through consistency, not shortcuts.',
+    hi: 'अनुशासन, सेवा, धैर्य और दीर्घकालिक परिपक्वता — फल निरंतरता से मिलते हैं, शॉर्टकट से नहीं।',
+  },
+  Rahu: {
+    en: 'Ambition, innovation, foreign links and unconventional change — stay ethical and avoid haste or obsession.',
+    hi: 'महत्वाकांक्षा, नवाचार, विदेशी संपर्क और असामान्य बदलाव — नैतिक रहें, जल्दबाजी व अति-आसक्ति से बचें।',
+  },
+  Ketu: {
+    en: 'Detachment, research, inner search and spiritual clarity — simplify, let go of excess and trust quiet practice.',
+    hi: 'वैराग्य, शोध, आंतरिक खोज और आध्यात्मिक स्पष्टता — सरलता अपनाएं, अतिरेक छोड़ें और मौन साधना पर भरोसा रखें।',
+  },
+};
 
 interface KundaliViewProps {
   profile: BirthProfile;
@@ -28,10 +70,22 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
   const [partnerTime, setPartnerTime] = useState('11:15');
   const [partnerProfileId, setPartnerProfileId] = useState<string>('custom');
   const [partnerCity, setPartnerCity] = useState<string>(profile.cityName);
+  const [selectedMd, setSelectedMd] = useState<number | null>(null);
 
   const moonPl = kundali.planets.find((p) => p.planet === 'Moon')!;
   const partnerCityKnown = CITIES.some((c) => c.name === partnerCity);
   const partnerCityInfo = CITIES.find((c) => c.name === partnerCity);
+
+  const dashaTree = useMemo(
+    () => buildVimshottariTree(moonPl.siderealLon, kundali.utcDate),
+    [moonPl.siderealLon, kundali.utcDate]
+  );
+  const navamsa = useMemo(() => analyzeNavamsa(kundali), [kundali]);
+  const nowMs = Date.now();
+  const runningMdIdx = dashaTree.findIndex((m) => nowMs >= m.start.getTime() && nowMs < m.end.getTime());
+  const upcomingMdIdx = dashaTree.findIndex((m) => nowMs < m.end.getTime());
+  const activeMdIdx = selectedMd ?? (runningMdIdx >= 0 ? runningMdIdx : upcomingMdIdx >= 0 ? upcomingMdIdx : 0);
+  const selectedMahadasha = dashaTree[activeMdIdx];
 
   const partnerKundali = (() => {
     const saved = allProfiles.find((p) => p.id === partnerProfileId);
@@ -52,8 +106,23 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
   const partnerMoon = partnerKundali.planets.find((p) => p.planet === 'Moon')!;
   const gunMilan = calculateGunMilan({ moonLon: moonPl.siderealLon }, { moonLon: partnerMoon.siderealLon });
 
-  const formatDate = (d: Date) =>
-    d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const formatDate = (d: Date) => formatDateObjDDMMYY(d, profile.tzOffsetMin);
+  const spanLabel = (start: Date, end: Date) => {
+    const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000));
+    if (days >= 365) {
+      const yrs = days / 365.2425;
+      return lang === 'hi' ? `${yrs.toFixed(1)} वर्ष` : `${yrs.toFixed(1)} yrs`;
+    }
+    if (days >= 30) {
+      const months = Math.max(1, Math.round(days / 30.44));
+      return lang === 'hi' ? `${months} माह` : `${months} mo`;
+    }
+    return lang === 'hi' ? `${days} दिन` : `${days} d`;
+  };
+  const dignityLabel = (d: 'Exalted' | 'Own' | 'Debilitated' | 'Neutral') =>
+    lang === 'hi'
+      ? ({ Exalted: 'उच्च', Own: 'स्वराशि', Debilitated: 'नीच', Neutral: 'सम' } as const)[d]
+      : d;
 
   const shareText =
     lang === 'hi'
@@ -195,7 +264,17 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
                         <td className="px-4 py-2.5">
                           {lang === 'hi' ? NAKSHATRAS[p.nakshatraIndex].hi : NAKSHATRAS[p.nakshatraIndex].en} ({p.pada})
                         </td>
-                        <td className="px-4 py-2.5">{lang === 'hi' ? RASHIS[p.d9Rashi].hi : RASHIS[p.d9Rashi].en}</td>
+                        <td className="px-4 py-2.5">
+                          <span>{lang === 'hi' ? RASHIS[p.d9Rashi].hi : RASHIS[p.d9Rashi].en}</span>
+                          {p.rashi === p.d9Rashi && (
+                            <span className="ml-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
+                              {lang === 'hi' ? 'वर्गोत्तम' : 'Vargottama'}
+                            </span>
+                          )}
+                          <span className="block text-[10px] text-[var(--text-muted)] mt-0.5">
+                            {dignityLabel(navamsa.d9Dignity[p.planet])}
+                          </span>
+                        </td>
                         <td className="px-4 py-2.5">
                           <span
                             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -206,7 +285,7 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
                                 : 'text-[var(--text-muted)]'
                             }`}
                           >
-                            {p.dignity}
+                            {dignityLabel(p.dignity)}
                           </span>
                         </td>
                       </tr>
@@ -216,73 +295,170 @@ export function KundaliView({ profile, kundali, allProfiles, lang, onShareWhatsA
               </table>
             </div>
           </div>
-        </div>
-      )}
 
-      {subTab === 'dasha' && (
-        <div className="space-y-4">
-          <div className="surface-card p-5">
-            <h2 className="font-bold text-lg mb-3">
-              {lang === 'hi' ? 'विंशोत्तरी महादशा चक्र (120 वर्ष)' : 'Vimshottari Mahadasha Timeline (120 Years)'}
+          {/* Navamsa (D9) notes — Vargottama and D9 dignity */}
+          <div className="surface-card p-5 space-y-3">
+            <h2 className="font-bold text-base flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[var(--accent)]" />
+              {lang === 'hi' ? 'नवमांश (D9) संकेत — वर्गोत्तम व आंतरिक बल' : 'Navamsa (D9) Notes — Vargottama & Inner Strength'}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {kundali.dashas.map((d) => (
-                <div
-                  key={`${d.lord}-${d.start.toISOString()}`}
-                  className={`p-4 rounded-xl border ${
-                    d.isCurrent
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
-                      : 'bg-[var(--bg-muted)] border-[var(--border)]'
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+              {lang === 'hi'
+                ? `D9 लग्न: ${RASHIS[navamsa.d9LagnaRashi].hi}${navamsa.vargottamaLagna ? ' (वर्गोत्तम लग्न)' : ''} • वर्गोत्तम ग्रह: ${
+                    navamsa.vargottamaPlanets.length
+                      ? navamsa.vargottamaPlanets.map((p) => PLANET_INFO[p].hi).join(', ')
+                      : 'कोई नहीं'
+                  }`
+                : `D9 Lagna: ${RASHIS[navamsa.d9LagnaRashi].en}${navamsa.vargottamaLagna ? ' (Vargottama Lagna)' : ''} • Vargottama planets: ${
+                    navamsa.vargottamaPlanets.length ? navamsa.vargottamaPlanets.join(', ') : 'none'
                   }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold" style={{ color: PLANET_INFO[d.lord].color }}>
-                      {lang === 'hi' ? PLANET_INFO[d.lord].hi : d.lord}
-                    </span>
-                    {d.isCurrent && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--accent)] text-white">
-                        {lang === 'hi' ? 'वर्तमान' : 'Active'}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-[var(--text-muted)] mt-1">
-                    {formatDate(d.start)} — {formatDate(d.end)}
-                  </div>
-                  <div className="text-[11px] font-semibold mt-1 text-[var(--text-muted)]">
-                    {lang === 'hi' ? `${d.years} वर्ष` : `${d.years} yrs period`}
-                  </div>
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {navamsa.notes.map((note, i) => (
+                <div key={i} className="surface-muted p-3.5 text-xs leading-relaxed">
+                  {lang === 'hi' ? note.hi : note.en}
                 </div>
               ))}
             </div>
+            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              {lang === 'hi'
+                ? 'नवमांश (D9) को D1 के साथ पढ़ा जाता है — यह परिपक्वता, धर्म और आंतरिक बल दिखाता है, अकेले निर्णय का आधार नहीं।'
+                : 'Navamsa (D9) is read together with D1 — it points to maturity, dharma and inner reserves, never a standalone verdict.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {subTab === 'dasha' && selectedMahadasha && (
+        <div className="space-y-4">
+          <div className="surface-card p-5">
+            <h2 className="font-bold text-lg">
+              {lang === 'hi' ? 'विंशोत्तरी महादशा चक्र (120 वर्ष)' : 'Vimshottari Mahadasha Timeline (120 Years)'}
+            </h2>
+            <p className="text-xs text-[var(--text-muted)] mt-1 mb-3 leading-relaxed">
+              {lang === 'hi'
+                ? 'जन्म के समय चंद्र के नक्षत्र से गणना; किसी भी महादशा पर क्लिक करके उसकी सभी 9 अंतर्दशाएँ देखें। तिथियाँ DD/MM/YY में।'
+                : 'Computed from the Moon’s birth nakshatra; tap any Mahadasha to open all nine of its Antardashas. Dates are shown as DD/MM/YY.'}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {dashaTree.map((d, idx) => {
+                const running = nowMs >= d.start.getTime() && nowMs < d.end.getTime();
+                const selected = idx === activeMdIdx;
+                return (
+                  <button
+                    key={`${d.lord}-${d.start.toISOString()}`}
+                    type="button"
+                    onClick={() => setSelectedMd(idx)}
+                    aria-pressed={selected}
+                    className={`text-left p-4 rounded-xl border transition cursor-pointer ${
+                      selected
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] ring-2 ring-[var(--accent)]/25'
+                        : 'bg-[var(--bg-muted)] border-[var(--border)] hover:border-[var(--accent)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold" style={{ color: PLANET_INFO[d.lord].color }}>
+                        {lang === 'hi' ? PLANET_INFO[d.lord].hi : d.lord}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        {running && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--accent)] text-white">
+                            {lang === 'hi' ? 'चालू' : 'Now'}
+                          </span>
+                        )}
+                        {selected && !running && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--indigo-soft)] text-[var(--indigo)]">
+                            {lang === 'hi' ? 'चयनित' : 'Open'}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[var(--text-muted)] mt-1">
+                      {formatDate(d.start)} — {formatDate(d.end)}
+                    </div>
+                    <div className="text-[11px] font-semibold mt-1 text-[var(--text-muted)]">
+                      {spanLabel(d.start, d.end)}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {kundali.currentMahadasha?.antardashas && (
-            <div className="surface-card p-5">
-              <h3 className="font-bold text-base mb-3">
-                {lang === 'hi'
-                  ? `वर्तमान अंतर्दशा (${PLANET_INFO[kundali.currentMahadasha.lord].hi} महादशा में)`
-                  : `Antardashas inside ${kundali.currentMahadasha.lord} Mahadasha`}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {kundali.currentMahadasha.antardashas.map((ad) => (
+          <div className="surface-card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
+                  {lang === 'hi' ? 'चयनित महादशा' : 'Selected Mahadasha'}
+                </div>
+                <h3 className="font-bold text-lg" style={{ color: PLANET_INFO[selectedMahadasha.lord].color }}>
+                  {lang === 'hi'
+                    ? `${PLANET_INFO[selectedMahadasha.lord].hi} महादशा`
+                    : `${selectedMahadasha.lord} Mahadasha`}
+                </h3>
+                <div className="text-xs text-[var(--text-muted)] mt-1">
+                  {formatDate(selectedMahadasha.start)} — {formatDate(selectedMahadasha.end)} • {spanLabel(selectedMahadasha.start, selectedMahadasha.end)}
+                </div>
+              </div>
+              {nowMs >= selectedMahadasha.start.getTime() && nowMs < selectedMahadasha.end.getTime() && (
+                <span className="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-[var(--accent)] text-white">
+                  {lang === 'hi' ? 'अभी चल रही है' : 'Running now'}
+                </span>
+              )}
+            </div>
+            <p className="text-sm leading-relaxed mt-3 surface-muted p-3.5">
+              {lang === 'hi' ? DASHA_THEME[selectedMahadasha.lord].hi : DASHA_THEME[selectedMahadasha.lord].en}
+            </p>
+
+            <h4 className="font-bold text-base mt-5 mb-1">
+              {lang === 'hi'
+                ? `अंतर्दशाएँ (${PLANET_INFO[selectedMahadasha.lord].hi} महादशा में)`
+                : `Antardashas inside ${selectedMahadasha.lord} Mahadasha`}
+            </h4>
+            <p className="text-xs text-[var(--text-muted)] mb-3 leading-relaxed">
+              {lang === 'hi'
+                ? 'प्रत्येक महादशा नौ अंतर्दशाओं में बँटी है; जो अवधि आज चल रही है वह चिह्नित है। जन्म से पहले की अवधि नहीं दिखाई जाती।'
+                : 'Each Mahadasha divides into nine Antardashas; the one running today is marked. Portions before birth are clipped and not shown.'}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {selectedMahadasha.antardashas.map((ad) => {
+                const active = nowMs >= ad.start.getTime() && nowMs < ad.end.getTime();
+                const pct = active
+                  ? Math.min(100, Math.max(0, ((nowMs - ad.start.getTime()) / (ad.end.getTime() - ad.start.getTime())) * 100))
+                  : 0;
+                return (
                   <div
                     key={`${ad.lord}-${ad.start.toISOString()}`}
                     className={`p-3 rounded-lg border text-sm ${
-                      ad.isCurrent ? 'bg-[var(--indigo-soft)] border-[var(--indigo)]' : 'border-[var(--border)]'
+                      active ? 'bg-[var(--indigo-soft)] border-[var(--indigo)]' : 'border-[var(--border)]'
                     }`}
                   >
-                    <div className="font-bold flex items-center justify-between">
-                      <span>{lang === 'hi' ? PLANET_INFO[ad.lord].hi : ad.lord}</span>
-                      {ad.isCurrent && <span className="text-[10px] text-[var(--indigo)] font-bold">● NOW</span>}
+                    <div className="font-bold flex items-center justify-between gap-2">
+                      <span style={{ color: PLANET_INFO[ad.lord].color }}>
+                        {lang === 'hi' ? PLANET_INFO[ad.lord].hi : ad.lord}
+                        <span className="text-[var(--text-muted)] font-normal"> / {lang === 'hi' ? PLANET_INFO[selectedMahadasha.lord].hi : selectedMahadasha.lord}</span>
+                      </span>
+                      {active && <span className="text-[10px] text-[var(--accent)] font-bold">● {lang === 'hi' ? 'अभी' : 'NOW'}</span>}
                     </div>
                     <div className="text-xs text-[var(--text-muted)] mt-0.5">
                       {formatDate(ad.start)} – {formatDate(ad.end)}
                     </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{spanLabel(ad.start, ad.end)}</div>
+                    {active && (
+                      <div className="mt-2">
+                        <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                          <div className="h-full bg-[var(--accent)]" style={{ width: `${pct.toFixed(0)}%` }} />
+                        </div>
+                        <div className="text-[10px] text-[var(--text-muted)] mt-1">
+                          {lang === 'hi' ? `${pct.toFixed(0)}% पूर्ण` : `${pct.toFixed(0)}% elapsed`}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          )}
+          </div>
         </div>
       )}
 

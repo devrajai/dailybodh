@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
@@ -33,6 +33,14 @@ import {
 } from '../engines/almanac';
 import { PlaceSearch } from '../components/PlaceSearch';
 import type { PlaceHit } from '../engines/places';
+import {
+  MUHURAT_PURPOSES,
+  findMuhurats,
+  windowNote,
+  type MuhuratPurpose,
+  type MuhuratSearchResult,
+  type MuhuratTier,
+} from '../engines/muhurat';
 
 interface PanchangViewProps {
   defaultCityName: string;
@@ -60,6 +68,9 @@ export function PanchangView({ defaultCityName, defaultLat, defaultLon, defaultT
   const [lon, setLon] = useState(defaultLon);
   const [tzOffsetMin, setTzOffsetMin] = useState(defaultTz);
   const [showPlaceSearch, setShowPlaceSearch] = useState(false);
+  const [muhuratPurpose, setMuhuratPurpose] = useState<MuhuratPurpose>('general');
+  const [muhuratDays, setMuhuratDays] = useState(21);
+  const [muhuratResult, setMuhuratResult] = useState<MuhuratSearchResult | null>(null);
 
   const panchang = useMemo(
     () => calculatePanchang(dateStr, lat, lon, tzOffsetMin, cityName),
@@ -93,6 +104,44 @@ export function PanchangView({ defaultCityName, defaultLat, defaultLon, defaultT
     setLon(place.lon);
     setTzOffsetMin(place.tzOffsetMin);
     setShowPlaceSearch(false);
+  };
+
+  // Any change to the inputs makes earlier Muhurat results stale.
+  useEffect(() => {
+    setMuhuratResult(null);
+  }, [muhuratPurpose, muhuratDays, cityName, lat, lon, tzOffsetMin]);
+
+  const runMuhuratSearch = () => {
+    setMuhuratResult(
+      findMuhurats({
+        purpose: muhuratPurpose,
+        lat,
+        lon,
+        tzOffsetMin,
+        cityName,
+        days: muhuratDays,
+        now: new Date(),
+      })
+    );
+  };
+
+  const selectedPurpose = MUHURAT_PURPOSES.find((p) => p.id === muhuratPurpose) || MUHURAT_PURPOSES[0];
+  const tierLabel = (tier: MuhuratTier) =>
+    lang === 'hi'
+      ? ({ best: 'श्रेष्ठ', good: 'शुभ', consider: 'विचारणीय' } as const)[tier]
+      : ({ best: 'Best', good: 'Good', consider: 'Consider' } as const)[tier];
+  const tierClass = (tier: MuhuratTier) =>
+    tier === 'best'
+      ? 'bg-[var(--good-soft)] text-[var(--good)]'
+      : tier === 'good'
+      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+      : 'bg-[var(--warn-soft)] text-[var(--warn)]';
+
+  const viewMuhuratDay = (nextDate: string) => {
+    setDateStr(nextDate);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const endLabel = (end: Date) => {
@@ -435,6 +484,169 @@ export function PanchangView({ defaultCityName, defaultLat, defaultLon, defaultT
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Offline Muhurat Finder */}
+      <div className="surface-card p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div>
+            <h2 className="font-bold text-lg flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-[var(--accent)]" />
+              {lang === 'hi' ? 'शुभ मुहूर्त खोजें (ऑफ़लाइन)' : 'Find a Shubh Muhurat (offline)'}
+            </h2>
+            <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed max-w-2xl">
+              {lang === 'hi'
+                ? 'आगामी दिनों में तिथि, नक्षत्र, वार, योग, पंचक, चौघड़िया व अभिजीत के आधार पर शुभ दिन व समय खोजें। राहुकाल से बचने वाली अवधियाँ ही दिखाई जाती हैं।'
+                : 'Scan the coming days using Tithi, Nakshatra, weekday, Yoga, Panchak, Choghadiya and Abhijit. Only windows clear of Rahu Kaal are shown.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-2 no-print">
+            <label className="text-[11px] font-semibold text-[var(--text-muted)]">
+              <span className="block mb-1">{lang === 'hi' ? 'उद्देश्य' : 'Purpose'}</span>
+              <select
+                className="input-field w-auto"
+                value={muhuratPurpose}
+                onChange={(e) => setMuhuratPurpose(e.target.value as MuhuratPurpose)}
+                aria-label={lang === 'hi' ? 'मुहूर्त का उद्देश्य' : 'Muhurat purpose'}
+              >
+                {MUHURAT_PURPOSES.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {lang === 'hi' ? p.label.hi : p.label.en}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-[11px] font-semibold text-[var(--text-muted)]">
+              <span className="block mb-1">{lang === 'hi' ? 'अवधि' : 'Scan'}</span>
+              <select
+                className="input-field w-auto"
+                value={muhuratDays}
+                onChange={(e) => setMuhuratDays(Number(e.target.value))}
+                aria-label={lang === 'hi' ? 'कितने दिन देखें' : 'Days to scan'}
+              >
+                <option value={21}>{lang === 'hi' ? '21 दिन' : '21 days'}</option>
+                <option value={30}>{lang === 'hi' ? '30 दिन' : '30 days'}</option>
+              </select>
+            </label>
+            <button type="button" onClick={runMuhuratSearch} className="btn-primary">
+              <Sparkles className="w-4 h-4" />
+              {lang === 'hi' ? 'मुहूर्त खोजें' : 'Find Muhurats'}
+            </button>
+          </div>
+        </div>
+
+        <p className="text-xs text-[var(--text-muted)] surface-muted rounded-xl px-3 py-2">
+          {lang === 'hi' ? selectedPurpose.hint.hi : selectedPurpose.hint.en}
+        </p>
+
+        {muhuratResult && (
+          <div className="space-y-3">
+            {muhuratResult.results.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">
+                {lang === 'hi'
+                  ? 'इस अवधि में कोई स्पष्ट शुभ दिन नहीं मिला — अवधि बढ़ाकर या दूसरा उद्देश्य चुनकर देखें।'
+                  : 'No clear muhurat day found in this window — try a longer scan or another purpose.'}
+              </p>
+            ) : (
+              <>
+                <div className="text-xs font-semibold text-[var(--text-muted)] flex flex-wrap items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5" />
+                  {lang === 'hi'
+                    ? `${formatDateDDMMYY(muhuratResult.startDate)} से ${muhuratResult.daysScanned} दिनों में शीर्ष ${muhuratResult.results.length} दिन — ${cityName}`
+                    : `Top ${muhuratResult.results.length} of the next ${muhuratResult.daysScanned} days from ${formatDateDDMMYY(muhuratResult.startDate)} — ${cityName}`}
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  {muhuratResult.results.map((r, idx) => (
+                    <div key={r.dateStr} className="surface-muted p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-7 h-7 shrink-0 rounded-full bg-[var(--accent)] text-white text-xs font-bold flex items-center justify-center">
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-bold text-base leading-tight">
+                              {formatDateDDMMYY(r.dateStr)} · {lang === 'hi' ? r.weekday.hi : r.weekday.en.replace(/\s*\(.*\)$/, '')}
+                            </div>
+                            <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                              {lang === 'hi'
+                                ? `${r.paksha.hi} • ${r.tithiName.hi} • ${r.nakshatraName.hi} नक्षत्र`
+                                : `${r.paksha.en} • ${r.tithiName.en} • ${r.nakshatraName.en} nakshatra`}
+                            </div>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${tierClass(r.tier)}`}>
+                          {tierLabel(r.tier)} · {r.score}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {r.windows.map((w, wi) => (
+                          <div
+                            key={`${wi}-${w.start.toISOString()}`}
+                            className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] px-3 py-2"
+                          >
+                            <span className="text-sm font-bold flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
+                              {formatTimeInTz(w.start, tzOffsetMin)} – {formatTimeInTz(w.end, tzOffsetMin)}
+                            </span>
+                            <span className="text-[11px] text-[var(--text-muted)]">
+                              {lang === 'hi' ? windowNote(w).hi : windowNote(w).en}
+                              {(w.overlapsYamaganda || w.overlapsGulika) && (
+                                <span className="block text-[10px] text-[var(--warn)]">
+                                  {w.overlapsYamaganda && w.overlapsGulika
+                                    ? lang === 'hi'
+                                      ? 'यमगण्ड व गुलिक से ओवरलैप'
+                                      : 'overlaps Yamaganda & Gulika'
+                                    : w.overlapsYamaganda
+                                    ? lang === 'hi'
+                                      ? 'यमगण्ड से ओवरलैप'
+                                      : 'overlaps Yamaganda'
+                                    : lang === 'hi'
+                                    ? 'गुलिक से ओवरलैप'
+                                    : 'overlaps Gulika'}
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="space-y-1 text-xs leading-relaxed">
+                        {r.reasons.slice(0, 3).map((reason, ri) => (
+                          <div key={`r-${ri}`} className="flex items-start gap-1.5 text-[var(--text-muted)]">
+                            <span className="text-[var(--good)] font-bold shrink-0">✓</span>
+                            <span>{lang === 'hi' ? reason.hi : reason.en}</span>
+                          </div>
+                        ))}
+                        {r.cautions.slice(0, 2).map((caution, ci) => (
+                          <div key={`c-${ci}`} className="flex items-start gap-1.5 text-[var(--warn)]">
+                            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>{lang === 'hi' ? caution.hi : caution.en}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => viewMuhuratDay(r.dateStr)}
+                        className="btn-secondary text-xs py-1.5 px-3"
+                      >
+                        <Calendar className="w-3.5 h-3.5" />
+                        {lang === 'hi' ? 'इस दिन का पंचांग देखें' : 'View this day’s Panchang'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+          {lang === 'hi'
+            ? 'यह पारंपरिक पंचांग-आधारित मार्गदर्शन है, कोई निश्चित परिणाम या धार्मिक आदेश नहीं। बड़े संस्कारों (विवाह, गृह प्रवेश) की तिथि स्थानीय पंडित/पंचांग से पुष्टि करें।'
+            : 'This is traditional Panchang-based guidance, not a guaranteed outcome or a religious ruling. For major ceremonies (marriage, Griha Pravesh), confirm the date with a local pandit or regional Panchang.'}
+        </p>
       </div>
 
       {/* Day Choghadiya */}

@@ -1,20 +1,46 @@
 name: Gemini check
 
+# Manual diagnostic: verifies whether an optional GEMINI_API_KEY secret works.
+# If the secret is not configured the workflow stays green and simply skips
+# the API call (instead of failing on every run). The website never calls
+# Gemini at runtime; it only reads committed JSON data.
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/gemini-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-check
+  cancel-in-progress: false
 
 jobs:
   check:
+    runs-on: ubuntu-latest
+    outputs:
+      has-key: ${{ steps.key.outputs.has-key }}
+    steps:
+      - id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "has-key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY secret is not configured — nothing to check."
+          fi
+
+  call:
+    needs: check
+    if: needs.check.outputs.has-key == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Call Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::GEMINI_API_KEY secret is not set"; exit 1; fi
           code=$(curl -s -o /tmp/g.json -w "%{http_code}" \
             -X POST "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
             -H "Content-Type: application/json" \
@@ -22,11 +48,12 @@ jobs:
           echo "gemini HTTP $code"
           if [ "$code" = "200" ]; then
             jq -r ".candidates[0].content.parts[0].text // \"(no text)\"" /tmp/g.json
-            echo "::notice::GEMINI_API_KEY works. Add the same key to Vercel environment variables."
+            echo "::notice::GEMINI_API_KEY works."
           else
             head -c 400 /tmp/g.json
             echo
             echo "::error::Gemini rejected the key - see the response above"
+            exit 1
           fi
       - name: List models
         env:
@@ -36,4 +63,4 @@ jobs:
             -H "x-goog-api-key: $GEMINI_API_KEY" \
             "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
           echo "models HTTP $code"
-          jq -r '.models[]? | .name' /tmp/m.json 2>/dev/null | grep -i flash | head -20
+          jq -r '.models[]? | .name' /tmp/m.json 2>/dev/null | grep -i flash | head -20 || true

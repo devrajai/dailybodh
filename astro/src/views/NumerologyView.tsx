@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Hash, Download, Share2, CheckCircle2 } from 'lucide-react';
 import type { BirthProfile, Lang } from '../engines/types';
+import { shareCardIdentity } from '../engines/privacy';
 import {
   LO_SHU_LAYOUT,
   NUMBER_MEANINGS,
@@ -14,11 +15,19 @@ interface NumerologyViewProps {
   profile: BirthProfile;
   numerology: NumerologyResult;
   lang: Lang;
+  safeShare?: boolean;
   onShareWhatsApp: (text: string) => void;
   onToast: (msg: string, tone?: 'good' | 'info' | 'warn') => void;
 }
 
-export function NumerologyView({ profile, numerology, lang, onShareWhatsApp, onToast }: NumerologyViewProps) {
+export function NumerologyView({
+  profile,
+  numerology,
+  lang,
+  safeShare = false,
+  onShareWhatsApp,
+  onToast,
+}: NumerologyViewProps) {
   const [system, setSystem] = useState<NumSystem>('chaldean');
   const [customName, setCustomName] = useState(profile.name);
   const [mobileInput, setMobileInput] = useState('9876543210');
@@ -33,6 +42,7 @@ export function NumerologyView({ profile, numerology, lang, onShareWhatsApp, onT
     canvas.height = 1350;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const identity = shareCardIdentity(profile.name, profile.date, safeShare, lang);
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
     grad.addColorStop(0, '#1C1917');
@@ -52,11 +62,11 @@ export function NumerologyView({ profile, numerology, lang, onShareWhatsApp, onT
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 58px sans-serif';
-    ctx.fillText(profile.name, 540, 230);
+    ctx.fillText(identity.name, 540, 230);
 
     ctx.font = '32px sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.fillText(`DOB: ${profile.date} • ${system.toUpperCase()} NUMEROLOGY`, 540, 286);
+    ctx.fillText(`${identity.birthLine} • ${system.toUpperCase()} NUMEROLOGY`, 540, 286);
 
     // Driver / Destiny / Kua boxes
     const cards = [
@@ -102,11 +112,13 @@ export function NumerologyView({ profile, numerology, lang, onShareWhatsApp, onT
     ctx.fillText(`Personal Year: ${numerology.personalYear}  |  Name Number: ${activeNameScore.reduced} (${activeNameScore.compound})`, 540, 1215);
     ctx.fillStyle = '#FEF3C7';
     ctx.font = '24px sans-serif';
-    ctx.fillText('100% Free & Private • astro.dailybodh.com', 540, 1268);
+    ctx.fillText(safeShare ? '100% Free & Private • Name hidden' : '100% Free & Private • DailyBodh Astro', 540, 1268);
 
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = `dailybodh-numerology-${profile.name.toLowerCase().replace(/\s+/g, '-')}.png`;
+    a.download = safeShare
+      ? `dailybodh-numerology${lang === 'hi' ? '-hi' : ''}.png`
+      : `dailybodh-numerology-${profile.name.trim().toLowerCase().replace(/\s+/g, '-') || 'profile'}.png`;
     a.click();
     onToast(lang === 'hi' ? 'न्यूमरोलॉजी कार्ड डाउनलोड हो गया!' : 'Numerology card downloaded!', 'good');
   };
@@ -133,7 +145,7 @@ export function NumerologyView({ profile, numerology, lang, onShareWhatsApp, onT
           <button
             onClick={() =>
               onShareWhatsApp(
-                `🔢 DailyBodh Numerology — ${profile.name}\nMulank: ${numerology.mulank} | Bhagyank: ${numerology.bhagyank} | Kua: ${numerology.kua}\nMissing: ${numerology.missingNumbers.join(', ') || 'None'}\nPersonal Year: ${numerology.personalYear}`
+                `🔢 DailyBodh Numerology — ${safeShare ? (lang === 'hi' ? 'मैं' : 'Me') : profile.name}\nMulank: ${numerology.mulank} | Bhagyank: ${numerology.bhagyank} | Kua: ${numerology.kua}\nMissing: ${numerology.missingNumbers.join(', ') || 'None'}\nPersonal Year: ${numerology.personalYear}`
               )
             }
             className="btn-secondary"

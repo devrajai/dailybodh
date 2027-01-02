@@ -8,10 +8,25 @@
 | **Legacy Daily Bodh website** (static PWA: Panchang, Kundli, Numerology, Vastu) | `docs/` | https://devrajai.github.io/dailybodh/bodh/ |
 | **Android app** (Kotlin + Jetpack Compose + Glance, fully offline) + Python data tools (`tools/`, `tests/`) | repo root (`app/`, Gradle files) | APKs on the `latest-build` release · updater manifest: https://devrajai.github.io/dailybodh/download/latest.json |
 
-- `astro/` is built and published to GitHub Pages by `.github/workflows/deploy-web.yml` (with `VITE_BASE=/dailybodh/`), together with `docs/` at `/bodh/` and `docs/download/` at `/download/`.
+- `astro/` is built and published to GitHub Pages by `.github/workflows/deploy-web.yml` (with `VITE_BASE=/dailybodh/`), together with `docs/` at `/bodh/` and `docs/download/` at `/download/`. Deploy runs on push to `main`, after a successful APK build, and on a daily catch-up schedule.
 - `apk.yml` regenerates content, publishes `docs/data/`, builds both APKs and updates the `latest-build` release on every push to `main`.
-- Scheduled bots keep the data fresh: Daily post (`00:15 IST`), Build calendars (`05:45 IST`), gen-qa-daily, gen-themes, CodeQL.
-- Secrets in use: `GEMINI_API_KEY`, `HF_TOKEN` (only for the manual `gemini-check` / `hf-check` workflows).
+- Scheduled bots keep the data fresh: **Daily post** (`00:15 IST`), **Build calendars** (`05:45 IST`, single job with concurrency guard), and **Deploy web**. Optional generation workflows (`gen-qa-daily`, `gen-themes`, `gen-numerology`, `gen-palmistry`, `gen-report`) run only when a `GEMINI_API_KEY` secret is configured and otherwise skip cleanly; `CodeQL` runs weekly.
+- Secrets are optional: `GEMINI_API_KEY` and `HF_TOKEN` are only needed for the optional generation/check workflows. With no secrets configured, every workflow still finishes green.
+
+---
+
+## Web app (`astro/`) & future lesson imports
+
+The Astro web app at https://devrajai.github.io/dailybodh/ is **100% free, zero-API, offline-first and private**:
+- **Privacy controls** (local only): Private Session (`sessionStorage`), optional PIN screen lock with idle auto-lock, clear on exit, wipe my data, privacy-safe sharing (names replaced by “Me” in shared text; hidden with birth date on story cards). The PIN hash never leaves the browser and is excluded from backups.
+- **Deeper astrology**: D9 Navamsa analysis, full Vimshottari Maha/Antar timeline, personalised gochar (Sade Sati, Kantaka/Ashtama Shani, Jupiter gochar, Rahu–Ketu axis), an offline **Muhurat finder** for 7 purposes, Lal Kitab **Varshphal**, **Yuti** readings for all 36 planet pairs and 4 Rin checks.
+- **PWA polish**: in-app install banner (Chromium prompt / iOS Add-to-Home-Screen help), offline status strip, purple theme colour, service-worker cache `dailybodh-astro-v5`.
+
+Future **ScriptHaul** YouTube exports can be merged into the Lal Kitab lesson index without touching the originals:
+```bash
+python3 tools/import_scripthaul.py path/to/export.zip   # reads manifest.json only — never transcripts
+```
+It skips unrelated playlists (algo-trading etc.) by default, dedupes by video id, merges new lessons in date order, strips transcript `gist` fields and rebuilds the legacy title index. See [`astro/README.md`](astro/README.md) for options and the full feature list.
 
 ---
 

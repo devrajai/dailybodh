@@ -274,6 +274,93 @@ function getDignity(planet: PlanetKey, rashi: number): PlanetPlacement['dignity'
   return 'Neutral';
 }
 
+export interface NavamsaAnalysis {
+  d9LagnaRashi: number;
+  vargottamaLagna: boolean;
+  /** Planets occupying the same sign in D1 and D9 (Vargottama). */
+  vargottamaPlanets: PlanetKey[];
+  /** D9 dignity of every planet, keyed by planet. */
+  d9Dignity: Record<PlanetKey, PlanetPlacement['dignity']>;
+  /** Short, plain-language notes read alongside the D1 chart. */
+  notes: BiText[];
+}
+
+/**
+ * Navamsa (D9) summary: Vargottama positions and D9 dignities. D9 is read for
+ * inner strength, dharma and the later fruits of a placement; it is always
+ * interpreted alongside D1, never on its own.
+ */
+export function analyzeNavamsa(kundali: KundaliData): NavamsaAnalysis {
+  const d9Dignity = {} as Record<PlanetKey, PlanetPlacement['dignity']>;
+  const vargottamaPlanets: PlanetKey[] = [];
+  let exalted: PlanetKey[] = [];
+  let own: PlanetKey[] = [];
+  let debilitated: PlanetKey[] = [];
+
+  for (const p of kundali.planets) {
+    const dig = getDignity(p.planet, p.d9Rashi);
+    d9Dignity[p.planet] = dig;
+    if (p.rashi === p.d9Rashi) vargottamaPlanets.push(p.planet);
+    if (dig === 'Exalted') exalted.push(p.planet);
+    else if (dig === 'Own') own.push(p.planet);
+    else if (dig === 'Debilitated') debilitated.push(p.planet);
+  }
+
+  const vargottamaLagna = kundali.lagnaRashi === kundali.d9LagnaRashi;
+  const d9Sign = RASHIS[kundali.d9LagnaRashi];
+  const names = (list: PlanetKey[], lang: 'en' | 'hi') =>
+    list.map((p) => (lang === 'hi' ? PLANET_INFO[p].hi : p)).join(lang === 'hi' ? ', ' : ', ');
+
+  const notes: BiText[] = [
+    {
+      en: `Navamsa (D9) Lagna is ${d9Sign.en}. D9 is traditionally read for inner strength, dharma and the fruits of a placement; keep it alongside the D1 chart rather than reading it alone.`,
+      hi: `नवमांश (D9) लग्न ${d9Sign.hi} है। नवमांश को आंतरिक बल, धर्म और फल की परिपक्वता के लिए देखा जाता है; इसे D1 कुंडली के साथ मिलाकर पढ़ें, अकेले नहीं।`,
+    },
+  ];
+
+  if (vargottamaLagna) {
+    notes.push({
+      en: 'The Ascendant is Vargottama — the Lagna falls in the same sign in D1 and D9, traditionally valued as a steady, self-consistent foundation.',
+      hi: 'लग्न वर्गोत्तम है — D1 और D9 दोनों में लग्न एक ही राशि में है, जिसे परंपरा में स्थिर व आत्म-संगत आधार माना जाता है।',
+    });
+  }
+  if (vargottamaPlanets.length > 0) {
+    notes.push({
+      en: `Vargottama planets (same sign in D1 and D9): ${names(vargottamaPlanets, 'en')}. Traditional readings treat Vargottama as a strengthened, dependable placement.`,
+      hi: `वर्गोत्तम ग्रह (D1 और D9 में एक ही राशि): ${names(vargottamaPlanets, 'hi')}। परंपरा में वर्गोत्तम स्थिति को अधिक सुदृढ़ व भरोसेमंद माना जाता है।`,
+    });
+  } else {
+    notes.push({
+      en: 'No planet is Vargottama in this chart (none occupies the same sign in D1 and D9).',
+      hi: 'इस कुंडली में कोई ग्रह वर्गोत्तम नहीं है (कोई भी ग्रह D1 और D9 दोनों में एक ही राशि में नहीं है)।',
+    });
+  }
+  if (exalted.length > 0 || own.length > 0) {
+    notes.push({
+      en: `D9 support: ${[
+        exalted.length ? `${names(exalted, 'en')} exalted in Navamsa` : '',
+        own.length ? `${names(own, 'en')} in own sign in Navamsa` : '',
+      ]
+        .filter(Boolean)
+        .join('; ')}. These show where inner reserves mature over time.`,
+      hi: `D9 समर्थन: ${[
+        exalted.length ? `${names(exalted, 'hi')} नवमांश में उच्च के` : '',
+        own.length ? `${names(own, 'hi')} नवमांश में स्वराशि के` : '',
+      ]
+        .filter(Boolean)
+        .join('; ')}। ये बताते हैं कि किन क्षेत्रों में आंतरिक क्षमता समय के साथ निखरती है।`,
+    });
+  }
+  if (debilitated.length > 0) {
+    notes.push({
+      en: `In D9, ${names(debilitated, 'en')} ${debilitated.length > 1 ? 'are' : 'is'} debilitated. Read this as a call for patient practice and support in that planet's themes, balanced by its D1 placement and active Dasha.`,
+      hi: `D9 में ${names(debilitated, 'hi')} नीच के हैं। इसे उस ग्रह के विषयों में धैर्यपूर्ण अभ्यास व सहयोग के संकेत की तरह पढ़ें, D1 स्थिति और चलती दशा के संतुलन में।`,
+    });
+  }
+
+  return { d9LagnaRashi: kundali.d9LagnaRashi, vargottamaLagna, vargottamaPlanets, d9Dignity, notes };
+}
+
 function angularDiff(a: number, b: number): number {
   const diff = Math.abs(norm360(a) - norm360(b));
   return diff > 180 ? 360 - diff : diff;

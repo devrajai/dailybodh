@@ -5,15 +5,24 @@ name: Deploy web app to GitHub Pages
 #   /download/  -> the Android updater manifest (docs/download/)
 #   /bodh/      -> the legacy Daily Bodh static site (docs/)
 # Free for public repositories. Can also be started by hand from the Actions tab.
+#
+# Content workflows commit with the bot token, and such pushes do not trigger
+# other workflows. That is why this workflow listens to their completion via
+# workflow_run, and also runs once a day as a safety net: fresh daily posts,
+# calendars, panchang and data reach Pages without a manual deploy.
 on:
   push:
     branches: [main]
-  # Pushes made by the APK workflow with GITHUB_TOKEN do not trigger other
-  # workflows, so rebuild Pages when "Build APK" finishes (fresh docs/data,
-  # docs/download/latest.json).
   workflow_run:
-    workflows: ["Build APK"]
+    workflows:
+      - "Build APK"
+      - "Daily post"
+      - "Build calendars"
+      - "Grow Q&A corpus"
+      - "Generate Sukhi themes"
     types: [completed]
+  schedule:
+    - cron: '0 2 * * *'   # 07:30 IST daily catch-up deploy
   workflow_dispatch:
 
 permissions:

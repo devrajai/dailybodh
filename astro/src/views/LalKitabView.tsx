@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, AlertTriangle, ShieldCheck, Printer, GraduationCap } from 'lucide-react';
 import type { BirthProfile, Lang } from '../engines/types';
 import { PLANET_INFO, type KundaliData } from '../engines/vedic';
-import type { LalKitabAnalysis } from '../engines/lalkitab';
+import { LK_HOUSE_THEMES, type LalKitabAnalysis } from '../engines/lalkitab';
 import { VedicChartSvg } from '../components/VedicChartSvg';
 import { LalKitabGyan, type GyanSeed } from '../components/LalKitabGyan';
 
@@ -142,13 +142,95 @@ export function LalKitabView({ profile, kundali, lalKitab, lang, view, onViewCha
             </div>
 
             <div className="space-y-4">
-              <div className="surface-card p-5 space-y-2">
-                <div className="text-xs font-bold uppercase text-[var(--accent)]">
-                  {lang === 'hi' ? `वर्षफल संकेत (आयु ${lalKitab.age})` : `Varshphal Snapshot (Age ${lalKitab.age})`}
+              <div className="surface-card p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold uppercase text-[var(--accent)]">
+                    {lang === 'hi' ? `वर्षफल (आयु ${lalKitab.varshphal.age})` : `Varshphal (Year ${lalKitab.varshphal.age})`}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openMode('gyan', { house: lalKitab.varshphal.yearHouse })}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline cursor-pointer no-print"
+                  >
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    {lang === 'hi' ? 'भाव पाठ देखें' : 'House lessons'}
+                  </button>
                 </div>
-                <p className="text-sm leading-relaxed">
-                  {lang === 'hi' ? lalKitab.varshphalNote.hi : lalKitab.varshphalNote.en}
+
+                <div className="flex items-start gap-3">
+                  <div className="shrink-0 w-14 h-14 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex flex-col items-center justify-center">
+                    <span className="text-[9px] font-bold uppercase leading-none">{lang === 'hi' ? 'भाव' : 'House'}</span>
+                    <span className="text-xl font-bold leading-tight">{lalKitab.varshphal.yearHouse}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-base flex flex-wrap items-center gap-2">
+                      <span style={{ color: PLANET_INFO[lalKitab.varshphal.yearLord].color }}>
+                        {lang === 'hi' ? PLANET_INFO[lalKitab.varshphal.yearLord].hi : lalKitab.varshphal.yearLord}
+                      </span>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--bg-muted)] text-[var(--text-muted)]">
+                        {lalKitab.varshphal.yearLordSource === 'occupant'
+                          ? lang === 'hi'
+                            ? 'वर्षेश (भाव में स्थित)'
+                            : 'Year lord (occupant)'
+                          : lang === 'hi'
+                          ? 'वर्षेश (भाव-स्वामी)'
+                          : 'Year lord (house ruler)'}
+                      </span>
+                      {lalKitab.varshphal.yearLordStatus && (
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--indigo-soft)] text-[var(--indigo)]">
+                          {lalKitab.varshphal.yearLordStatus}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium mt-0.5">
+                      {lang === 'hi' ? lalKitab.varshphal.houseTheme.hi : lalKitab.varshphal.houseTheme.en}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {lalKitab.varshphal.occupants.length > 0 ? (
+                        lalKitab.varshphal.occupants.map((pl) => (
+                          <span
+                            key={pl}
+                            className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-muted)]"
+                            style={{ color: PLANET_INFO[pl].color }}
+                          >
+                            {lang === 'hi' ? PLANET_INFO[pl].hi : pl}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[11px] text-[var(--text-muted)]">
+                          {lang === 'hi' ? 'जन्मकुंडली में यह भाव रिक्त है' : 'No natal planet in this house'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-sm leading-relaxed surface-muted p-3.5 rounded-xl">
+                  {lang === 'hi' ? lalKitab.varshphal.guidance.hi : lalKitab.varshphal.guidance.en}
                 </p>
+
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)] mb-2">
+                    {lang === 'hi' ? 'आगामी वर्ष' : 'Next years'}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {lalKitab.varshphal.nextYears.map((yr) => (
+                      <div key={yr.age} className="surface-muted p-2.5 rounded-lg text-xs">
+                        <div className="font-bold">
+                          {lang === 'hi' ? `आयु ${yr.age} · भाव ${yr.house}` : `Age ${yr.age} · H${yr.house}`}
+                        </div>
+                        <div className="text-[var(--text-muted)] leading-snug mt-1">
+                          {lang === 'hi' ? yr.theme.hi : yr.theme.en}
+                        </div>
+                        {yr.occupants.length > 0 && (
+                          <div className="text-[10px] mt-1 text-[var(--accent)] font-semibold">
+                            {yr.occupants.map((p) => (lang === 'hi' ? PLANET_INFO[p].hi : p)).join(', ')}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="surface-card p-5 space-y-2">
@@ -262,6 +344,73 @@ export function LalKitabView({ profile, kundali, lalKitab, lang, view, onViewCha
               {lang === 'hi'
                 ? 'कालसर्प केवल एक पारंपरिक संरेखण है — इसे भय या श्राप के रूप में न देखें; उपाय सरल सकारात्मक आदतें हैं।'
                 : 'Kaalsarp is a traditional planetary alignment — not a curse or a reason for fear; the remedies above are simple positive habits.'}
+            </p>
+          </div>
+
+          {/* Yuti — planets sharing a house */}
+          <div className="surface-card p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold text-lg flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[var(--indigo)]" />
+                {lang === 'hi' ? 'युति — एक भाव में साथ के ग्रह' : 'Yuti — Planets Sharing a House'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => openMode('gyan', { series: 'yuti' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer no-print"
+              >
+                <GraduationCap className="w-4 h-4" />
+                {lang === 'hi' ? 'युति पाठ देखें' : 'Yuti lessons'}
+              </button>
+            </div>
+
+            {lalKitab.yutis.length === 0 ? (
+              <p className="text-sm text-[var(--text-muted)]">
+                {lang === 'hi'
+                  ? 'इस कुंडली में कोई भी दो ग्रह एक ही लाल किताब भाव में नहीं हैं, इसलिए कोई युति नहीं बनती।'
+                  : 'No two planets share a Lal Kitab house in this chart, so no yuti is formed.'}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {lalKitab.yutis.map((yuti) => (
+                  <div key={yuti.house} className="surface-muted p-3.5 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[var(--indigo-soft)] text-[var(--indigo)]">
+                        {lang === 'hi' ? `भाव ${yuti.house}` : `House ${yuti.house}`}
+                      </span>
+                      {yuti.planets.map((pl) => (
+                        <span
+                          key={pl}
+                          className="text-sm font-bold"
+                          style={{ color: PLANET_INFO[pl].color }}
+                        >
+                          {lang === 'hi' ? PLANET_INFO[pl].hi : pl}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      {lang === 'hi' ? LK_HOUSE_THEMES[yuti.house].hi : LK_HOUSE_THEMES[yuti.house].en}
+                    </p>
+                    <div className="space-y-2">
+                      {yuti.pairs.map((pair) => (
+                        <div key={pair.planets.join('|')} className="text-xs leading-relaxed border-t border-[var(--border)] pt-2">
+                          <div className="font-semibold text-[11px] mb-0.5">
+                            {lang === 'hi'
+                              ? `${PLANET_INFO[pair.planets[0]].hi} + ${PLANET_INFO[pair.planets[1]].hi}`
+                              : `${pair.planets[0]} + ${pair.planets[1]}`}
+                          </div>
+                          {lang === 'hi' ? pair.meaning.hi : pair.meaning.en}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              {lang === 'hi'
+                ? 'युति का अर्थ भाव के विषय के साथ मिलाकर पढ़ें; यह सरल मार्गदर्शन है, निश्चित भविष्यवाणी नहीं।'
+                : 'Read each yuti together with its house theme; this is simple guidance, not a fixed prediction.'}
             </p>
           </div>
 

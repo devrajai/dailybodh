@@ -16,6 +16,7 @@ import type { Lang } from '../engines/types';
 import type { SukhiReport } from '../engines/sukhiTypes';
 import { CHAT_STARTERS, HELPLINES } from '../engines/sukhiContent';
 import { greetingFor, replyToSukhi } from '../engines/sukhiChat';
+import { readPersonalItem, removePersonalItem, writePersonalItem } from '../engines/privacy';
 
 interface SukhiChatPanelProps {
   lang: Lang;
@@ -39,7 +40,7 @@ const CHAT_KEY = 'dailybodh_sukhi_chat_v1';
 
 function loadChat(): ChatMsg[] {
   try {
-    const raw = localStorage.getItem(CHAT_KEY);
+    const raw = readPersonalItem(CHAT_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -62,11 +63,7 @@ function loadChat(): ChatMsg[] {
 }
 
 function saveChat(messages: ChatMsg[]): void {
-  try {
-    localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
-  } catch {
-    // ignore quota errors
-  }
+  writePersonalItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
 }
 
 const T = (en: string, hi: string, lang: Lang) => (lang === 'hi' ? hi : en);
@@ -136,9 +133,7 @@ export function SukhiChatPanel({ lang, report, onOpenReport, onToast }: SukhiCha
     }
     setTyping(false);
     setMessages([]);
-    try {
-      localStorage.removeItem(CHAT_KEY);
-    } catch {}
+    removePersonalItem(CHAT_KEY);
     onToast?.(T('Chat cleared', 'चैट साफ़ हो गई', lang), 'info');
     inputRef.current?.focus();
   };

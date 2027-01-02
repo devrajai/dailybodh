@@ -14,12 +14,27 @@ name: Build APK
 on:
   push:
     branches: [ main ]
-    paths-ignore:
-      - 'docs/**'          # the publish step touches docs/ only, so this avoids a loop
+    # Only rebuild when the app, its build config or the generators change.
+    # Astro-only and docs-only pushes skip this heavy workflow (Pages is
+    # deployed by deploy-web.yml); this also stops two APK runs from racing
+    # each other and colliding on regenerated binary assets.
+    paths:
+      - 'app/**'
+      - 'tools/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/apk.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
 
 jobs:
   publish-data:
@@ -152,12 +167,28 @@ jobs:
 
           if git diff --staged --quiet; then
             echo "nothing to publish"
-          else
-            git commit -m "Publish website content and generated assets"
-            # another run may have pushed while this one was building, so rebase first
-            git pull --rebase --autostash origin main || true
-            git push
+            exit 0
           fi
+          git commit -m "Publish website content and generated assets"
+          # Another run or the daily bot may have pushed while this one was
+          # building. Rebase, retry the push, and never swallow a rebase
+          # failure (a swallowed conflict leaves a half-rebased tree and the
+          # old `git push` then failed with a confusing detached-HEAD error).
+          for attempt in 1 2 3 4 5; do
+            if ! git pull --rebase --autostash origin main; then
+              git rebase --abort || true
+              echo "::error::main advanced with conflicting generated files during the build — re-run Build APK."
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push failed (attempt $attempt) — retrying after rebase"
+            sleep $((attempt * 5))
+          done
+          echo "::error::could not push generated content after 5 attempts"
+          exit 1
 
   build-apk:
     runs-on: ubuntu-latest

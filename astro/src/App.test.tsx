@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { formatDateDDMMYY, localDateStr } from './engines/date';
+import { PRIVACY_KEY, setPin } from './engines/privacy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -261,6 +262,97 @@ describe('App (jsdom interaction smoke tests)', () => {
     expect(document.body.textContent).toContain('नमस्ते');
     expect(document.documentElement.lang).toBe('hi');
     expect(localStorage.getItem('dailybodh_astro_lang_v1')).toBe('hi');
+  });
+
+  it('locks the whole app with a PIN and unlocks with the correct PIN', async () => {
+    setPin('2468');
+    await renderApp();
+    await flush(20);
+    const lockedText = document.body.textContent || '';
+    expect(lockedText).toContain('App is locked');
+    // No dashboard or profile content is mounted while locked.
+    expect(lockedText).not.toContain('Welcome');
+    expect(document.querySelector('main#main-content')).toBeNull();
+
+    const input = () => document.querySelector<HTMLInputElement>('#lock-pin')!;
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+    const submit = async (value: string) => {
+      await act(async () => {
+        setValue.call(input(), value);
+        input().dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await act(async () => {
+        document.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    };
+
+    await submit('0000');
+    expect(document.body.textContent).toContain('Incorrect PIN');
+    expect(document.body.textContent).toContain('App is locked');
+
+    await submit('2468');
+    await flush(20);
+    expect(document.body.textContent).toContain('Welcome');
+    expect(document.body.textContent).not.toContain('App is locked');
+
+    // Header lock button re-locks immediately.
+    await clickButton('Lock app');
+    expect(document.body.textContent).toContain('App is locked');
+    expect(document.body.textContent).not.toContain('Welcome');
+  });
+
+  it('wipes all personal data from the Privacy & Security panel after confirmation', async () => {
+    window.history.replaceState(null, '', '/?tab=profiles');
+    localStorage.setItem('dailybodh_astro_profiles_v1', JSON.stringify([{ id: 'p1', name: 'Asha', date: '1990-01-01', time: '08:00', cityName: 'Delhi', lat: 28.6, lon: 77.2, tzOffsetMin: 330, gender: 'female', ayanamsa: 'lahiri', createdAt: '2026-01-01' }]));
+    localStorage.setItem('dailybodh_sukhi_chat_v1', '[{"role":"user","text":"hello"}]');
+    await renderApp();
+    await waitForText('Asha');
+    await waitForText('Privacy & Security');
+    expect(document.body.textContent).toContain('Private Session');
+    expect(document.body.textContent).toContain('Local PIN lock');
+
+    await clickButton('Wipe my data');
+    await waitForText('Download backup first');
+    await clickButton('Yes, wipe everything');
+    await flush(20);
+
+    expect(localStorage.getItem('dailybodh_astro_profiles_v1')).toBeNull();
+    expect(localStorage.getItem('dailybodh_sukhi_chat_v1')).toBeNull();
+    expect(localStorage.getItem(PRIVACY_KEY)).toBeNull();
+    expect(document.body.textContent).not.toContain('Asha');
+    expect(document.body.textContent).toContain('Guest');
+  });
+
+  it('sets a PIN from the Profiles page and switches to Private Session', async () => {
+    window.history.replaceState(null, '', '/?tab=profiles');
+    await renderApp();
+    await waitForText('Privacy & Security');
+
+    // Private Session moves personal data to sessionStorage.
+    await clickButton('Private Session', '[role="switch"]');
+    expect(JSON.parse(localStorage.getItem(PRIVACY_KEY)!).privateMode).toBe(true);
+    expect(document.body.textContent).toContain('Private Session on');
+
+    // Set a PIN through the panel's form.
+    await clickButton('Set PIN');
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('form input[type="password"]'));
+    expect(inputs.length).toBe(2);
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(inputs[0], '1357');
+      inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+      setValue.call(inputs[1], '1357');
+      inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      inputs[0].closest('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await flush(20);
+    expect(JSON.parse(localStorage.getItem(PRIVACY_KEY)!).pinHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(document.body.textContent).toContain('Lock now');
+
+    await clickButton('Lock now');
+    expect(document.body.textContent).toContain('App is locked');
   });
 
   it('starts on the tab given in ?tab= (PWA shortcut support)', async () => {

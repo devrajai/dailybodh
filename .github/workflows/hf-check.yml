@@ -1,23 +1,50 @@
 name: HF check
 
+# Manual diagnostic: checks an optional HF_TOKEN secret. When the secret is
+# absent the workflow stays green and skips the call instead of failing.
+# Nothing on the public website depends on Hugging Face at runtime.
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/hf-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-check
+  cancel-in-progress: false
 
 jobs:
   check:
+    runs-on: ubuntu-latest
+    outputs:
+      has-token: ${{ steps.token.outputs.has-token }}
+    steps:
+      - id: token
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -n "$HF_TOKEN" ]; then
+            echo "has-token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::HF_TOKEN secret is not configured — nothing to check."
+          fi
+
+  call:
+    needs: check
+    if: needs.check.outputs.has-token == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Who am I
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          if [ -z "$HF_TOKEN" ]; then echo "no HF_TOKEN secret"; exit 1; fi
           code=$(curl -s -o /tmp/w.json -w "%{http_code}" -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2)
           echo "whoami HTTP $code"
           cat /tmp/w.json | head -c 300
+          echo
+          if [ "$code" != "200" ]; then exit 1; fi
 
       - name: Inference
         env:
@@ -26,3 +53,5 @@ jobs:
           code=$(curl -s -o /tmp/e.json -w "%{http_code}" -X POST "https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction" -H "Authorization: Bearer $HF_TOKEN" -H "Content-Type: application/json" -d "{\"inputs\":[\"test\"]}")
           echo "router HTTP $code"
           cat /tmp/e.json | head -c 400
+          echo
+          if [ "$code" != "200" ]; then exit 1; fi

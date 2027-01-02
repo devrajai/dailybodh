@@ -1,17 +1,18 @@
 name: Build calendars
 
 # Turns docs/data/festivals.json into .ics files people can subscribe to in
-# Google Calendar, Apple Calendar or Outlook. Static files, no server, refreshed
-# weekly so new festival data lands without anyone lifting a finger.
+# Google Calendar, Apple Calendar or Outlook, patches the legacy page head and
+# pre-renders today's panchang. Static files, no server, refreshed daily.
 #
-# The second job patches the page head. It lives here because GitHub refuses to
-# dispatch newly-added workflow files while this one dispatches fine.
+# Everything runs in ONE job on purpose: previously the three steps were three
+# parallel jobs that each committed and pushed to main, so they raced each
+# other and pushes were rejected ("cannot lock ref"). One job with a single
+# rebase-and-retry push is atomic and conflict-free.
 #
-# The head patch is a script in tools/, not inline. Inline Python containing HTML
-# at column 1 terminates the YAML block scalar, which makes the whole workflow
-# unparseable - and GitHub then reports "Workflow does not have
-# 'workflow_dispatch' trigger" rather than a YAML error. That mistake cost a lot
-# of time; keep the Python in files.
+# The Python lives in tools/, never inline. Inline Python containing HTML at
+# column 1 terminates the YAML block scalar, which makes the whole workflow
+# unparseable (GitHub then reports "Workflow does not have workflow_dispatch
+# trigger" instead of a YAML error). That mistake cost a lot of time.
 
 on:
   workflow_dispatch:
@@ -21,8 +22,12 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-calendars
+  cancel-in-progress: false
+
 jobs:
-  calendars:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,43 +35,35 @@ jobs:
       - name: Generate the .ics files
         run: python3 tools/build_calendars.py
 
-      - name: Verify calendars
-        run: |
-          python3 -c "import pathlib; [print(n, len((pathlib.Path('docs/calendar')/n).read_bytes())) for n in ('festivals.ics','festivals-only.ics')]"
-
-      - name: Commit calendars
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/calendar/
-          git diff --staged --quiet && echo "no change" || { git commit -m "Refresh festival calendars [skip ci]"; git push; }
-
-  head-tags:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
       - name: Patch the page head
         run: python3 tools/patch_head.py
-
-      - name: Commit head
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html
-          git diff --staged --quiet && echo "no change" || { git commit -m "Add search and social tags to the head [skip ci]"; git push; }
-
-  prerender:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
       - name: Write today's panchang into the page
         run: python3 tools/prerender.py
 
-      - name: Commit
+      - name: Verify calendars
+        run: |
+          python3 -c "import pathlib; [print(n, len((pathlib.Path('docs/calendar')/n).read_bytes())) for n in ('festivals.ics','festivals-only.ics')]"
+          git status --short
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html
-          git diff --staged --quiet && echo "no change" || { git commit -m "Pre-render today's panchang [skip ci]"; git push; }
+          git add docs/calendar docs/index.html
+          if git diff --staged --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "Refresh calendars, head tags & today's panchang [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push failed (attempt $attempt) — retrying after rebase"
+            sleep $((attempt * 5))
+          done
+          echo "::error::could not push after 5 attempts"
+          exit 1

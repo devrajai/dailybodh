@@ -14,6 +14,7 @@ import type { BirthProfile, Lang } from '../engines/types';
 import type { SukhiInput, SukhiReport } from '../engines/sukhiTypes';
 import { generateSukhiReport } from '../engines/sukhi';
 import { fmtDisplayDate, fmtDisplayTime } from '../engines/sukhiContent';
+import { readPersonalItem, writePersonalItem } from '../engines/privacy';
 import { SukhiReportForm, type SukhiFormInitial } from '../components/SukhiReportForm';
 import { SukhiReportView } from '../components/SukhiReportView';
 import { SukhiChatPanel } from '../components/SukhiChatPanel';
@@ -21,6 +22,7 @@ import { SukhiChatPanel } from '../components/SukhiChatPanel';
 interface SukhiViewProps {
   activeProfile: BirthProfile;
   lang: Lang;
+  safeShare?: boolean;
   onToast: (message: string, tone?: 'good' | 'info' | 'warn') => void;
   onShareWhatsApp: (text: string) => void;
 }
@@ -34,7 +36,7 @@ const SAVED_KEY = 'dailybodh_sukhi_report_v1';
 
 function loadSaved(): SavedSukhi | null {
   try {
-    const raw = localStorage.getItem(SAVED_KEY);
+    const raw = readPersonalItem(SAVED_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedSukhi;
     const i = parsed?.input;
@@ -57,9 +59,7 @@ function loadSaved(): SavedSukhi | null {
 }
 
 function saveReportInput(saved: SavedSukhi): void {
-  try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
-  } catch {}
+  writePersonalItem(SAVED_KEY, JSON.stringify(saved));
 }
 
 function inputToInitial(i: SukhiInput): SukhiFormInitial {
@@ -88,7 +88,7 @@ function profileToInitial(p: BirthProfile): SukhiFormInitial {
 
 const T = (en: string, hi: string, lang: Lang) => (lang === 'hi' ? hi : en);
 
-export function SukhiView({ activeProfile, lang, onToast, onShareWhatsApp }: SukhiViewProps) {
+export function SukhiView({ activeProfile, lang, safeShare = false, onToast, onShareWhatsApp }: SukhiViewProps) {
   const [saved] = useState<SavedSukhi | null>(() => loadSaved());
   const [report, setReport] = useState<SukhiReport | null>(() => {
     if (!saved) return null;
@@ -346,6 +346,7 @@ export function SukhiView({ activeProfile, lang, onToast, onShareWhatsApp }: Suk
                 key={report.id}
                 report={report}
                 lang={lang}
+                safeShare={safeShare}
                 onShareWhatsApp={onShareWhatsApp}
                 onToast={onToast}
                 onEdit={editCurrent}

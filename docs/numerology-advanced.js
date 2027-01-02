@@ -115,6 +115,7 @@
     if (J.triad) {
       out += section('Triads', 'Numbers that work as a group of three.',
         rows(J.triad, function (k, v) {
+          return '<div style="padding:7px 0;border-bottom:1px solid #f0f0f0">' +
             '<strong>' + esc(k) + '</strong>' + entryBody(v) + '</div>';
         }));
     }
@@ -124,6 +125,7 @@
       out += section('Personal year in depth',
         'The same nine-year cycle, with more on what each year asks of you.',
         rows(J.yearDeep, function (k, v) {
+          return '<div style="padding:7px 0;border-bottom:1px solid #f0f0f0">' +
             '<strong>' + esc(k) + '</strong>' + entryBody(v) + '</div>';
         }));
     }
@@ -143,6 +145,7 @@
       out += section('Gemstone and vastu notes',
         'Traditional correspondences only. Gems are expensive and are not a substitute for anything - treat these as the tradition records them, not as advice to buy.',
         rows(J.gemVastu, function (k, v) {
+          return '<div style="padding:7px 0;border-bottom:1px solid #f0f0f0">' +
             '<strong>' + esc(k) + '</strong>' + entryBody(v) + '</div>';
         }));
     }
