@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { formatDateDDMMYY, localDateStr } from './engines/date';
+import { formatDateDDMMYY, localDateStr, shiftDateStr } from './engines/date';
 import { PRIVACY_KEY, setPin } from './engines/privacy';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -19,9 +19,161 @@ const todayYear = () => Number(todayIst().slice(0, 4));
 
 function fakeRashifalYear(year: number) {
   const days: Record<string, unknown[]> = {};
-  days[todayIst()] = Array.from({ length: 12 }, () => [6.5, 0, 'A supportive day (Moon)', 'Moon,Mercury', 'Saturn (8th)']);
+  for (const date of [todayIst(), shiftDateStr(todayIst(), 1)]) {
+    if (Number(date.slice(0, 4)) !== year) continue;
+    days[date] = Array.from({ length: 12 }, () => [6.5, 0, 'A supportive day (Moon)', 'Moon,Mercury', 'Saturn (8th)']);
+  }
   return { year, bands: ['Excellent', 'Good', 'Average', 'Mixed', 'Challenging'], days };
 }
+
+const fakeWeeklyRashifal = () => ({
+  from: todayIst(),
+  to: '2035-12-31',
+  areas: { Overall: 'कुल मिलाकर', Love: 'प्रेम', Finance: 'वित्त', Career: 'करियर', Health: 'स्वास्थ्य' },
+  sadeSati: {
+    '12': {
+      en: 'Saturn in the 12th from your Moon — a settling-in phase.',
+      hi: 'आपके चंद्रमा से 12वें भाव में शनि।',
+    },
+  },
+  weeks: [
+    {
+      w: todayIst(),
+      e: '2035-12-31',
+      signs: Array.from({ length: 12 }, (_, i) => ({
+        sh: i === 4 ? 12 : 6,
+        ss: i === 4,
+        c: {
+          Overall: [4, 2, 'Jupiter transits your 5th house'],
+          Love: [5, 3, 'Jupiter transits your 5th house'],
+          Finance: [3, 0, 'No planet in these houses'],
+          Career: [2, -1, 'Moon transits your 6th house'],
+          Health: [3, 1, 'Venus transits your 11th house'],
+        },
+      })),
+    },
+  ],
+});
+
+const fakeMonthlyRashifal = () => ({
+  months: {
+    [todayIst().slice(0, 7)]: Array.from({ length: 12 }, () => [
+      6.5,
+      0,
+      'A steady month ahead',
+      'Moon,Mercury',
+      'Saturn (8th)',
+    ]),
+  },
+});
+
+const fakeYearlyRashifal = () => ({
+  years: {
+    [todayIst().slice(0, 4)]: Array.from({ length: 12 }, () => [
+      6.5,
+      0,
+      'A steady year ahead',
+      'Moon,Mercury',
+      'Saturn (8th)',
+    ]),
+  },
+});
+
+const fakeUpay = () => ({
+  note: 'Traditional practices only.',
+  remedies: [
+    {
+      id: 'rem-health',
+      title: 'Health and recovery',
+      titleHi: 'स्वास्थ्य व स्वस्थता',
+      textEn: 'Traditional health remedy summary.',
+      textHi: 'पारंपरिक स्वास्थ्य उपाय सारांश।',
+      s1: 'Illness or slow recovery',
+      s2: 'Chant the Mahamrityunjaya mantra with care.',
+      detail: '',
+      samagri: ['Water', 'Flowers'],
+      steps: ['Light a lamp', 'Offer water'],
+      tags: ['health'],
+    },
+  ],
+  mantras: [
+    {
+      id: 'mantra-gayatri',
+      text: 'ॐ भूर्भुवः स्वः',
+      translit: 'om bhur bhuvah svah',
+      meaningEn: 'We meditate on the light.',
+      meaningHi: 'हम उस प्रकाश का ध्यान करते हैं।',
+      s1: 'Gayatri Mantra',
+      s2: 'Chant at sunrise.',
+      detail: '',
+      tags: ['daily'],
+    },
+  ],
+  pujas: [
+    {
+      id: 'puja-daily',
+      title: 'Daily puja at home (nitya puja)',
+      titleHi: 'घर पर दैनिक पूजा (नित्य पूजा)',
+      textEn: 'A short daily routine.',
+      textHi: 'एक छोटी दैनिक विधि।',
+      s1: 'Daily',
+      s2: 'Clean the space and light a lamp.',
+      detail: '',
+      samagri: ['Lamp'],
+      steps: ['Clean the space', 'Light a lamp'],
+      tags: ['daily'],
+    },
+  ],
+});
+
+const fakeLearn = () => ({
+  note: 'Educational reference only.',
+  doshas: {
+    title: 'Doshas, dashas and remedies',
+    description: 'Doshas and concepts in simple words.',
+    items: [
+      {
+        id: 'd-dasha',
+        title: 'The Vimshottari dasha system',
+        s1: 'Nine periods totalling 120 years',
+        s2: 'Vimshottari assigns a repeating cycle of nine planetary periods.',
+        detail: '',
+        steps: [],
+        tags: ['dasha'],
+      },
+    ],
+  },
+  jyotish: {
+    title: 'Jyotish basics',
+    description: 'Building blocks.',
+    items: [
+      {
+        id: 'j-rashi',
+        title: 'What is a Rashi?',
+        s1: 'The zodiac sign',
+        s2: 'A rashi is the zodiac sign occupied by a planet.',
+        detail: '',
+        steps: [],
+        tags: ['rashi'],
+      },
+    ],
+  },
+  shastra: {
+    title: 'Classical texts',
+    description: 'Sources.',
+    items: [
+      {
+        id: 's-bphs',
+        title: 'Brihat Parashara Hora Shastra',
+        s1: 'BPHS',
+        s2: 'A foundational classical text.',
+        detail: '',
+        steps: [],
+        tags: ['bphs'],
+      },
+    ],
+  },
+});
 
 async function flush(ms = 0) {
   await act(async () => {
@@ -48,6 +200,16 @@ async function clickButton(label: string, selector = 'button') {
   });
 }
 
+async function clickTab(label: string) {
+  const tab = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"]')).find((b) =>
+    b.textContent?.includes(label)
+  );
+  if (!tab) throw new Error(`tab not found: ${label}`);
+  await act(async () => {
+    tab.click();
+  });
+}
+
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, '', '/');
@@ -71,6 +233,11 @@ beforeEach(() => {
       }
       const m = /data\/rashifal\/(\d{4})\.json/.exec(url);
       if (m) return okJson(fakeRashifalYear(Number(m[1])));
+      if (url.includes('data/rashifal/weekly.json')) return okJson(fakeWeeklyRashifal());
+      if (url.includes('data/rashifal/monthly.json')) return okJson(fakeMonthlyRashifal());
+      if (url.includes('data/rashifal/yearly.json')) return okJson(fakeYearlyRashifal());
+      if (url.includes('data/upay.json')) return okJson(fakeUpay());
+      if (url.includes('data/learn.json')) return okJson(fakeLearn());
       if (url.includes('data/lalkitab-lessons.json')) {
         return okJson({
           count: 2,
@@ -407,8 +574,9 @@ describe('App (jsdom interaction smoke tests)', () => {
     await clickButton('Modules', 'nav.bottom-nav button');
     await waitForText('All modules');
     expect(window.location.search).toBe('?tab=modules');
-    expect(document.body.textContent).toContain('12 modules');
+    expect(document.body.textContent).toContain('17 modules');
     expect(document.body.textContent).toContain('Jyotish');
+    expect(document.body.textContent).toContain('Upay & Learning');
     expect(document.body.textContent).toContain('Lal Kitab & Numerology');
     expect(document.body.textContent).toContain('Home, Hand & Guidance');
 
@@ -419,7 +587,7 @@ describe('App (jsdom interaction smoke tests)', () => {
     await act(async () => {
       rashifalRow!.click();
     });
-    await waitForText("Today's Rashifal");
+    await waitForText('Rashifal & Horoscope');
     expect(window.location.search).toBe('?tab=rashifal');
     await waitForText('A supportive day (Moon)');
     expect(document.body.textContent).toContain('Your profile: Leo');
@@ -452,8 +620,123 @@ describe('App (jsdom interaction smoke tests)', () => {
 
     window.history.replaceState(null, '', '/?tab=rashifal');
     await renderApp();
-    await waitForText("Today's Rashifal");
+    await waitForText('Rashifal & Horoscope');
     await waitForText('A supportive day (Moon)');
+  });
+
+  it('switches Rashifal between Today, Tomorrow, Weekly, Monthly and Yearly', async () => {
+    window.history.replaceState(null, '', '/?tab=rashifal');
+    await renderApp();
+    await waitForText('A supportive day (Moon)');
+
+    await clickTab('Weekly');
+    await waitForText('Weekly reading');
+    await waitForText('Jupiter transits your 5th house');
+    expect(document.body.textContent).toContain('Sade Sati · Saturn in house 12');
+    expect(document.body.textContent).toContain('Saturn in the 12th from your Moon');
+    expect(document.querySelector('[aria-label="4 out of 5 stars"]')).not.toBeNull();
+    expect(document.body.textContent).toContain('Signal score +2');
+
+    await clickTab('Monthly');
+    await waitForText('Monthly reading');
+    await waitForText('A steady month ahead');
+
+    await clickTab('Yearly');
+    await waitForText('Yearly reading');
+    await waitForText('A steady year ahead');
+
+    await clickTab('Tomorrow');
+    await waitForText("Tomorrow's reading");
+    await waitForText('A supportive day (Moon)');
+
+    // Hindi labels for the weekly reading and the period tabs.
+    await clickTab('Weekly');
+    await clickButton('Switch to Hindi');
+    await waitForText('साप्ताहिक संकेत');
+    expect(document.body.textContent).toContain('साढ़े साती · शनि 12वें भाव में');
+    await waitForText('गुरु आपके 5वें भाव में गोचर कर रहे हैं');
+    expect(document.body.textContent).toContain('कुल मिलाकर');
+    await clickButton('Switch to English');
+  });
+
+  it('opens Life Areas, Gems, Upay, Jyotish Guide and Moon Sign modules', async () => {
+    await renderApp();
+    await flush(20);
+
+    await clickButton('Life Areas', 'nav button');
+    await waitForText('Career & Work');
+    expect(document.body.textContent).toContain('Foreign Settlement');
+    expect(document.body.textContent).toContain('This is not a medical assessment');
+    expect(window.location.search).toBe('?tab=life');
+
+    await clickButton('Gems', 'nav button');
+    await waitForText('Rudraksha suggestions');
+    expect(document.body.textContent).toContain('Important cautions');
+    expect(document.body.textContent).toContain('Lagna lord');
+    expect(document.body.textContent).toContain('5-Mukhi Rudraksha');
+    expect(window.location.search).toBe('?tab=gems');
+
+    await clickButton('Upay', 'nav button');
+    await waitForText('Health and recovery');
+    expect(document.body.textContent).toContain('Chant the Mahamrityunjaya mantra with care.');
+    expect(document.body.textContent).toContain('Traditional health remedy summary.');
+    expect(document.body.textContent).toContain('What you need');
+    expect(document.body.textContent).toContain('Remedies (1)');
+
+    await clickTab('Mantras');
+    await waitForText('Gayatri Mantra');
+    expect(document.body.textContent).toContain('We meditate on the light.');
+    expect(document.body.textContent).toContain('ॐ भूर्भुवः स्वः');
+
+    await clickTab('Puja guides');
+    await waitForText('Daily puja at home (nitya puja)');
+    expect(document.body.textContent).toContain('Clean the space');
+
+    await clickButton('Switch to Hindi');
+    await waitForText('घर पर दैनिक पूजा (नित्य पूजा)');
+    await clickTab('उपाय');
+    await waitForText('स्वास्थ्य व स्वस्थता');
+    await clickButton('Switch to English');
+
+    await clickButton('Guide', 'nav button');
+    await waitForText('The Vimshottari dasha system');
+    expect(window.location.search).toBe('?tab=learn');
+
+    await clickTab('Jyotish basics');
+    await waitForText('What is a Rashi?');
+
+    const filter = document.querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(filter).not.toBeNull();
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(filter, 'zzz');
+      filter.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await flush(10);
+    expect(document.body.textContent).toContain('No matching note found.');
+    await act(async () => {
+      setValue.call(filter, 'rashi');
+      filter.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await flush(10);
+    expect(document.body.textContent).toContain('What is a Rashi?');
+    await act(async () => {
+      setValue.call(filter, '');
+      filter.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    await clickTab('Classical texts');
+    await waitForText('Brihat Parashara Hora Shastra');
+
+    await clickButton('Moon Sign', 'nav button');
+    await waitForText('Naamakaran syllables');
+    expect(document.body.textContent).toContain('Birth nakshatra');
+    expect(document.body.textContent).toContain('Your Moon sign');
+    expect(document.body.textContent).toContain('New Delhi');
+    expect(window.location.search).toBe('?tab=moon-sign');
+    // Four pada syllables are always shown for the computed nakshatra.
+    expect(document.body.textContent).toContain('Pada 1');
+    expect(document.body.textContent).toContain('Pada 4');
   });
 
   it('sets the inactivity auto-erase window from Privacy & Security and shows it on home', async () => {

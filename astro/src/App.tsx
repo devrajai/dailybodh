@@ -2,8 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   ArrowUpDown,
   BookOpen,
+  Briefcase,
   Calendar,
   Compass,
+  Flame,
+  Gem,
+  GraduationCap,
   Hand,
   Hash,
   HeartHandshake,
@@ -13,6 +17,7 @@ import {
   Loader2,
   Lock,
   Moon,
+  MoonStar,
   Search,
   Sparkles,
   Star,
@@ -66,6 +71,11 @@ const VastuView = lazy(() => import('./views/VastuView').then((m) => ({ default:
 const SukhiView = lazy(() => import('./views/SukhiView').then((m) => ({ default: m.SukhiView })));
 const ProfilesView = lazy(() => import('./views/ProfilesView').then((m) => ({ default: m.ProfilesView })));
 const RashifalView = lazy(() => import('./views/RashifalView').then((m) => ({ default: m.RashifalView })));
+const LifeAreasView = lazy(() => import('./views/LifeAreasView').then((m) => ({ default: m.LifeAreasView })));
+const GemsView = lazy(() => import('./views/GemsView').then((m) => ({ default: m.GemsView })));
+const UpayView = lazy(() => import('./views/UpayView').then((m) => ({ default: m.UpayView })));
+const LearnView = lazy(() => import('./views/LearnView').then((m) => ({ default: m.LearnView })));
+const MoonSignView = lazy(() => import('./views/MoonSignView').then((m) => ({ default: m.MoonSignView })));
 
 const VALID_TABS: ActiveTab[] = [
   'dashboard',
@@ -81,6 +91,11 @@ const VALID_TABS: ActiveTab[] = [
   'palmistry',
   'vastu',
   'profiles',
+  'life',
+  'gems',
+  'upay',
+  'learn',
+  'moon-sign',
 ];
 
 function tabFromUrl(): ActiveTab {
@@ -420,7 +435,8 @@ export default function App() {
 
   const NAV_GROUPS: Array<{ id: string; en: string; hi: string; ids: ActiveTab[] }> = [
     { id: 'today', en: 'Today', hi: 'आज', ids: ['dashboard', 'modules', 'panchang', 'rashifal', 'eclipse', 'transit'] },
-    { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
+    { id: 'chart', en: 'Your chart', hi: 'आपकी कुंडली', ids: ['kundali', 'life', 'lalkitab', 'numerology', 'palmistry', 'vastu'] },
+    { id: 'guide', en: 'Guide', hi: 'मार्गदर्शन', ids: ['upay', 'gems', 'learn', 'moon-sign'] },
     { id: 'ask', en: 'Ask', hi: 'पूछें', ids: ['sukhi'] },
     { id: 'you', en: 'You', hi: 'आप', ids: ['profiles'] },
   ];
@@ -430,6 +446,7 @@ export default function App() {
     { id: 'modules', icon: LayoutGrid, en: 'Modules', hi: 'मॉड्यूल' },
     { id: 'sukhi', icon: HeartHandshake, en: 'Sukhi AI', hi: 'सुखी AI' },
     { id: 'kundali', icon: Sun, en: 'Kundali', hi: 'कुंडली' },
+    { id: 'life', icon: Briefcase, en: 'Life Areas', hi: 'जीवन क्षेत्र' },
     { id: 'panchang', icon: Calendar, en: 'Panchang', hi: 'पंचांग' },
     { id: 'rashifal', icon: Star, en: 'Rashifal', hi: 'राशिफल' },
     { id: 'eclipse', icon: Moon, en: 'Eclipse', hi: 'ग्रहण' },
@@ -438,6 +455,10 @@ export default function App() {
     { id: 'numerology', icon: Hash, en: 'Numerology', hi: 'अंकशास्त्र' },
     { id: 'palmistry', icon: Hand, en: 'Palmistry', hi: 'हस्तरेखा' },
     { id: 'vastu', icon: Compass, en: 'Vastu', hi: 'वास्तु' },
+    { id: 'upay', icon: Flame, en: 'Upay', hi: 'उपाय' },
+    { id: 'gems', icon: Gem, en: 'Gems', hi: 'रत्न' },
+    { id: 'learn', icon: GraduationCap, en: 'Guide', hi: 'मार्गदर्शिका' },
+    { id: 'moon-sign', icon: MoonStar, en: 'Moon Sign', hi: 'चंद्र राशि' },
     { id: 'profiles', icon: Users, en: 'Profiles', hi: 'प्रोफ़ाइल' },
   ];
 
@@ -446,12 +467,17 @@ export default function App() {
     'panchang',
     'rashifal',
     'kundali',
+    'life',
     'transit',
     'eclipse',
     'lalkitab',
     'numerology',
     'palmistry',
     'vastu',
+    'upay',
+    'gems',
+    'learn',
+    'moon-sign',
   ];
 
   const bottomNavItems: Array<{
@@ -696,6 +722,13 @@ export default function App() {
           {tab === 'rashifal' && (
             <RashifalView dateStr={todayStr} moonRashi={kundali.moonRashi} lang={lang} />
           )}
+          {tab === 'life' && (
+            <LifeAreasView profile={activeProfile} kundali={kundali} lang={lang} onNavigate={changeTab} />
+          )}
+          {tab === 'gems' && <GemsView kundali={kundali} lang={lang} onNavigate={changeTab} />}
+          {tab === 'upay' && <UpayView lang={lang} />}
+          {tab === 'learn' && <LearnView lang={lang} />}
+          {tab === 'moon-sign' && <MoonSignView key={activeProfile.id} profile={activeProfile} lang={lang} />}
           {tab === 'transit' && <TransitView lang={lang} profile={activeProfile} kundali={kundali} />}
           {tab === 'sukhi' && (
             <SukhiView
@@ -779,8 +812,8 @@ export default function App() {
           </p>
           <p className="max-w-3xl mx-auto leading-relaxed">
             {lang === 'hi'
-              ? 'अस्वीकरण: सभी कुंडली, पंचांग, लाल किताब, अंकशास्त्र, हस्तरेखा व वास्तु निष्कर्ष पारंपरिक सांस्कृतिक मार्गदर्शन व शैक्षिक उद्देश्य के लिए हैं। यह चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है। आपका डेटा कभी भी इस डिवाइस से बाहर नहीं जाता।'
-              : 'Disclaimer: All Astrology, Panchang, Lal Kitab, Numerology, Palmistry, and Vastu outputs are provided for traditional cultural reflection and educational guidance only — not medical, legal, or guaranteed financial advice. Your data never leaves your browser.'}
+              ? 'अस्वीकरण: सभी कुंडली, पंचांग, राशिफल, जीवन क्षेत्र, रत्न-रुद्राक्ष, उपाय-मंत्र, लाल किताब, अंकशास्त्र, हस्तरेखा व वास्तु निष्कर्ष पारंपरिक सांस्कृतिक मार्गदर्शन व शैक्षिक उद्देश्य के लिए हैं। यह चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है। आपका डेटा कभी भी इस डिवाइस से बाहर नहीं जाता।'
+              : 'Disclaimer: All Astrology, Rashifal, Life Areas, Gems & Rudraksha, Upay, Panchang, Lal Kitab, Numerology, Palmistry, and Vastu outputs are provided for traditional cultural reflection and educational guidance only — not medical, legal, or guaranteed financial advice. Your data never leaves your browser.'}
           </p>
           <p className="pt-1">
             <a

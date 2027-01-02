@@ -1,18 +1,23 @@
-// Single source of truth for the Modules hub and the "12 modules" counter used
+// Single source of truth for the Modules hub and the "17 modules" counter used
 // on the Bento home. Entries are plain data so the hub, the home and the
 // searchable catalogue can never drift apart.
 import {
   ArrowUpDown,
   BookOpen,
+  Briefcase,
   Calendar,
   Clock,
   Compass,
+  Flame,
+  Gem,
+  GraduationCap,
   Hand,
   Hash,
   HeartHandshake,
   Home,
   Library,
   Moon,
+  MoonStar,
   ShieldCheck,
   Smartphone,
   Star,
@@ -69,8 +74,8 @@ export const MODULE_GROUPS: ModuleGroup[] = [
         tone: 'rose',
         name: { en: 'Daily Rashifal', hi: 'दैनिक राशिफल' },
         desc: {
-          en: "Today's Moon-sign reading for all 12 rashis, 2026–2028",
-          hi: 'सभी 12 राशियों का आज का चंद्र-राशि आधारित राशिफल, 2026–2028',
+          en: 'Today, tomorrow, weekly, monthly & yearly Moon-sign reading — 2026–2028',
+          hi: 'आज, कल, साप्ताहिक, मासिक व वार्षिक चंद्र-राशि राशिफल — 2026–2028',
         },
         action: { kind: 'tab', tab: 'rashifal' },
       },
@@ -84,6 +89,17 @@ export const MODULE_GROUPS: ModuleGroup[] = [
           hi: 'D1 कुंडली, D9 नवमांश, विंशोत्तरी दशा, योग व 36 गुण मिलान',
         },
         action: { kind: 'tab', tab: 'kundali' },
+      },
+      {
+        id: 'life',
+        icon: Briefcase,
+        tone: 'teal',
+        name: { en: 'Life Areas', hi: 'जीवन क्षेत्र' },
+        desc: {
+          en: 'Career, business, marriage, health, foreign settlement & love reflections',
+          hi: 'करियर, व्यापार, विवाह, स्वास्थ्य, विदेश निवास व प्रेम पर पारंपरिक संकेत',
+        },
+        action: { kind: 'tab', tab: 'life' },
       },
       {
         id: 'transit',
@@ -117,6 +133,56 @@ export const MODULE_GROUPS: ModuleGroup[] = [
           hi: 'सूर्य व चंद्र ग्रहण कैलेंडर, IST समय सहित',
         },
         action: { kind: 'tab', tab: 'eclipse' },
+      },
+    ],
+  },
+  {
+    id: 'upay-learn',
+    label: { en: 'Upay & Learning', hi: 'उपाय व ज्ञान' },
+    items: [
+      {
+        id: 'upay',
+        icon: Flame,
+        tone: 'amber',
+        name: { en: 'Upay & Mantras', hi: 'उपाय व मंत्र' },
+        desc: {
+          en: 'Remedies for health, money, marriage, career & obstacles; 11 mantras and 7 puja guides',
+          hi: 'स्वास्थ्य, धन, विवाह, करियर व बाधाओं के उपाय; 11 मंत्र और 7 पूजा विधियाँ',
+        },
+        action: { kind: 'tab', tab: 'upay' },
+      },
+      {
+        id: 'gems',
+        icon: Gem,
+        tone: 'rose',
+        name: { en: 'Gems & Rudraksha', hi: 'रत्न व रुद्राक्ष' },
+        desc: {
+          en: 'Traditional gemstone and rudraksha suggestions from Lagna lord and active dasha',
+          hi: 'लग्नेश व सक्रिय दशा से पारंपरिक रत्न और रुद्राक्ष सुझाव',
+        },
+        action: { kind: 'tab', tab: 'gems' },
+      },
+      {
+        id: 'learn',
+        icon: GraduationCap,
+        tone: 'violet',
+        name: { en: 'Jyotish Guide', hi: 'ज्योतिष मार्गदर्शिका' },
+        desc: {
+          en: 'Doshas, 30 Jyotish basics (rashis, grahas, bhavas) and 17 classical texts',
+          hi: 'दोष, 30 ज्योतिष मूल बातें (राशि, ग्रह, भाव) व 17 शास्त्र ग्रंथ',
+        },
+        action: { kind: 'tab', tab: 'learn' },
+      },
+      {
+        id: 'moon-sign',
+        icon: MoonStar,
+        tone: 'sky',
+        name: { en: 'Moon Sign & Naming', hi: 'चंद्र राशि व नामकरण' },
+        desc: {
+          en: 'Moon sign calculator with birth nakshatra, pada and traditional naming syllables',
+          hi: 'जन्म नक्षत्र, पद व पारंपरिक नामकरण अक्षरों सहित चंद्र राशि कैलकुलेटर',
+        },
+        action: { kind: 'tab', tab: 'moon-sign' },
       },
     ],
   },

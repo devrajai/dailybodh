@@ -8,9 +8,14 @@ import { NumerologyView } from './NumerologyView';
 import { ProfilesView } from './ProfilesView';
 import { ModulesView } from './ModulesView';
 import { RashifalView } from './RashifalView';
+import { LifeAreasView } from './LifeAreasView';
+import { GemsView } from './GemsView';
+import { UpayView } from './UpayView';
+import { LearnView } from './LearnView';
+import { MoonSignView } from './MoonSignView';
 import { SearchDialog } from '../components/SearchDialog';
 import { DEFAULT_PROFILE } from '../engines/storage';
-import { calculateKundali, calculatePanchang } from '../engines/vedic';
+import { RASHIS, calculateKundali, calculatePanchang } from '../engines/vedic';
 import { calculateNumerology } from '../engines/numerology';
 import { analyzeLalKitab } from '../engines/lalkitab';
 import { formatDateDDMMYY } from '../engines/date';
@@ -216,8 +221,9 @@ describe('view rendering smoke tests (server render)', () => {
   it('renders the Modules hub with grouped modules in English and Hindi', () => {
     const html = renderToStaticMarkup(<ModulesView lang="en" onNavigate={() => {}} />);
     expect(html).toContain('All modules');
-    expect(html).toContain('12 modules');
+    expect(html).toContain('17 modules');
     expect(html).toContain('Jyotish');
+    expect(html).toContain('Upay &amp; Learning');
     expect(html).toContain('Lal Kitab &amp; Numerology');
     expect(html).toContain('Home, Hand &amp; Guidance');
     expect(html).toContain('Muhurat finder');
@@ -225,33 +231,127 @@ describe('view rendering smoke tests (server render)', () => {
 
     const hi = renderToStaticMarkup(<ModulesView lang="hi" onNavigate={() => {}} />);
     expect(hi).toContain('सभी मॉड्यूल');
-    expect(hi).toContain('12 मॉड्यूल');
+    expect(hi).toContain('17 मॉड्यूल');
     expect(hi).toContain('ज्योतिष');
+    expect(hi).toContain('उपाय व ज्ञान');
     expect(hi).toContain('लाल किताब');
   });
 
-  it('renders the 12-rashi Rashifal view with the profile Moon sign preselected', () => {
+  it('renders the 12-rashi Rashifal view with the profile Moon sign preselected and five period tabs', () => {
     const html = renderToStaticMarkup(
       <RashifalView dateStr="2027-01-02" moonRashi={4} lang="en" />
     );
-    expect(html).toContain('Today&#x27;s Rashifal');
+    expect(html).toContain('Rashifal &amp; Horoscope');
     expect(html).toContain('By Moon sign (Chandra rashi)');
     expect(html).toContain('Choose your Moon sign');
     expect(html).toContain('Your profile');
     expect(html).toContain('Leo');
     expect(html).toContain('Loading today');
+    expect(html).toContain('aria-label="Rashifal period"');
+    expect(html).toContain('role="tab"');
+    expect((html.match(/role="tab"/g) || []).length).toBe(5);
+    expect((html.match(/aria-selected="true"/g) || []).length).toBe(1);
+    for (const period of ['Today', 'Tomorrow', 'Weekly', 'Monthly', 'Yearly']) {
+      expect(html).toContain(`>${period}</button>`);
+    }
     expect((html.match(/aria-pressed="true"/g) || []).length).toBe(1);
     expect((html.match(/aria-pressed="(?:true|false)"/g) || []).length).toBe(12);
 
     const hi = renderToStaticMarkup(
       <RashifalView dateStr="2027-01-02" moonRashi={4} lang="hi" />
     );
-    expect(hi).toContain('आज का राशिफल');
+    expect(hi).toContain('राशिफल व होरोस्कोप');
     expect(hi).toContain('चंद्र राशि');
+    expect(hi).toContain('आज');
+    expect(hi).toContain('साप्ताहिक');
 
     const future = renderToStaticMarkup(
       <RashifalView dateStr="2031-01-02" moonRashi={4} lang="en" />
     );
     expect(future).toContain('No 2031 file is shipped yet');
+  });
+
+  it('renders Life Areas for all six areas in English and Hindi', () => {
+    const html = renderToStaticMarkup(
+      <LifeAreasView profile={profile} kundali={kundali} lang="en" onNavigate={() => {}} />
+    );
+    expect(html).toContain('Life Areas');
+    expect(html).toContain('Career &amp; Work');
+    expect(html).toContain('Business &amp; Enterprise');
+    expect(html).toContain('Marriage &amp; Partnership');
+    expect(html).toContain('Health &amp; Vitality');
+    expect(html).toContain('Foreign Settlement');
+    expect(html).toContain('Love &amp; Relationships');
+    expect(html).toContain('This is not a medical assessment');
+    expect(html).toContain('Practical guidance');
+    expect(html).toContain('Explore traditional support for these areas');
+    expect(html).toContain('Gems &amp; Rudraksha');
+
+    const hi = renderToStaticMarkup(
+      <LifeAreasView profile={profile} kundali={kundali} lang="hi" onNavigate={() => {}} />
+    );
+    expect(hi).toContain('जीवन क्षेत्र');
+    expect(hi).toContain('करियर व कार्य');
+    expect(hi).toContain('विदेश में बसना');
+    expect(hi).toContain('व्यावहारिक मार्गदर्शन');
+  });
+
+  it('renders Gems & Rudraksha suggestions with cautions in English and Hindi', () => {
+    const html = renderToStaticMarkup(<GemsView kundali={kundali} lang="en" onNavigate={() => {}} />);
+    expect(html).toContain('Gems &amp; Rudraksha');
+    expect(html).toContain('Lagna lord');
+    expect(html).toContain('Rudraksha suggestions');
+    expect(html).toContain('5-Mukhi Rudraksha');
+    expect(html).toContain('Important cautions');
+    expect(html).toContain('traditionally treated as sensitive stones');
+    expect(html).toContain('Open Upay &amp; Mantras');
+    expect(html.indexOf('Lagna lord')).toBeLessThan(html.indexOf('Rudraksha suggestions'));
+
+    const hi = renderToStaticMarkup(<GemsView kundali={kundali} lang="hi" />);
+    expect(hi).toContain('रत्न व रुद्राक्ष');
+    expect(hi).toContain('रुद्राक्ष सुझाव');
+    expect(hi).toContain('जरूरी सावधानियाँ');
+    expect(hi).toContain('लग्नेश');
+  });
+
+  it('renders Upay and Jyotish Guide views with their lazy loading states', () => {
+    const upayEn = renderToStaticMarkup(<UpayView lang="en" />);
+    expect(upayEn).toContain('Upay, Mantras &amp; Puja');
+    expect(upayEn).toContain('Loading remedies, mantras and puja guides');
+    expect(upayEn).toContain('traditional faith practices');
+    expect(upayEn).toContain('role="tab"');
+    expect((upayEn.match(/role="tab"/g) || []).length).toBe(3);
+
+    const upayHi = renderToStaticMarkup(<UpayView lang="hi" />);
+    expect(upayHi).toContain('उपाय, मंत्र व पूजा');
+    expect(upayHi).toContain('लोड हो रहा है');
+    expect(upayHi).toContain('पारंपरिक श्रद्धा-अभ्यास');
+
+    const learnEn = renderToStaticMarkup(<LearnView lang="en" />);
+    expect(learnEn).toContain('Jyotish Guide');
+    expect(learnEn).toContain('Loading the Jyotish guide');
+    expect((learnEn.match(/role="tab"/g) || []).length).toBe(3);
+
+    const learnHi = renderToStaticMarkup(<LearnView lang="hi" />);
+    expect(learnHi).toContain('ज्योतिष मार्गदर्शिका');
+    expect(learnHi).toContain('ज्योतिष मार्गदर्शिका लोड हो रही है');
+  });
+
+  it('renders Moon Sign & Naamakaran with the computed profile sign and padas', () => {
+    const moonRashi = RASHIS[kundali.moonRashi];
+    const html = renderToStaticMarkup(<MoonSignView profile={profile} lang="en" />);
+    expect(html).toContain('Moon Sign &amp; Naamakaran');
+    expect(html).toContain('Your Moon sign');
+    expect(html).toContain('Naamakaran syllables');
+    expect(html).toContain('Birth nakshatra');
+    expect(html).toContain(moonRashi.en);
+    expect(html).toContain('New Delhi');
+    expect(html).toContain('Syllable for your pada');
+    expect((html.match(/>Pada [1-4]</g) || []).length).toBeGreaterThanOrEqual(4);
+
+    const hi = renderToStaticMarkup(<MoonSignView profile={profile} lang="hi" />);
+    expect(hi).toContain('चंद्र राशि व नामकरण');
+    expect(hi).toContain('नामकरण अक्षर');
+    expect(hi).toContain(moonRashi.hi);
   });
 });

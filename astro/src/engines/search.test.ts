@@ -14,7 +14,7 @@ describe('app module shortcuts', () => {
     const ids = APP_SHORTCUTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     const tabs = new Set(APP_SHORTCUTS.map((s) => s.tab));
-    for (const t of ['dashboard', 'sukhi', 'kundali', 'panchang', 'eclipse', 'transit', 'lalkitab', 'numerology', 'palmistry', 'vastu', 'profiles']) {
+    for (const t of ['dashboard', 'sukhi', 'kundali', 'panchang', 'eclipse', 'transit', 'lalkitab', 'numerology', 'palmistry', 'vastu', 'profiles', 'life', 'gems', 'upay', 'learn', 'moon-sign']) {
       expect(tabs.has(t as never)).toBe(true);
     }
   });
@@ -28,6 +28,20 @@ describe('app module shortcuts', () => {
     expect(searchShortcuts('gochar', 'en')[0].tab).toBe('transit');
     expect(searchShortcuts('zz', 'en')).toHaveLength(0);
     expect(searchShortcuts('', 'en')).toHaveLength(0);
+  });
+
+  it('finds the new life-area, gem, upay, guide and moon-sign shortcuts', () => {
+    expect(searchShortcuts('career', 'en').some((s) => s.tab === 'life')).toBe(true);
+    expect(searchShortcuts('foreign settlement', 'en').some((s) => s.tab === 'life')).toBe(true);
+    expect(searchShortcuts('rudraksha', 'en').some((s) => s.tab === 'gems')).toBe(true);
+    expect(searchShortcuts('नीलम', 'hi').some((s) => s.tab === 'gems')).toBe(true);
+    expect(searchShortcuts('mantra', 'en').some((s) => s.tab === 'upay')).toBe(true);
+    expect(searchShortcuts('उपाय', 'hi').some((s) => s.tab === 'upay')).toBe(true);
+    expect(searchShortcuts('dosha', 'en').some((s) => s.tab === 'learn')).toBe(true);
+    expect(searchShortcuts('शास्त्र', 'hi').some((s) => s.tab === 'learn')).toBe(true);
+    expect(searchShortcuts('naamakaran', 'en').some((s) => s.tab === 'moon-sign')).toBe(true);
+    expect(searchShortcuts('नामकरण', 'hi').some((s) => s.tab === 'moon-sign')).toBe(true);
+    expect(searchShortcuts('weekly', 'en').some((s) => s.id === 'rashifal')).toBe(true);
   });
 
   it('offers the Lal Kitab Gyan Kosh shortcut with its sub-view', () => {

@@ -47,4 +47,9 @@ export type ActiveTab =
   | 'palmistry'
   | 'vastu'
   | 'sukhi'
-  | 'profiles';
+  | 'profiles'
+  | 'life'
+  | 'gems'
+  | 'upay'
+  | 'learn'
+  | 'moon-sign';

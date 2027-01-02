@@ -251,3 +251,168 @@ writeJson(path.join(publicData, 'lalkitab-lessons.json'), {
   lessons: lkLessons,
 });
 console.log(`lal kitab lessons: ${lkLessons.length} indexed (${LK_SERIES.length} series)`);
+
+// 6. Weekly / monthly / yearly rashifal --------------------------------------
+// Weekly readings come with five life areas and a Saturn/Sade Sati note per
+// sign; monthly and yearly packs reuse the daily compact entry shape.
+const PLANET_HI_PREP = {
+  Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु',
+  Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु',
+};
+const AREAS_HI = {
+  Overall: lang.areas?.Overall?.hi || 'Overall',
+  Love: lang.areas?.Love?.hi || 'Love',
+  Finance: lang.areas?.Finance?.hi || 'Finance',
+  Career: lang.areas?.Career?.hi || 'Career',
+  Health: lang.areas?.Health?.hi || 'Health',
+};
+const weeklySrc = readJson(path.join(docsData, 'rashifal-weekly.json'));
+const sadeSatiWeek = {};
+for (const [key, val] of Object.entries(lang.sadesati || {})) {
+  if (/12th from your Moon/.test(key)) sadeSatiWeek['12'] = { en: key, hi: val.hi || key };
+  else if (/over your Moon/.test(key)) sadeSatiWeek['1'] = { en: key, hi: val.hi || key };
+  else if (/2nd from your Moon/.test(key)) sadeSatiWeek['2'] = { en: key, hi: val.hi || key };
+}
+const weeklyOut = {
+  from: weeklySrc.from,
+  to: weeklySrc.to,
+  note: weeklySrc.note,
+  areas: AREAS_HI,
+  sadeSati: sadeSatiWeek,
+  weeks: (weeklySrc.weeks || []).map((w) => ({
+    w: w.week,
+    e: w.end,
+    signs: (w.signs || []).map((s) => ({
+      sh: s.saturnHouse,
+      ss: !!s.sadeSati,
+      c: Object.fromEntries(
+        ['Overall', 'Love', 'Finance', 'Career', 'Health'].map((k) => {
+          const c = s.cats?.[k] || { stars: 3, score: 0, why: '' };
+          return [k, [c.stars, c.score, c.why]];
+        })
+      ),
+    })),
+  })),
+};
+writeJson(path.join(rashifalOut, 'weekly.json'), weeklyOut);
+console.log(`rashifal weekly: ${weeklyOut.weeks.length} weeks (${weeklyOut.from}..${weeklyOut.to}), ${(fs.statSync(path.join(rashifalOut, 'weekly.json')).size / 1024).toFixed(0)} KB`);
+
+const compactPeriodEntries = (entries) =>
+  (entries || []).map((e) => [
+    e.s,
+    Math.max(0, BAND_ORDER.indexOf(e.b)),
+    e.h,
+    (e.f || []).join(','),
+    (e.c || []).join(','),
+  ]);
+const monthlySrc = readJson(path.join(docsData, 'rashifal-monthly.json')).monthly || {};
+const monthlyOut = {
+  months: Object.fromEntries(Object.entries(monthlySrc).map(([m, arr]) => [m, compactPeriodEntries(arr)])),
+};
+writeJson(path.join(rashifalOut, 'monthly.json'), monthlyOut);
+console.log(`rashifal monthly: ${Object.keys(monthlyOut.months).length} months (${(fs.statSync(path.join(rashifalOut, 'monthly.json')).size / 1024).toFixed(0)} KB)`);
+
+const yearlySrc = readJson(path.join(docsData, 'rashifal-yearly.json')).yearly || {};
+const yearlyOut = {
+  years: Object.fromEntries(Object.entries(yearlySrc).map(([y, arr]) => [y, compactPeriodEntries(arr)])),
+};
+writeJson(path.join(rashifalOut, 'yearly.json'), yearlyOut);
+console.log(`rashifal yearly: ${Object.keys(yearlyOut.years).length} years (${(fs.statSync(path.join(rashifalOut, 'yearly.json')).size / 1024).toFixed(0)} KB)`);
+
+// 7. Namakaran (naming syllables) — small, bundled ----------------------------
+const naamakaran = readJson(path.join(docsData, 'naamakaran.json'));
+writeJson(path.join(srcData, 'naamakaran.json'), {
+  note: naamakaran.note,
+  order: naamakaran.order,
+  padas: naamakaran.padas,
+});
+console.log(`namakaran: ${naamakaran.order?.length || 0} nakshatras`);
+
+// 8. Upay, Mantras & Puja guide (lazy fetched) --------------------------------
+const pickPack = (name) => readJson(path.join(docsData, name));
+const remediesPack = pickPack('remedies.json');
+const mantrasPack = pickPack('mantras.json');
+const pujaPack = pickPack('puja.json');
+const UPAY_TITLES_HI = {
+  'rem-health': 'स्वास्थ्य व स्वस्थता',
+  'rem-money': 'धन व कर्ज़',
+  'rem-marriage': 'विवाह व विवाह में विलंब',
+  'rem-career': 'करियर व कार्य',
+  'rem-education': 'शिक्षा व अध्ययन',
+  'rem-obstacles': 'बाधाएँ व सामान्य अवरोध',
+  'puja-daily': 'घर पर दैनिक पूजा (नित्य पूजा)',
+  'puja-aarti': 'आरती करना',
+  'puja-ganesh': 'घर पर गणेश चतुर्थी पूजा',
+  'puja-lakshmi': 'लक्ष्मी पूजा (दिवाली)',
+  'puja-shiv': 'शिव पूजा व सरल रुद्राभिषेक',
+  'puja-navratri': 'घर पर नवरात्रि / देवी पूजा',
+  'puja-griha-pravesh': 'गृह प्रवेश',
+};
+const upayOut = {
+  note: 'Traditional faith practices from the Daily Bodh reference packs — offered as tradition, not as treatment or a guarantee. Medicines, doctors, financial and legal advice always come first.',
+  remedies: (remediesPack.items || []).map((it) => ({
+    id: it.id,
+    title: it.text,
+    titleHi: UPAY_TITLES_HI[it.id] || it.text,
+    textEn: it.translations?.en || '',
+    textHi: it.translations?.hi || '',
+    s1: it.summary_1line || '',
+    s2: it.summary_2to3line || '',
+    detail: it.bodh_3to4line || '',
+    samagri: it.samagri || [],
+    steps: it.steps || [],
+    tags: it.tags || [],
+  })),
+  mantras: (mantrasPack.items || []).map((it) => ({
+    id: it.id,
+    text: it.text || '',
+    translit: it.transliteration || '',
+    meaningEn: it.translations?.en || '',
+    meaningHi: it.translations?.hi || '',
+    s1: it.summary_1line || '',
+    s2: it.summary_2to3line || '',
+    detail: it.bodh_3to4line || '',
+    tags: it.tags || [],
+  })),
+  pujas: (pujaPack.items || []).map((it) => ({
+    id: it.id,
+    title: it.text,
+    titleHi: UPAY_TITLES_HI[it.id] || it.text,
+    textEn: it.translations?.en || '',
+    textHi: it.translations?.hi || '',
+    s1: it.summary_1line || '',
+    s2: it.summary_2to3line || '',
+    detail: it.bodh_3to4line || '',
+    samagri: it.samagri || [],
+    steps: it.steps || [],
+    tags: it.tags || [],
+  })),
+};
+writeJson(path.join(publicData, 'upay.json'), upayOut);
+console.log(`upay: ${upayOut.remedies.length} remedies, ${upayOut.mantras.length} mantras, ${upayOut.pujas.length} pujas (${(fs.statSync(path.join(publicData, 'upay.json')).size / 1024).toFixed(0)} KB)`);
+
+// 9. Learn library: doshas, jyotish basics, shastra (lazy fetched) -------------
+const compactLearn = (file) => {
+  const pack = readJson(path.join(docsData, file));
+  return {
+    title: pack.title || pack.packName || '',
+    description: pack.description || pack.intro || '',
+    items: (pack.items || []).map((it) => ({
+      id: it.id,
+      title: it.text,
+      s1: it.summary_1line || '',
+      s2: it.summary_2to3line || '',
+      detail: it.bodh_3to4line || '',
+      steps: it.steps || [],
+      tags: it.tags || [],
+    })),
+  };
+};
+const learnOut = {
+  note: 'Reference notes on classical Jyotish concepts, doshas and texts. Original source text is in English.',
+  doshas: compactLearn('doshas.json'),
+  jyotish: compactLearn('jyotish.json'),
+  shastra: compactLearn('shastra.json'),
+};
+writeJson(path.join(publicData, 'learn.json'), learnOut);
+console.log(`learn: ${learnOut.doshas.items.length} doshas, ${learnOut.jyotish.items.length} jyotish basics, ${learnOut.shastra.items.length} shastra texts (${(fs.statSync(path.join(publicData, 'learn.json')).size / 1024).toFixed(0)} KB)`);
