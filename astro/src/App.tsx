@@ -847,23 +847,24 @@ export default function App() {
         })}
       </nav>
 
-      {/* Single persistent Sukhi AI shortcut (header nav and bottom Ask tab were
-          removed so there is only one always-visible entry point). */}
+      {/* Single persistent Sukhi AI shortcut: small round icon button.
+          Header nav and bottom Ask tab were removed so this is the only
+          always-visible entry point. */}
       {tab !== 'sukhi' && (
         <button
           type="button"
           onClick={() => changeTab('sukhi')}
           aria-label={lang === 'hi' ? 'सुखी AI खोलें' : 'Open Sukhi AI'}
-          className="fixed right-4 bottom-24 sm:right-5 sm:bottom-6 z-40 h-14 px-4 rounded-full shadow-lg
-                     flex items-center justify-center gap-2 text-white font-bold text-sm whitespace-nowrap no-print
+          title={lang === 'hi' ? 'सुखी AI' : 'Sukhi AI'}
+          className="fixed right-5 bottom-24 sm:bottom-6 z-40 w-14 h-14 rounded-full shadow-lg
+                     flex items-center justify-center text-white no-print
                      transition-transform hover:scale-105 active:scale-95"
           style={{
             background: 'linear-gradient(145deg, #7c4dff, #5b21b6)',
             boxShadow: '0 6px 20px rgba(91,33,182,.42)'
           }}
         >
-          <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
-          <span>{lang === 'hi' ? 'सुखी AI' : 'Sukhi AI'}</span>
+          <Sparkles className="w-6 h-6" aria-hidden="true" />
         </button>
       )}
 
